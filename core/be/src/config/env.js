@@ -25,7 +25,13 @@ const csvToArray = (value) =>
     .filter(Boolean);
 
 const emptyToUndefined = (schemaType) =>
-  z.preprocess((value) => (value === '' ? undefined : value), schemaType.optional());
+  z.preprocess((value) => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed === '' ? undefined : trimmed;
+    }
+    return value;
+  }, schemaType.optional());
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
