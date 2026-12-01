@@ -35,3 +35,17 @@ export const invalidateRoleCache = (roleId) => {
   if (roleId === undefined) roleCache.clear();
   else roleCache.delete(roleId);
 };
+
+/**
+ * Danh sach permission nhom theo module, dung cho ma tran phan quyen tren UI.
+ * @returns {Promise<{ module: string, moduleLabel: string, permissions: { id: number, code: string, action: string, label: string }[] }[]>}
+ */
+export const listGrouped = async () => {
+  const permissions = await prisma.permission.findMany({ orderBy: { id: 'asc' } });
+  const groups = new Map();
+  for (const { id, code, module, moduleLabel, action, label } of permissions) {
+    if (!groups.has(module)) groups.set(module, { module, moduleLabel, permissions: [] });
+    groups.get(module).permissions.push({ id, code, action, label });
+  }
+  return [...groups.values()];
+};

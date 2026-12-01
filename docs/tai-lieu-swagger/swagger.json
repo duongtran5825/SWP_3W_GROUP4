@@ -3,7 +3,7 @@
   "info": {
     "title": "SWP391 Sports Center Management System API",
     "version": "1.0.0",
-    "description": "Tài liệu Swagger API dự án SWP391 - Hệ thống quản lý trung tâm thể thao. Cập nhật mới nhất: Màn 8 - Danh sách tài khoản (Task S1-28)."
+    "description": "Tài liệu Swagger API dự án SWP391 - Hệ thống quản lý trung tâm thể thao. Cập nhật mới nhất: Màn 8 - Danh sách tài khoản (Task S1-28), Danh sách Role & Ma trận quyền (Task S1-29)."
   },
   "servers": [
     {
@@ -27,7 +27,35 @@
           "id": { "type": "integer", "example": 1 },
           "code": { "type": "string", "example": "MEMBER" },
           "name": { "type": "string", "example": "Hội viên" },
-          "isDefault": { "type": "boolean", "example": true }
+          "description": { "type": "string", "example": "Hội viên đăng ký khóa học" },
+          "isDefault": { "type": "boolean", "example": true },
+          "isSystem": { "type": "boolean", "example": false },
+          "userCount": { "type": "integer", "example": 12 },
+          "permissionCodes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["user.read", "schedule.view_teaching"]
+          }
+        }
+      },
+      "PermissionItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "code": { "type": "string", "example": "user.read" },
+          "action": { "type": "string", "example": "read" },
+          "label": { "type": "string", "example": "Xem danh sách tài khoản" }
+        }
+      },
+      "PermissionGroup": {
+        "type": "object",
+        "properties": {
+          "module": { "type": "string", "example": "user" },
+          "moduleLabel": { "type": "string", "example": "Quản lý tài khoản" },
+          "permissions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PermissionItem" }
+          }
         }
       },
       "Subject": {
@@ -84,6 +112,26 @@
           "meta": { "$ref": "#/components/schemas/PaginationMeta" }
         }
       },
+      "RoleListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Role" }
+          }
+        }
+      },
+      "PermissionGroupListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PermissionGroup" }
+          }
+        }
+      },
       "ErrorResponse": {
         "type": "object",
         "properties": {
@@ -98,6 +146,10 @@
     {
       "name": "Users (Quản lý tài khoản)",
       "description": "API Quản lý tài khoản hệ thống (Màn 8)"
+    },
+    {
+      "name": "Roles & Permissions (Vai trò & Phân quyền)",
+      "description": "API Quản lý Vai trò và Ma trận phân quyền nhóm theo module (Màn 8)"
     }
   ],
   "paths": {
@@ -187,6 +239,94 @@
           },
           "403": {
             "description": "Không có quyền truy cập - Tài khoản không có quyền user.read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/roles": {
+      "get": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Danh sách Vai trò (Màn 8 - Task S1-29)",
+        "description": "Lấy toàn bộ danh sách các Vai trò (Role) trong hệ thống kèm theo danh sách các mã quyền (permissionCodes) và số lượng tài khoản (userCount) đang gán vai trò đó. Yêu cầu quyền: `role.read` (PERMISSIONS.ROLE_READ).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công - Trả về mảng danh sách vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/permissions": {
+      "get": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Ma trận Nhóm Quyền (Màn 8 - Task S1-29)",
+        "description": "Lấy danh sách tất cả các quyền (Permission) trong hệ thống được nhóm sẵn theo từng Module (VD: Quản lý tài khoản, Quản lý khóa học, Báo cáo...), phục vụ việc vẽ Ma trận phân quyền trên UI Màn 8. Yêu cầu quyền: `role.read` (PERMISSIONS.ROLE_READ).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công - Trả về mảng danh sách các nhóm quyền theo module",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionGroupListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.read`",
             "content": {
               "application/json": {
                 "schema": {
