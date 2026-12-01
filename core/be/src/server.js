@@ -8,6 +8,7 @@ import { logger } from './config/logger.js';
 
 const server = app.listen(env.PORT, () => {
   logger.info(`API san sang tai http://localhost:${env.PORT}${env.API_PREFIX} (${env.NODE_ENV})`);
+  logger.info(`Swagger UI san sang tai http://localhost:${env.PORT}/docs (${env.NODE_ENV})`);
 });
 
 /**
