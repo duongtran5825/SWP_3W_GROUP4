@@ -1,0 +1,202 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SWP391 Sports Center Management System API",
+    "version": "1.0.0",
+    "description": "Tài liệu Swagger API dự án SWP391 - Hệ thống quản lý trung tâm thể thao. Cập nhật mới nhất: Màn 8 - Danh sách tài khoản (Task S1-28)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Nhập JWT Access Token thu được sau khi đăng nhập (ví dụ: Bearer <token>)"
+      }
+    },
+    "schemas": {
+      "Role": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "code": { "type": "string", "example": "MEMBER" },
+          "name": { "type": "string", "example": "Hội viên" },
+          "isDefault": { "type": "boolean", "example": true }
+        }
+      },
+      "Subject": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 10 },
+          "name": { "type": "string", "example": "Cầu lông" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "email": { "type": "string", "example": "member@example.com" },
+          "fullName": { "type": "string", "example": "Nguyễn Văn A" },
+          "phone": { "type": "string", "example": "0912345678" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"], "example": "ACTIVE" },
+          "roleId": { "type": "integer", "example": 1 },
+          "role": { "$ref": "#/components/schemas/Role" },
+          "canTeach": { "type": "boolean", "example": false },
+          "subjects": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Subject" }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T08:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T08:00:00.000Z"
+          }
+        }
+      },
+      "PaginationMeta": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "example": 1 },
+          "pageSize": { "type": "integer", "example": 10 },
+          "total": { "type": "integer", "example": 25 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "UserListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/User" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "code": { "type": "string", "example": "UNAUTHORIZED" },
+          "message": { "type": "string", "example": "Chưa đăng nhập hoặc token không hợp lệ" }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Users (Quản lý tài khoản)",
+      "description": "API Quản lý tài khoản hệ thống (Màn 8)"
+    }
+  ],
+  "paths": {
+    "/users": {
+      "get": {
+        "tags": ["Users (Quản lý tài khoản)"],
+        "summary": "Danh sách tài khoản (Màn 8 - Task S1-28)",
+        "description": "Lấy danh sách người dùng trong hệ thống có hỗ trợ phân trang, lọc theo vai trò (roleId), trạng thái tài khoản (status), và tìm kiếm từ khóa (search: email, họ tên, số điện thoại). Yêu cầu quyền: `user.read` (PERMISSIONS.USER_READ).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Số trang (mặc định: 1)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Số lượng mục trên mỗi trang (mặc định: 10, tối đa: 100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Từ khóa tìm kiếm theo Email, Họ tên hoặc Số điện thoại",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roleId",
+            "in": "query",
+            "description": "Mã ID Vai trò để lọc danh sách",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Trạng thái tài khoản (ACTIVE: Đang hoạt động, INACTIVE: Đã khóa)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ACTIVE", "INACTIVE"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công - Trả về danh sách tài khoản kèm metadata phân trang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực - Thiếu token hoặc token đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền truy cập - Tài khoản không có quyền user.read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
