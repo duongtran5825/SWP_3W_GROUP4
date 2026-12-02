@@ -2,21 +2,48 @@
 
 Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391.
 
-## 📄 File OpenAPI Spec:
-* File cấu hình JSON chính: `docs/tai-lieu-swagger/swagger.json`
+## File OpenAPI Spec
+- File cấu hình JSON chính: `docs/tai-lieu-swagger/swagger.json`
 
-## 🚀 Cách mở Swagger UI trên Trình Duyệt:
-1. Chạy Backend bằng lệnh:
+## Cách mở Swagger UI trên trình duyệt
+1. Chạy Backend:
    ```bash
    cd core/be
    npm run dev
    ```
-2. Mở trình duyệt web và truy cập vào một trong các địa chỉ sau:
-   * **Swagger UI Trang Chủ:** [http://localhost:3000/docs](http://localhost:3000/docs)
-   * **Swagger UI API Prefix:** [http://localhost:3000/api/v1/docs](http://localhost:3000/api/v1/docs)
+2. Truy cập Swagger UI:
+   - [http://localhost:3000/docs](http://localhost:3000/docs)
+   - [http://localhost:3000/api/v1/docs](http://localhost:3000/api/v1/docs)
 
-## 📌 Các Endpoint API đã cập nhật:
-* **GET `/api/v1/users`** - Danh sách tài khoản (Màn 8 / Task S1-28)
-  * Yêu cầu Header: `Authorization: Bearer <JWT_TOKEN>`
-  * Yêu cầu Quyền: `user.read`
-  * Query Parameters hỗ trợ: `page`, `pageSize`, `search`, `roleId`, `status`
+## Danh sách Endpoint hiện có (Prefix `/api/v1`)
+
+### 1. Health
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/health` | Công khai | Kiểm tra trạng thái server và kết nối database |
+
+### 2. Auth (Xác thực & Đăng ký)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/register` | Công khai (rate limit) | Đăng ký tài khoản hội viên online (Màn 1 – Task S1-30) |
+
+### 3. Members (Hội viên & Hồ sơ cá nhân)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `PATCH` | `/api/v1/members/me` | `Bearer JWT` (chính chủ) | Cập nhật họ tên, email, SĐT của tài khoản đang đăng nhập (Màn S20 – Task S1-31) |
+
+### 4. Users (Quản lý tài khoản)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/users` | `Bearer JWT` · `user.read` | Danh sách tài khoản có phân trang, tìm kiếm `search`, lọc `roleId`, `status` (Màn 8 – Task S1-28) |
+
+### 5. Roles & Permissions (Vai trò & Ma trận quyền)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/roles` | `Bearer JWT` · `role.read` | Danh sách vai trò kèm `userCount` và `permissionCodes` (Màn 8 – Task S1-29) |
+| `POST` | `/api/v1/roles` | `Bearer JWT` · `role.create` | Tạo vai trò mới và gán danh sách quyền |
+| `GET` | `/api/v1/roles/:id` | `Bearer JWT` · `role.read` | Xem chi tiết vai trò theo ID |
+| `PUT` | `/api/v1/roles/:id` | `Bearer JWT` · `role.update` | Cập nhật tên/mô tả và danh sách quyền của vai trò |
+| `DELETE` | `/api/v1/roles/:id` | `Bearer JWT` · `role.delete` | Xóa vai trò (không xóa role hệ thống hoặc role đang có tài khoản) |
+| `PATCH` | `/api/v1/roles/:id/default` | `Bearer JWT` · `role.update` | Đặt làm vai trò mặc định khi tự đăng ký |
+| `GET` | `/api/v1/permissions` | `Bearer JWT` · `role.read` | Lấy danh sách quyền nhóm theo module cho ma trận phân quyền (Màn 8 – Task S1-29) |
