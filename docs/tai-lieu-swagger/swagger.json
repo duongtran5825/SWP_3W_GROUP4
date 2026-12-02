@@ -7,6 +7,10 @@
   },
   "servers": [
     {
+      "url": "/api/v1",
+      "description": "Current Server (Recommended)"
+    },
+    {
       "url": "http://localhost:3000/api/v1",
       "description": "Local Development Server"
     }
@@ -189,6 +193,40 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-12-01T08:00:00.000Z"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email hoặc số điện thoại (định dạng VN: 0xxx hoặc +84xxx)",
+            "example": "member@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "example": "Member@123"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Đăng nhập thành công" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "accessToken": {
+                "type": "string",
+                "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              },
+              "user": { "$ref": "#/components/schemas/RegisteredUser" }
+            }
           }
         }
       },
@@ -388,6 +426,63 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Đăng nhập tài khoản (Màn 1 - Task S1-01 / UC-UM-11)",
+        "description": "Đăng nhập bằng email hoặc số điện thoại và mật khẩu. Có cơ chế giới hạn tốc độ (`authLimiter`) và khóa tạm thời khi nhập sai nhiều lần (`LoginThrottle`), kiểm tra trạng thái tài khoản (`ACTIVE`), kiểm tra xác minh email nếu có email, cấp `accessToken` JWT và ghi audit log `LOGIN`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đăng nhập thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoginResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Email, số điện thoại hoặc mật khẩu không đúng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa hoặc email chưa được xác minh",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "429": {
+            "description": "Thao tác quá nhanh hoặc bị khóa tạm thời do đăng nhập sai nhiều lần",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
