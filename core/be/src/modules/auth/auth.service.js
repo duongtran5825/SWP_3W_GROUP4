@@ -1,10 +1,58 @@
+import { ERROR_CODES } from '@scms/shared';
+import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '../../common/errors/api-error.js';
 import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { recordAudit } from '../../common/utils/audit.js';
-import { hashPassword } from '../../common/utils/password.js';
-import { prisma } from '../../config/db.js';
+import { signAccessToken } from '../../common/utils/jwt.js';
+import { comparePassword, hashPassword } from '../../common/utils/password.js';
+import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
+import { checkLoginAttempt, loginKey } from './login-lock.service.js';
+
+/**
+ * Đăng nhập bằng email hoặc số điện thoại và mật khẩu (Màn 1 - Task S1-01).
+ * @param {{ email: string, password: string }} credentials
+ * @param {{ ip?: string }} [context]
+ * @returns {Promise<{ accessToken: string, user: object }>}
+ */
+export const login = async ({ email, password }, { ip } = {}) => {
+  const user = await prisma.user.findFirst({
+    where: { OR: [{ email }, { phone: email }] },
+    include: USER_WITH_ROLE,
+  });
+  const passwordOk = user && (await comparePassword(password, user.passwordHash));
+  await checkLoginAttempt(loginKey(user, email), Boolean(passwordOk));
+  if (!passwordOk) {
+    throw ApiError.unauthorized(
+      'Email, số điện thoại hoặc mật khẩu không đúng',
+      ERROR_CODES.INVALID_CREDENTIALS,
+    );
+  }
+  if (user.status !== Enums.UserStatus.ACTIVE) {
+    throw ApiError.forbidden('Tài khoản đã bị khoá', ERROR_CODES.ACCOUNT_INACTIVE);
+  }
+
+  // Tài khoản có email phải xác minh mới vào được hệ thống (tài khoản chỉ có SĐT không có email).
+  if (user.email && !user.emailVerifiedAt) {
+    throw new ApiError(
+      StatusCodes.FORBIDDEN,
+      ERROR_CODES.EMAIL_NOT_VERIFIED,
+      'Email chưa được xác minh. Vui lòng mở liên kết trong email hoặc liên hệ trung tâm để được hỗ trợ.',
+      { email: user.email },
+    );
+  }
+
+  const accessToken = signAccessToken({ sub: user.id, version: user.tokenVersion });
+  recordAudit({
+    userId: user.id,
+    action: AUDIT_ACTIONS.LOGIN,
+    entity: ENTITIES.USER,
+    entityId: user.id,
+    ip,
+  });
+  return { accessToken, user: toPublicUser(user) };
+};
 
 /**
  * Tự đăng ký tài khoản online (Màn 1 - Task S1-30).
