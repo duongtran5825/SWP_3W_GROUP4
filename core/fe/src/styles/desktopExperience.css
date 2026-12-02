@@ -1,0 +1,146 @@
+/* Desktop workspace: a clear title, compact controls, then the working area. */
+.scms-app-frame > .scms-app-content {
+  padding: 36px clamp(28px, 4vw, 64px) 48px;
+}
+
+.scms-app-content .scms-app-content__inner {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.scms-sidebar__brand {
+  padding-block: 20px;
+}
+
+.scms-brand__caption,
+.scms-sidebar__status {
+  display: none;
+}
+
+.scms-sidebar-nav .ant-menu-item {
+  margin-block: 4px;
+  min-height: 44px;
+}
+
+.scms-app-content__inner h2.ant-typography {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.scms-sprint-toolbar {
+  align-items: center;
+  padding: 16px 20px;
+  gap: 12px;
+  border-color: var(--scms-border);
+  border-radius: 12px;
+}
+
+.scms-class-filters {
+  flex: 1 1 680px;
+  width: auto;
+}
+
+.scms-sprint-toolbar > .ant-typography {
+  white-space: nowrap;
+}
+
+.scms-app-content .ant-input-search {
+  display: flex;
+  min-width: 0;
+}
+
+.scms-app-content .ant-input-search > .ant-input-affix-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  border-radius: 8px 0 0 8px !important;
+}
+
+.scms-app-content .ant-input-search > .ant-input-affix-wrapper > input.ant-input {
+  min-height: 0;
+  height: auto;
+}
+
+.scms-app-content .ant-input-search > .ant-input-search-btn {
+  flex: 0 0 44px;
+  min-height: 44px;
+  height: 44px;
+  color: var(--scms-text);
+  background: var(--scms-surface);
+  border-color: var(--scms-border);
+  border-radius: 0 8px 8px 0 !important;
+}
+
+.scms-app-content .ant-input-search > .ant-input-search-btn:hover {
+  color: var(--scms-blue);
+  background: var(--scms-hover);
+  border-color: var(--scms-blue-border);
+}
+
+.scms-app-content .ant-table-thead > tr > th,
+.scms-app-content .ant-table-tbody > tr > td {
+  padding-block: 14px;
+}
+
+.scms-app-content .ant-table-tbody > tr > td {
+  font-variant-numeric: tabular-nums;
+}
+
+.scms-sprint-home__routes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1100px;
+  border: 0;
+}
+
+.scms-sprint-home__link {
+  min-height: 124px;
+  padding: 22px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+}
+
+.scms-sprint-home__link:hover {
+  background: var(--scms-hover);
+  border-color: var(--scms-blue-border);
+}
+
+.scms-sprint-home__link strong {
+  font-size: 16px;
+}
+
+.scms-sprint-home__link strong + span {
+  max-width: 48ch;
+  line-height: 1.5;
+}
+
+.scms-class-filters {
+  gap: 12px;
+}
+
+.scms-class-filters .ant-select-single .ant-select-selector {
+  height: 44px;
+  min-height: 44px;
+}
+
+.scms-app-footer {
+  width: calc(100% - 2 * clamp(28px, 4vw, 64px));
+  max-width: 1320px;
+}
+
+@media (max-width: 767px) {
+  .scms-app-frame > .scms-app-content {
+    padding: 20px 14px 28px;
+  }
+
+  .scms-sprint-home__routes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scms-app-footer {
+    width: auto;
+  }
+}

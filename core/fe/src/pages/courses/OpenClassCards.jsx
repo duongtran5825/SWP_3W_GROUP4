@@ -1,28 +1,48 @@
-import { Card, Col, Empty, Pagination, Row, Space, Typography } from 'antd';
+import { CalendarOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { Empty, Pagination, Tag, Typography } from 'antd';
 import { generatePath, Link } from 'react-router';
 import { ROUTES, TABLE } from '@/constants';
 import { formatCurrency, formatDate } from '@/utils/format';
+import { ClassEnrollmentActions } from './ClassEnrollmentActions';
 
-function OpenClassCard({ item }) {
+function OpenClassRow({ item }) {
+  const full = item.seatsRemaining === 0;
   return (
-    <Card style={{ height: '100%' }}>
-      <Space orientation="vertical" size="small">
-        <Typography.Text type="secondary">{item.subject?.name}</Typography.Text>
-        <Typography.Title level={4} style={{ margin: 0 }}>
+    <article className="scms-course-row" aria-labelledby={`open-class-${item.id}`}>
+      <div className="scms-course-row__identity">
+        {item.subject?.name && (
+          <span className="scms-course-row__subject">{item.subject.name}</span>
+        )}
+        <Typography.Title level={3} id={`open-class-${item.id}`}>
           <Link to={generatePath(ROUTES.OPEN_CLASS_DETAIL, { classId: String(item.id) })}>
             {item.name}
           </Link>
         </Typography.Title>
-        <Typography.Text>
+        <div className="scms-course-row__context">
+          <CalendarOutlined aria-hidden />
           {formatDate(item.startsOn)} đến {formatDate(item.endsOn)}
-        </Typography.Text>
-        <Typography.Text type="secondary">{item.coach?.fullName}</Typography.Text>
-        <Typography.Text strong>{formatCurrency(item.price)}</Typography.Text>
-        <Typography.Text type={item.seatsRemaining === 0 ? 'warning' : undefined}>
-          {item.seatsRemaining === 0 ? 'Đã đủ chỗ' : `Còn ${item.seatsRemaining} chỗ`}
-        </Typography.Text>
-      </Space>
-    </Card>
+        </div>
+        {item.room?.name && (
+          <div className="scms-course-row__context">
+            <EnvironmentOutlined aria-hidden />
+            {item.room.name}
+          </div>
+        )}
+        {item.coach?.fullName && (
+          <div className="scms-course-row__context">HLV {item.coach.fullName}</div>
+        )}
+      </div>
+      <div className="scms-course-row__fee">
+        <Typography.Text type="secondary">Học phí cả khóa</Typography.Text>
+        <strong>{Number(item.price) === 0 ? 'Miễn phí' : formatCurrency(item.price)}</strong>
+        <Tag color={full ? 'orange' : 'green'}>
+          {full ? 'Đã đủ chỗ' : `Còn ${item.seatsRemaining} chỗ`}
+        </Tag>
+      </div>
+      <div className="scms-course-row__actions">
+        <ClassEnrollmentActions item={item} compact />
+      </div>
+    </article>
   );
 }
 
@@ -31,14 +51,10 @@ export function OpenClassCards({ items, meta, params, onPage }) {
   if (!items.length) return <Empty description="Không có lớp đang mở phù hợp" />;
 
   return (
-    <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <Row gutter={[16, 16]}>
-        {items.map((item) => (
-          <Col key={item.id} xs={24} sm={12} xl={8}>
-            <OpenClassCard item={item} />
-          </Col>
-        ))}
-      </Row>
+    <div className="scms-course-list">
+      {items.map((item) => (
+        <OpenClassRow key={item.id} item={item} />
+      ))}
       <Pagination
         current={params.page}
         pageSize={params.pageSize}
@@ -48,6 +64,6 @@ export function OpenClassCards({ items, meta, params, onPage }) {
         showSizeChanger
         hideOnSinglePage
       />
-    </Space>
+    </div>
   );
 }

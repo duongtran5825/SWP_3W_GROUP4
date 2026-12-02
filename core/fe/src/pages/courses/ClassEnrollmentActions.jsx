@@ -21,7 +21,7 @@ function ExistingEnrollment({ enrollment, canReadInvoice }) {
       type="info"
       showIcon
       title="Đang giữ chỗ, chờ thanh toán"
-      description={deadline ? `Hạn thanh toán ${deadline}` : undefined}
+      description={deadline ? `Giữ chỗ đến ${deadline}` : undefined}
       action={
         canReadInvoice &&
         enrollment.invoiceId && <Link to={invoicePath(enrollment.invoiceId)}>Xem hóa đơn</Link>
@@ -68,10 +68,16 @@ function useEnrollment({ item, waiting, canReadInvoice }) {
       if (waiting) return joinClassWaitlist(item.id);
       return paid ? createCourseOrder(item.id, false) : enrollFreeClass(item.id);
     },
-    onSuccess: ({ data, message: confirmation }) => {
-      message.success(confirmation || 'Đã gửi yêu cầu đăng ký');
+    onSuccess: ({ data }) => {
+      const joinedWaitlist = waiting || data?.queued;
+      const confirmation = joinedWaitlist
+        ? 'Bạn đã vào danh sách chờ'
+        : paid
+          ? 'Đã tạo hóa đơn và giữ chỗ'
+          : 'Đã đăng ký lớp';
+      message.success(confirmation);
       void client.invalidateQueries({ queryKey: QUERY_KEYS.CLASSES });
-      if (!waiting && paid && data?.id && !data.queued) {
+      if (!joinedWaitlist && paid && data?.id) {
         void client.invalidateQueries({ queryKey: QUERY_KEYS.INVOICES });
         if (canReadInvoice) navigate(invoicePath(data.id));
       }
@@ -80,9 +86,10 @@ function useEnrollment({ item, waiting, canReadInvoice }) {
   });
 }
 
-function EnrollmentForm({ item, waiting, mutation }) {
+function EnrollmentForm({ item, waiting, mutation, compact }) {
+  const Container = compact ? 'div' : Card;
   return (
-    <Card title="Đăng ký khóa học">
+    <Container title={compact ? undefined : 'Đăng ký khóa học'}>
       <Space orientation="vertical">
         {item.canEnroll || waiting ? (
           <>
@@ -105,12 +112,12 @@ function EnrollmentForm({ item, waiting, mutation }) {
         )}
         {mutation.isError && <Alert showIcon type="error" title={mutation.error.message} />}
       </Space>
-    </Card>
+    </Container>
   );
 }
 
 /** Xác nhận phí do server tính trước khi tạo đơn và hiển thị trạng thái server trả. */
-export function ClassEnrollmentActions({ item }) {
+export function ClassEnrollmentActions({ item, compact = false }) {
   const { can } = usePermission();
   const waiting = !item.canEnroll && item.canJoinWaitlist;
   const canReadInvoice = can(P.INVOICE_READ_OWN, P.INVOICE_READ_ALL);
@@ -124,5 +131,5 @@ export function ClassEnrollmentActions({ item }) {
     return <Alert type="info" showIcon title="Bạn đang trong danh sách chờ" />;
   }
 
-  return <EnrollmentForm item={item} waiting={waiting} mutation={mutation} />;
+  return <EnrollmentForm item={item} waiting={waiting} mutation={mutation} compact={compact} />;
 }

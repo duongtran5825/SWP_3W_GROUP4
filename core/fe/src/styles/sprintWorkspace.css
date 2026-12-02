@@ -1,0 +1,192 @@
+.scms-sprint-home {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.scms-sprint-home__header {
+  padding: clamp(24px, 5vw, 52px);
+  border: 1px solid var(--scms-border);
+  border-radius: 16px;
+  background: var(--scms-soft-blue);
+}
+
+.scms-sprint-home__header h2.ant-typography {
+  margin-block: 0 8px;
+  font-size: clamp(28px, 5vw, 48px);
+}
+
+.scms-sprint-home__header .ant-typography:last-child {
+  margin-block-end: 0;
+}
+
+.scms-sprint-home__routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+  margin-block-start: 20px;
+}
+
+.scms-sprint-home__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+  background: var(--scms-surface);
+  color: var(--scms-text);
+}
+
+.scms-sprint-home__link:hover {
+  background: var(--scms-hover);
+}
+
+.scms-sprint-home__link strong,
+.scms-sprint-home__link strong + span {
+  display: block;
+}
+
+.scms-sprint-home__link strong + span {
+  color: var(--scms-muted);
+  margin-block-start: 4px;
+}
+
+.scms-sprint-home__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--scms-soft-blue);
+  color: var(--scms-blue);
+  font-size: 19px;
+}
+
+.scms-sprint-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+  background: var(--scms-surface);
+}
+
+.scms-sprint-primary-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 10px;
+  background: var(--scms-action);
+  color: var(--scms-on-accent);
+  font-weight: 600;
+}
+
+.scms-sprint-primary-link:hover {
+  background: var(--scms-action-hover);
+  color: var(--scms-on-accent);
+}
+
+.scms-course-list {
+  display: grid;
+  gap: 14px;
+}
+
+.scms-course-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(112px, 0.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--scms-border);
+  border-inline-start: 4px solid var(--scms-blue-border);
+  border-radius: 12px;
+  background: var(--scms-surface);
+  overflow-wrap: anywhere;
+}
+
+.scms-course-row__identity h3.ant-typography {
+  margin: 3px 0 8px;
+}
+.scms-course-row__subject {
+  color: var(--scms-blue);
+  font-weight: 600;
+}
+.scms-course-row__context {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--scms-muted);
+}
+.scms-course-row__fee {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+.scms-course-row__fee strong {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.scms-course-row__actions {
+  min-width: 0;
+}
+.scms-course-row__actions .ant-btn {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+}
+
+.scms-course-row__actions .ant-alert-info {
+  background: var(--scms-soft-blue);
+  border-color: var(--scms-blue-border);
+}
+
+.scms-course-row__actions .ant-alert-success {
+  background: var(--scms-success-soft);
+}
+
+.scms-course-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-areas: 'schedule sidebar';
+  gap: 16px;
+  align-items: start;
+}
+
+.scms-course-detail-grid__side {
+  grid-area: sidebar;
+  min-width: 0;
+}
+.scms-course-detail-grid__schedule {
+  grid-area: schedule;
+  min-width: 0;
+}
+
+.scms-sprint-home__link:focus-visible,
+.scms-sprint-primary-link:focus-visible,
+.scms-course-row a:focus-visible {
+  outline: 2px solid var(--scms-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1050px) {
+  .scms-course-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'sidebar' 'schedule';
+  }
+}
+
+@media (max-width: 720px) {
+  .scms-course-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .scms-course-row__actions:not(:empty) {
+    grid-column: 1 / -1;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--scms-border);
+  }
+}

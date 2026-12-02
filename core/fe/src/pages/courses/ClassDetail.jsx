@@ -23,9 +23,21 @@ function DetailContent({ item, management }) {
         {management && <ManageClassActions item={item} />}
       </Flex>
       <ClassOverview item={item} />
-      {!management && <ClassEnrollmentActions key={item.id} item={item} />}
-      <ClassSessionList sessions={item.sessions} />
-      {management && <ManagedClassRoster classId={item.id} />}
+      {management ? (
+        <>
+          <ClassSessionList sessions={item.sessions} />
+          <ManagedClassRoster classId={item.id} />
+        </>
+      ) : (
+        <div className="scms-course-detail-grid">
+          <div className="scms-course-detail-grid__side">
+            <ClassEnrollmentActions key={item.id} item={item} />
+          </div>
+          <div className="scms-course-detail-grid__schedule">
+            <ClassSessionList sessions={item.sessions} />
+          </div>
+        </div>
+      )}
     </Space>
   );
 }

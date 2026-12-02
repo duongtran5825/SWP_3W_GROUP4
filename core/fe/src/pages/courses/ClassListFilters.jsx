@@ -12,7 +12,10 @@ const statusOptions = Object.entries(CLASS_STATUS_META).map(([value, { label }])
 /** Tìm kiếm được gửi khi người dùng xác nhận để tránh gọi API trên từng phím gõ. */
 export function ClassListFilters({ management, query, onFilter }) {
   return (
-    <Space wrap>
+    <Space
+      className={`scms-class-filters${management ? ' scms-class-filters--management' : ''}`}
+      wrap
+    >
       <Input.Search
         aria-label="Tên lớp"
         placeholder="Tìm theo tên lớp"

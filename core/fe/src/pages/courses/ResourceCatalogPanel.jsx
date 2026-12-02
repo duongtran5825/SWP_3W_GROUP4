@@ -22,8 +22,8 @@ const STATUS_OPTIONS = [
 function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
   const { can } = usePermission();
   return (
-    <Flex gap="middle" wrap justify="space-between" align="center">
-      <Flex gap="small" wrap>
+    <div className="scms-catalog-filters">
+      <div className="scms-catalog-filters__fields">
         <Input.Search
           aria-label={`Tìm ${catalog.singular}`}
           placeholder={`Tìm ${catalog.singular}`}
@@ -40,13 +40,18 @@ function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
           popupMatchSelectWidth={false}
           allowClear
         />
-      </Flex>
+      </div>
       {can(catalog.permissions.create) && (
-        <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={onCreate}>
+        <Button
+          className="scms-catalog-filters__create"
+          type="primary"
+          icon={<PlusOutlined aria-hidden />}
+          onClick={onCreate}
+        >
           Thêm {catalog.singular}
         </Button>
       )}
-    </Flex>
+    </div>
   );
 }
 

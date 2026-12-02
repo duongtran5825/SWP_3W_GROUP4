@@ -9,15 +9,16 @@
 }
 
 .scms-invoice-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+  align-items: center;
   margin-bottom: 16px;
 }
 
-.scms-invoice-filters .ant-input-search {
-  width: min(100%, 320px);
-}
-
+.scms-invoice-filters .ant-input-search,
 .scms-invoice-filters .ant-select {
-  width: min(100%, 200px);
+  width: 100%;
+  min-width: 0;
 }
 
 .scms-invoice-back {
@@ -35,6 +36,12 @@
 
 .scms-invoice-amount {
   background: var(--scms-surface-soft);
+}
+
+.scms-invoice-summary__payment {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
 
 .scms-invoice-amount__total {
@@ -79,8 +86,9 @@
   break-inside: avoid;
 }
 
-@media (max-width: 600px) {
-  .scms-invoice-summary {
+@media (max-width: 767px) {
+  .scms-invoice-summary,
+  .scms-invoice-filters {
     grid-template-columns: minmax(0, 1fr);
   }
 }

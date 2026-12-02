@@ -97,10 +97,12 @@ function InvoiceDetails({ invoice, viewerId }) {
         </Flex>
       </header>
       <div className="scms-invoice-summary">
-        <InvoiceAmount invoice={invoice} />
+        <div className="scms-invoice-summary__payment">
+          <InvoiceAmount invoice={invoice} />
+          <InvoiceEnrollment invoice={invoice} viewerId={viewerId} />
+        </div>
         <InvoiceSummary invoice={invoice} />
       </div>
-      <InvoiceEnrollment invoice={invoice} viewerId={viewerId} />
       {invoice.userId === viewerId && <InvoicePaymentInfo key={invoice.id} invoice={invoice} />}
       <InvoicePaymentHistory payments={invoice.payments ?? []} currency={invoice.currency} />
     </>

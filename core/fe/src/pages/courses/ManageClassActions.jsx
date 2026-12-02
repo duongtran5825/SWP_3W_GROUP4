@@ -8,7 +8,7 @@ import { usePermission } from '@/hooks/usePermission';
 import { cancelClass } from '@/services/class.service';
 
 /** Hủy theo quyền và giữ nguyên trang để người dùng xem trạng thái vừa cập nhật. */
-export function ManageClassActions({ item }) {
+export function ManageClassActions({ item, compact = false }) {
   const { can } = usePermission();
   const { message } = App.useApp();
   const client = useQueryClient();
@@ -32,7 +32,7 @@ export function ManageClassActions({ item }) {
       )}
       {can(P.CLASS_DELETE) && (
         <Popconfirm
-          title="Hủy lớp học?"
+          title={`Hủy lớp ${item.name}?`}
           description="Hệ thống sẽ cập nhật các buổi và thông báo cho học viên đã đăng ký."
           okText="Hủy lớp"
           cancelText="Giữ lớp"
@@ -40,7 +40,7 @@ export function ManageClassActions({ item }) {
           disabled={cancel.isPending}
           onConfirm={() => cancel.mutate()}
         >
-          <Button danger loading={cancel.isPending}>
+          <Button size={compact ? 'small' : 'middle'} danger loading={cancel.isPending}>
             Hủy lớp
           </Button>
         </Popconfirm>

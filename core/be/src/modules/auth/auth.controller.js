@@ -1,5 +1,12 @@
 import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
 import * as authService from './auth.service.js';
+import { getCodesByRoleId } from '../permission/permission.service.js';
+
+/** Hồ sơ và quyền hiện tại được đọc từ database sau mỗi lần đăng nhập. */
+export const me = async (req, res) => {
+  const permissions = await getCodesByRoleId(req.user.roleId);
+  sendSuccess(res, { data: { user: req.user, permissions: [...permissions] } });
+};
 
 /**
  * POST /auth/login - Đăng nhập bằng email hoặc SĐT (Màn 1 - Task S1-01).
@@ -19,4 +26,24 @@ export const login = async (req, res) => {
 export const register = async (req, res) => {
   const user = await authService.register(req.validated.body);
   sendCreated(res, user, 'Đăng ký thành công');
+};
+
+/** Gửi yêu cầu đặt lại mật khẩu với phản hồi không tiết lộ email có tồn tại. */
+export const requestPasswordReset = async (req, res) => {
+  await authService.requestPasswordReset(req.validated.body);
+  sendSuccess(res, {
+    message: 'Nếu email có tài khoản, hướng dẫn đặt lại sẽ được gửi tới hộp thư đó.',
+  });
+};
+
+/** Kiểm tra token trước khi hiển thị biểu mẫu mật khẩu mới. */
+export const validatePasswordReset = async (req, res) => {
+  await authService.validatePasswordReset(req.validated.body.token);
+  sendSuccess(res, { data: { valid: true }, message: 'Liên kết còn hiệu lực' });
+};
+
+/** Đổi mật khẩu và đánh dấu token đã dùng trong một transaction. */
+export const confirmPasswordReset = async (req, res) => {
+  await authService.confirmPasswordReset(req.validated.body);
+  sendSuccess(res, { message: 'Mật khẩu đã được cập nhật' });
 };

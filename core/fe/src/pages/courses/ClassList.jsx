@@ -4,6 +4,7 @@ import { Alert, Button, Flex, Space, Typography } from 'antd';
 import { Link } from 'react-router';
 import { PERMISSIONS as P } from '@scms/shared';
 import { QUERY_KEYS, ROUTES, TABLE } from '@/constants';
+import { ENROLLMENT_STATUS } from '@/constants/classes';
 import { PermissionGate } from '@/components/common/PermissionGate';
 import { getClassFilters, listClasses } from '@/services/class.service';
 import { ClassListFilters } from './ClassListFilters';
@@ -12,15 +13,20 @@ import { ManageClassTable } from './ManageClassTable';
 import { OpenClassCards } from './OpenClassCards';
 
 const defaultParams = { page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE };
+const HOLD_REFRESH_MS = 5000;
+const refreshWhileHolding = ({ state }) =>
+  state.data?.data?.some((item) => item.enrollment?.status === ENROLLMENT_STATUS.PENDING_PAYMENT)
+    ? HOLD_REFRESH_MS
+    : false;
 
-/** Dùng chung cách lọc và phân trang cho danh sách hội viên và quản lý. */
-export function ClassList({ management = false }) {
+function useClassList(management) {
   const [params, setParams] = useState(defaultParams);
   const scope = management ? 'management' : 'open';
   const query = useQuery({
     queryKey: [...QUERY_KEYS.CLASSES, 'list', scope, params],
     queryFn: () => listClasses({ ...params, scope }),
     placeholderData: keepPreviousData,
+    refetchInterval: management ? false : refreshWhileHolding,
   });
   const filters = useQuery({
     queryKey: [...QUERY_KEYS.CLASSES, 'filters'],
@@ -29,7 +35,12 @@ export function ClassList({ management = false }) {
   const onFilter = (next) => setParams((prev) => ({ ...prev, ...next, page: TABLE.DEFAULT_PAGE }));
   const onPage = (page, pageSize) => setParams((prev) => ({ ...prev, page, pageSize }));
   const listProps = { items: query.data?.data ?? [], meta: query.data?.meta, params, onPage };
+  return { query, filters, onFilter, listProps };
+}
 
+/** Dùng chung cách lọc và phân trang cho danh sách hội viên và quản lý. */
+export function ClassList({ management = false }) {
+  const { query, filters, onFilter, listProps } = useClassList(management);
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
       <Flex justify="space-between" wrap="wrap" align="center" gap="middle">
@@ -38,12 +49,19 @@ export function ClassList({ management = false }) {
         </Typography.Title>
         {management && (
           <PermissionGate permission={P.CLASS_CREATE}>
-            <Link to={ROUTES.MANAGE_CLASS_NEW}>Tạo lớp</Link>
+            <Link className="scms-sprint-primary-link" to={ROUTES.MANAGE_CLASS_NEW}>
+              Tạo lớp
+            </Link>
           </PermissionGate>
         )}
       </Flex>
-      <ClassListFilters management={management} query={filters} onFilter={onFilter} />
-      {filters.isError && (
+      <div className="scms-sprint-toolbar">
+        <ClassListFilters management={management} query={filters} onFilter={onFilter} />
+        {query.data?.meta && (
+          <Typography.Text type="secondary">{query.data.meta.total} lớp</Typography.Text>
+        )}
+      </div>
+      {filters.isError && !query.isError && (
         <Alert
           type="warning"
           title="Không tải được bộ môn"
