@@ -25,6 +25,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 ### 2. Auth (Xác thực & Đăng ký)
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/login` | Công khai (rate limit & khóa tạm) | Đăng nhập bằng email hoặc SĐT (Màn 1 – Task S1-01 / UC-UM-11) |
 | `POST` | `/api/v1/auth/register` | Công khai (rate limit) | Đăng ký tài khoản hội viên online (Màn 1 – Task S1-30) |
 
 ### 3. Members (Hội viên & Hồ sơ cá nhân)
