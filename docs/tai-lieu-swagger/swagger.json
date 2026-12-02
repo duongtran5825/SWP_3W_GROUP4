@@ -3,7 +3,7 @@
   "info": {
     "title": "SWP391 Sports Center Management System API",
     "version": "1.0.0",
-    "description": "Tài liệu Swagger API dự án SWP391 - Hệ thống quản lý trung tâm thể thao. Cập nhật mới nhất: Màn 8 - Danh sách tài khoản (Task S1-28), Danh sách Role & Ma trận quyền (Task S1-29)."
+    "description": "Tài liệu OpenAPI 3.0 cho toàn bộ các route hiện có trong Backend hệ thống quản lý trung tâm thể thao SWP391: Health, Auth (Đăng ký tài khoản - S1-30), Members (Cập nhật hồ sơ cá nhân - S1-31), Users (Danh sách tài khoản - S1-28), Roles & Permissions (CRUD vai trò & ma trận phân quyền - S1-29)."
   },
   "servers": [
     {
@@ -21,13 +21,47 @@
       }
     },
     "schemas": {
+      "HealthStatus": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "ok" },
+          "database": { "type": "string", "enum": ["up", "down"], "example": "up" },
+          "uptime": { "type": "number", "example": 123.45 },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-02T07:30:00.000Z"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": { "$ref": "#/components/schemas/HealthStatus" }
+        }
+      },
+      "RoleSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "code": { "type": "string", "example": "MEMBER" },
+          "name": { "type": "string", "example": "Hội viên" },
+          "isDefault": { "type": "boolean", "example": true }
+        }
+      },
       "Role": {
         "type": "object",
         "properties": {
           "id": { "type": "integer", "example": 1 },
           "code": { "type": "string", "example": "MEMBER" },
           "name": { "type": "string", "example": "Hội viên" },
-          "description": { "type": "string", "example": "Hội viên đăng ký khóa học" },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Hội viên đăng ký khóa học"
+          },
           "isDefault": { "type": "boolean", "example": true },
           "isSystem": { "type": "boolean", "example": false },
           "userCount": { "type": "integer", "example": 12 },
@@ -35,6 +69,66 @@
             "type": "array",
             "items": { "type": "string" },
             "example": ["user.read", "schedule.view_teaching"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T08:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T08:00:00.000Z"
+          }
+        }
+      },
+      "CreateRoleRequest": {
+        "type": "object",
+        "required": ["code", "name"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,49}$",
+            "example": "SALES_STAFF",
+            "description": "Mã vai trò: chữ in hoa, số, dấu gạch dưới (3-50 ký tự)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nhân viên tư vấn"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Tư vấn và hỗ trợ đăng ký khóa học"
+          },
+          "permissionCodes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": [],
+            "example": ["member.read", "class.read_all"]
+          }
+        }
+      },
+      "UpdateRoleRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nhân viên tư vấn cấp cao"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Cập nhật mô tả vai trò"
+          },
+          "permissionCodes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["member.read", "member.create", "class.read_all"]
           }
         }
       },
@@ -69,12 +163,18 @@
         "type": "object",
         "properties": {
           "id": { "type": "integer", "example": 1 },
-          "email": { "type": "string", "example": "member@example.com" },
+          "email": { "type": "string", "nullable": true, "example": "member@example.com" },
           "fullName": { "type": "string", "example": "Nguyễn Văn A" },
-          "phone": { "type": "string", "example": "0912345678" },
+          "phone": { "type": "string", "nullable": true, "example": "0912345678" },
           "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"], "example": "ACTIVE" },
+          "emailVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
           "roleId": { "type": "integer", "example": 1 },
-          "role": { "$ref": "#/components/schemas/Role" },
+          "role": { "$ref": "#/components/schemas/RoleSummary" },
           "canTeach": { "type": "boolean", "example": false },
           "subjects": {
             "type": "array",
@@ -92,6 +192,106 @@
           }
         }
       },
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["email", "password", "fullName"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "hocvien01@example.com",
+            "description": "Email đăng ký (tự động trim và chuyển chữ thường)"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 72,
+            "example": "Member@123",
+            "description": "Mật khẩu từ 8 đến 72 ký tự"
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nguyễn Văn An"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(0|\\+84)\\d{9}$",
+            "example": "0912345678",
+            "description": "Số điện thoại Việt Nam (0xxxxxxxxx hoặc +84xxxxxxxxx, tự chuẩn hóa về 0xxxxxxxxx)"
+          }
+        }
+      },
+      "RegisteredUser": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 15 },
+          "email": { "type": "string", "example": "hocvien01@example.com" },
+          "fullName": { "type": "string", "example": "Nguyễn Văn An" },
+          "phone": { "type": "string", "nullable": true, "example": "0912345678" },
+          "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"], "example": "ACTIVE" },
+          "emailVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "roleId": { "type": "integer", "example": 4 },
+          "role": { "$ref": "#/components/schemas/RoleSummary" },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-02T07:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-02T07:30:00.000Z"
+          }
+        }
+      },
+      "RegisterResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Đăng ký thành công" },
+          "data": { "$ref": "#/components/schemas/RegisteredUser" }
+        }
+      },
+      "UpdateOwnProfileRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nguyễn Văn Bình"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "binh.new@example.com",
+            "description": "Email mới (kiểm tra không trùng với tài khoản khác)"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|\\+84)\\d{9}$",
+            "example": "0987654321",
+            "description": "Có thể truyền null để xóa số điện thoại"
+          }
+        }
+      },
+      "OwnProfileResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Cập nhật hồ sơ thành công" },
+          "data": { "$ref": "#/components/schemas/RegisteredUser" }
+        }
+      },
       "PaginationMeta": {
         "type": "object",
         "properties": {
@@ -105,6 +305,7 @@
         "type": "object",
         "properties": {
           "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
           "data": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/User" }
@@ -112,10 +313,19 @@
           "meta": { "$ref": "#/components/schemas/PaginationMeta" }
         }
       },
+      "RoleResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": { "$ref": "#/components/schemas/Role" }
+        }
+      },
       "RoleListResponse": {
         "type": "object",
         "properties": {
           "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
           "data": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/Role" }
@@ -126,6 +336,7 @@
         "type": "object",
         "properties": {
           "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
           "data": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/PermissionGroup" }
@@ -137,12 +348,25 @@
         "properties": {
           "success": { "type": "boolean", "example": false },
           "code": { "type": "string", "example": "UNAUTHORIZED" },
-          "message": { "type": "string", "example": "Chưa đăng nhập hoặc token không hợp lệ" }
+          "message": { "type": "string", "example": "Vui lòng đăng nhập" },
+          "details": { "nullable": true }
         }
       }
     }
   },
   "tags": [
+    {
+      "name": "Health (Kiểm tra hệ thống)",
+      "description": "Kiểm tra trạng thái hoạt động của API server và cơ sở dữ liệu"
+    },
+    {
+      "name": "Auth (Xác thực & Đăng ký)",
+      "description": "API xác thực và đăng ký tài khoản hội viên (Màn 1)"
+    },
+    {
+      "name": "Members (Hội viên & Hồ sơ cá nhân)",
+      "description": "API hồ sơ cá nhân của người dùng đang đăng nhập (Màn S20)"
+    },
     {
       "name": "Users (Quản lý tài khoản)",
       "description": "API Quản lý tài khoản hệ thống (Màn 8)"
@@ -153,67 +377,179 @@
     }
   ],
   "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health (Kiểm tra hệ thống)"],
+        "summary": "Kiểm tra tình trạng Server & Database",
+        "description": "Endpoint công khai để kiểm tra kết nối Express server và MySQL/Prisma (`SELECT 1`).",
+        "responses": {
+          "200": {
+            "description": "Server đang hoạt động",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Đăng ký tài khoản online (Màn 1 - Task S1-30)",
+        "description": "Tạo tài khoản hội viên mới với vai trò mặc định (`Role.isDefault = true`), kiểm tra trùng email/SĐT (kể cả đầu `+84`), mã hóa mật khẩu bcrypt và ghi audit log `REGISTER`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đăng ký thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegisterResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Email hoặc số điện thoại đã được sử dụng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Hệ thống chưa cấu hình vai trò mặc định cho đăng ký",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "429": {
+            "description": "Thao tác quá nhanh (vượt giới hạn authLimiter)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/members/me": {
+      "patch": {
+        "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+        "summary": "Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31)",
+        "description": "Người dùng đang đăng nhập tự cập nhật `fullName`, `email`, `phone` (kiểm tra trùng email/SĐT với tài khoản khác) và ghi audit log giá trị cũ/mới.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateOwnProfileRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật hồ sơ thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OwnProfileResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc không có trường nào để cập nhật",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập hoặc token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Email hoặc số điện thoại đã được tài khoản khác sử dụng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Users (Quản lý tài khoản)"],
         "summary": "Danh sách tài khoản (Màn 8 - Task S1-28)",
-        "description": "Lấy danh sách người dùng trong hệ thống có hỗ trợ phân trang, lọc theo vai trò (roleId), trạng thái tài khoản (status), và tìm kiếm từ khóa (search: email, họ tên, số điện thoại). Yêu cầu quyền: `user.read` (PERMISSIONS.USER_READ).",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "description": "Lấy danh sách người dùng trong hệ thống có hỗ trợ phân trang, lọc theo vai trò (`roleId`), trạng thái tài khoản (`status`), và tìm kiếm từ khóa (`search`: email, họ tên, số điện thoại). Yêu cầu quyền: `user.read` (`PERMISSIONS.USER_READ`).",
+        "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
             "name": "page",
             "in": "query",
             "description": "Số trang (mặc định: 1)",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 1,
-              "minimum": 1
-            }
+            "schema": { "type": "integer", "default": 1, "minimum": 1 }
           },
           {
             "name": "pageSize",
             "in": "query",
             "description": "Số lượng mục trên mỗi trang (mặc định: 10, tối đa: 100)",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 10,
-              "minimum": 1,
-              "maximum": 100
-            }
+            "schema": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
           },
           {
             "name": "search",
             "in": "query",
             "description": "Từ khóa tìm kiếm theo Email, Họ tên hoặc Số điện thoại",
             "required": false,
-            "schema": {
-              "type": "string"
-            }
+            "schema": { "type": "string" }
           },
           {
             "name": "roleId",
             "in": "query",
             "description": "Mã ID Vai trò để lọc danh sách",
             "required": false,
-            "schema": {
-              "type": "integer"
-            }
+            "schema": { "type": "integer" }
           },
           {
             "name": "status",
             "in": "query",
             "description": "Trạng thái tài khoản (ACTIVE: Đang hoạt động, INACTIVE: Đã khóa)",
             "required": false,
-            "schema": {
-              "type": "string",
-              "enum": ["ACTIVE", "INACTIVE"]
-            }
+            "schema": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] }
           }
         ],
         "responses": {
@@ -221,9 +557,7 @@
             "description": "Thành công - Trả về danh sách tài khoản kèm metadata phân trang",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserListResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/UserListResponse" }
               }
             }
           },
@@ -231,19 +565,15 @@
             "description": "Chưa xác thực - Thiếu token hoặc token đã hết hạn",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           },
           "403": {
-            "description": "Không có quyền truy cập - Tài khoản không có quyền user.read",
+            "description": "Không có quyền truy cập - Tài khoản không có quyền `user.read`",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
@@ -254,20 +584,14 @@
       "get": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
         "summary": "Danh sách Vai trò (Màn 8 - Task S1-29)",
-        "description": "Lấy toàn bộ danh sách các Vai trò (Role) trong hệ thống kèm theo danh sách các mã quyền (permissionCodes) và số lượng tài khoản (userCount) đang gán vai trò đó. Yêu cầu quyền: `role.read` (PERMISSIONS.ROLE_READ).",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "description": "Lấy toàn bộ danh sách các Vai trò (`Role`) trong hệ thống kèm theo danh sách mã quyền (`permissionCodes`) và số lượng tài khoản (`userCount`). Yêu cầu quyền: `role.read`.",
+        "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": {
             "description": "Thành công - Trả về mảng danh sách vai trò",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoleListResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/RoleListResponse" }
               }
             }
           },
@@ -275,9 +599,7 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           },
@@ -285,9 +607,290 @@
             "description": "Không có quyền `role.read`",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Tạo vai trò mới và gán quyền (Màn 8)",
+        "description": "Tạo mới một vai trò với danh sách `permissionCodes` hợp lệ và ghi audit log `CREATE`. Yêu cầu quyền: `role.create`.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateRoleRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo vai trò thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc permission code không tồn tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.create`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Mã vai trò (`code`) đã tồn tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/roles/{id}": {
+      "get": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Chi tiết vai trò theo ID (Màn 8)",
+        "description": "Lấy thông tin chi tiết một vai trò kèm `userCount` và `permissionCodes`. Yêu cầu quyền: `role.read`.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID vai trò",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Cập nhật vai trò và danh sách quyền (Màn 8)",
+        "description": "Cập nhật `name`, `description` và thay thế toàn bộ `permissionCodes` (nếu truyền lên), đồng thời xóa cache phân quyền của vai trò và ghi audit log. Yêu cầu quyền: `role.update`.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID vai trò",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateRoleRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật vai trò thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoleResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc permission code không tồn tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.update`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Xóa vai trò (Màn 8)",
+        "description": "Xóa vai trò không phải vai trò hệ thống (`isSystem = false`) và không có tài khoản nào đang sử dụng (`userCount = 0`). Yêu cầu quyền: `role.delete`.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID vai trò",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Xóa vai trò thành công (No Content)"
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.delete`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Không thể xóa vai trò hệ thống hoặc vai trò đang được gán cho tài khoản",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/roles/{id}/default": {
+      "patch": {
+        "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
+        "summary": "Đặt vai trò mặc định khi tự đăng ký (Màn 8)",
+        "description": "Chuyển `isDefault = true` cho vai trò được chọn và bỏ cờ mặc định ở vai trò trước đó trong một transaction. Yêu cầu quyền: `role.update`.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID vai trò",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đã đặt làm vai trò mặc định",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoleResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `role.update`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
@@ -298,20 +901,14 @@
       "get": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
         "summary": "Ma trận Nhóm Quyền (Màn 8 - Task S1-29)",
-        "description": "Lấy danh sách tất cả các quyền (Permission) trong hệ thống được nhóm sẵn theo từng Module (VD: Quản lý tài khoản, Quản lý khóa học, Báo cáo...), phục vụ việc vẽ Ma trận phân quyền trên UI Màn 8. Yêu cầu quyền: `role.read` (PERMISSIONS.ROLE_READ).",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "description": "Lấy danh sách tất cả các quyền (`Permission`) trong hệ thống được nhóm sẵn theo từng Module để hiển thị ma trận phân quyền trên UI Màn 8. Yêu cầu quyền: `role.read` (`PERMISSIONS.ROLE_READ`).",
+        "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": {
             "description": "Thành công - Trả về mảng danh sách các nhóm quyền theo module",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PermissionGroupListResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/PermissionGroupListResponse" }
               }
             }
           },
@@ -319,9 +916,7 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           },
@@ -329,9 +924,7 @@
             "description": "Không có quyền `role.read`",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
