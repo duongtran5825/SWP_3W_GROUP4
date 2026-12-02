@@ -89,6 +89,11 @@ export function ClassEditorForm({ item, options }) {
         scrollToFirstError={{ focus: true }}
         initialValues={classEditorValues(item)}
         onFinish={submit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && event.target.matches('.ant-picker-input input')) {
+            event.preventDefault();
+          }
+        }}
       >
         <Flex vertical gap="large">
           <Row gutter={[SPACING.LG, SPACING.LG]}>
