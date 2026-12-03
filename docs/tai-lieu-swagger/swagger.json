@@ -3,7 +3,7 @@
   "info": {
     "title": "SWP391 Sports Center Management System API",
     "version": "1.0.0",
-    "description": "Tài liệu OpenAPI 3.0 cho toàn bộ các route hiện có trong Backend hệ thống quản lý trung tâm thể thao SWP391: Health, Auth (Đăng ký tài khoản - S1-30), Members (Cập nhật hồ sơ cá nhân - S1-31), Users (Danh sách tài khoản - S1-28), Roles & Permissions (CRUD vai trò & ma trận phân quyền - S1-29)."
+    "description": "Tài liệu OpenAPI 3.0 cho các route Backend của hệ thống quản lý trung tâm thể thao SWP391, gồm Health, Auth, Members, Invoices, Users, Roles & Permissions và Settings."
   },
   "servers": [
     {
@@ -379,6 +379,63 @@
           "data": { "$ref": "#/components/schemas/User" }
         }
       },
+      "InvoiceReceipt": {
+        "type": "object",
+        "properties": {
+          "invoice": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "example": 23 },
+              "code": { "type": "string", "example": "INV-20261203-0023" },
+              "status": { "type": "string", "enum": ["PAID"] },
+              "amount": { "type": "integer", "example": 500000 },
+              "planName": { "type": "string", "nullable": true, "example": "Gói tập tháng" },
+              "durationDays": { "type": "integer", "nullable": true, "example": 30 },
+              "sessionCount": { "type": "integer", "nullable": true },
+              "paidAt": { "type": "string", "format": "date-time" },
+              "user": {
+                "type": "object",
+                "properties": { "id": { "type": "integer" }, "fullName": { "type": "string" } }
+              },
+              "payments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "integer" },
+                    "provider": { "type": "string" },
+                    "receivedAmount": { "type": "integer" },
+                    "reference": { "type": "string", "nullable": true },
+                    "paidAt": { "type": "string", "format": "date-time" },
+                    "actor": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": { "fullName": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "center": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "address": { "type": "string" },
+              "phone": { "type": "string" }
+            }
+          },
+          "currency": { "type": "string", "example": "VND" }
+        }
+      },
+      "InvoiceReceiptResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": { "$ref": "#/components/schemas/InvoiceReceipt" }
+        }
+      },
       "RoleResponse": {
         "type": "object",
         "properties": {
@@ -432,6 +489,10 @@
     {
       "name": "Members (Hội viên & Hồ sơ cá nhân)",
       "description": "API hồ sơ cá nhân của người dùng đang đăng nhập (Màn S20)"
+    },
+    {
+      "name": "Invoices (Hóa đơn & biên lai)",
+      "description": "Xem dữ liệu biên lai và tải PDF hóa đơn đã thanh toán"
     },
     {
       "name": "Users (Quản lý tài khoản)",
@@ -795,6 +856,128 @@
           },
           "404": {
             "description": "Không tìm thấy hội viên",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invoices/{id}/receipt": {
+      "get": {
+        "tags": ["Invoices (Hóa đơn & biên lai)"],
+        "summary": "Lấy dữ liệu biên lai hóa đơn đã thanh toán",
+        "description": "Chủ hóa đơn có quyền xem biên lai của mình; người có quyền xuất toàn bộ có thể xem biên lai trong phạm vi quản lý.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dữ liệu hóa đơn đã thanh toán, thông tin trung tâm và các khoản thu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceReceiptResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền xem hoặc xuất biên lai",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hóa đơn trong phạm vi truy cập",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Hóa đơn chưa được thanh toán",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invoices/{id}/receipt.pdf": {
+      "get": {
+        "tags": ["Invoices (Hóa đơn & biên lai)"],
+        "summary": "Tải PDF biên lai hóa đơn đã thanh toán",
+        "description": "Tạo PDF từ dữ liệu hóa đơn đã thanh toán, không nhận số tiền hoặc thông tin người mua từ client.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tệp PDF biên lai đã thanh toán",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Tên tệp PDF tải xuống",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền tải biên lai",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hóa đơn trong phạm vi truy cập",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Hóa đơn chưa được thanh toán",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
