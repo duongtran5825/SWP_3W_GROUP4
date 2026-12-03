@@ -19,13 +19,13 @@ router.use(HEALTH_PATH, healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/classes', classRoutes);
 router.use('/members', memberRoutes);
+router.use('/notifications', notificationRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
 router.use('/permissions', permissionRoutes);
 router.use('/rooms', roomRoutes);
 router.use('/settings', settingRoutes);
 router.use('/subjects', subjectRoutes);
-router.use('/notifications', notificationRoutes);
 router.use('/payments', paymentRoutes);
 
 export default router;
