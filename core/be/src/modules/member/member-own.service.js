@@ -3,6 +3,15 @@ import { prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
 
+/** Lấy hồ sơ của tài khoản đã xác thực. */
+export const getOwn = async (actor) => {
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: actor.id },
+    include: USER_WITH_ROLE,
+  });
+  return toPublicUser(user);
+};
+
 /**
  * Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31) và ghi audit giá trị cũ/mới.
  * @param {{ id: number }} actor

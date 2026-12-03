@@ -75,7 +75,7 @@ a {
   box-shadow: 0 9px 28px -27px rgb(15 23 42 / 50%);
 }
 .scms-main-header .scms-brand__name {
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-weight: 800;
 }
 .scms-main-nav .ant-menu-item,
@@ -145,7 +145,7 @@ a {
 }
 .scms-nav-drawer .ant-drawer-title {
   color: var(--scms-text);
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-size: 18px;
   font-weight: 800;
 }
@@ -184,7 +184,7 @@ a {
   letter-spacing: 0.11em;
 }
 .scms-page-header h2.ant-typography {
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-size: clamp(27px, 2.7vw, 36px);
   font-weight: 800;
   letter-spacing: -0.05em;
@@ -201,7 +201,7 @@ a {
 }
 .scms-app-content .ant-card .ant-card-head-title {
   color: var(--scms-text);
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-weight: 750;
 }
 .scms-app-content .ant-empty-description {
@@ -225,7 +225,7 @@ a {
   border-bottom-color: var(--scms-border-soft);
 }
 .scms-data-card__toolbar h4.ant-typography {
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
 }
 
 .scms-workspace-card.ant-card {
@@ -326,7 +326,7 @@ a {
 }
 .scms-schedule-calendar__title > strong {
   color: var(--scms-text);
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -372,7 +372,6 @@ a {
 .scms-calendar-day--today {
   background: var(--scms-calendar-today);
   border-color: var(--scms-calendar-today-border);
-  box-shadow: inset 0 3px 0 var(--scms-blue);
 }
 .scms-calendar-day__heading {
   display: grid;
@@ -417,15 +416,13 @@ a {
   min-width: 0;
   padding: 10px;
   background: var(--scms-surface);
-  border: 1px solid var(--scms-calendar-event-border);
-  border-left: 3px solid var(--scms-calendar-accent);
+  border: 1px solid var(--scms-calendar-accent);
   border-radius: 11px;
   box-shadow: 0 5px 13px -12px rgb(15 23 42 / 55%);
 }
 .scms-calendar-event--registered {
   background: var(--scms-calendar-registered);
   border-color: var(--scms-calendar-registered-border);
-  border-left-color: var(--scms-blue);
 }
 .scms-calendar-event > strong {
   overflow: hidden;
@@ -540,7 +537,7 @@ a {
     var(--scms-surface);
 }
 .scms-auth-title.ant-typography {
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-weight: 800;
   letter-spacing: -0.05em;
 }
@@ -566,7 +563,7 @@ a {
   box-shadow: 0 30px 60px -45px rgb(0 0 0 / 55%);
 }
 .scms-auth-quote h2.ant-typography {
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-weight: 750;
   letter-spacing: -0.04em;
 }
@@ -647,7 +644,7 @@ a {
   gap: 12px;
   margin-bottom: 15px;
   color: var(--scms-text);
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-size: 16px;
   font-weight: 750;
 }
@@ -657,7 +654,7 @@ a {
   background: var(--scms-surface-soft);
   border: 1px solid var(--scms-border-soft);
   border-radius: 999px;
-  font-family: Inter, sans-serif;
+  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
   font-size: 11px;
   font-weight: 700;
 }

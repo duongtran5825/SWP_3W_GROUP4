@@ -35,12 +35,17 @@ async function seedHistory() {
     completedSessions: 10,
     price: 1_000_000,
   });
-  logger.info({ members: members.length, courses: results }, 'Đã seed lịch sử lớp học và đánh giá demo');
+  logger.info(
+    { members: members.length, courses: results },
+    'Đã seed lịch sử lớp học và đánh giá demo',
+  );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  seedHistory().catch((err) => {
-    logger.error({ err }, 'Seed lịch sử demo thất bại');
-    process.exitCode = 1;
-  }).finally(() => prisma.$disconnect());
+  seedHistory()
+    .catch((err) => {
+      logger.error({ err }, 'Seed lịch sử demo thất bại');
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
 }

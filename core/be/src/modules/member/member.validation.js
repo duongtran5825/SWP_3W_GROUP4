@@ -84,7 +84,10 @@ export const updateMemberSchema = {
       email: emailSchema.optional(),
       phone: phoneSchema.optional(),
     })
-    .refine((data) => Object.keys(data).length > 0, 'Cần cung cấp ít nhất một thông tin để cập nhật'),
+    .refine(
+      (data) => Object.keys(data).length > 0,
+      'Cần cung cấp ít nhất một thông tin để cập nhật',
+    ),
 };
 
 export const updateOwnProfileSchema = {

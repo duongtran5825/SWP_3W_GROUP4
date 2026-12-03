@@ -3,6 +3,9 @@ import { ROUTES } from '@/constants';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
 import { LoginPage } from '@/pages/auth/LoginPage';
+import { RegisterPage } from '@/pages/auth/RegisterPage';
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { ForbiddenPage } from '@/pages/errors/ForbiddenPage';
 import { NotFoundPage } from '@/pages/errors/NotFoundPage';
 import { PermissionRoute } from './PermissionRoute';
@@ -21,7 +24,12 @@ const protectedChildren = routeRegistry.map(({ path, element, permission, exclud
 const router = createBrowserRouter([
   {
     element: <AuthLayout />,
-    children: [{ path: ROUTES.LOGIN, element: <LoginPage /> }],
+    children: [
+      { path: ROUTES.LOGIN, element: <LoginPage /> },
+      { path: ROUTES.REGISTER, element: <RegisterPage /> },
+      { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
+      { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
+    ],
   },
   {
     element: <ProtectedRoute />,

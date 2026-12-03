@@ -29,6 +29,7 @@ export const EMAIL_VERIFICATION = Object.freeze({
 });
 
 export const PASSWORD_RESET = Object.freeze({
+  TOKEN_BYTES: 32,
   RESET_PATH: '/reset-password',
 });
 

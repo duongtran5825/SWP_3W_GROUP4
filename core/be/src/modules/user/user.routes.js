@@ -14,11 +14,6 @@ router.use(authenticate);
 router.get('/', authorize(PERMISSIONS.USER_READ), validate(listUsersSchema), controller.list);
 
 /** POST /users - Tạo tài khoản nhân viên (Màn 8 - Task S1-02) */
-router.post(
-  '/',
-  authorize(PERMISSIONS.USER_CREATE),
-  validate(createUserSchema),
-  controller.create,
-);
+router.post('/', authorize(PERMISSIONS.USER_CREATE), validate(createUserSchema), controller.create);
 
 export default router;
