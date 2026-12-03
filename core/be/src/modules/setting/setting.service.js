@@ -96,4 +96,3 @@ export const settingService = Object.freeze({
   getValue,
   updateMany,
 });
-
