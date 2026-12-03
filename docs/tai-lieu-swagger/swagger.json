@@ -3,7 +3,7 @@
   "info": {
     "title": "SWP391 Sports Center Management System API",
     "version": "1.0.0",
-    "description": "Tài liệu OpenAPI 3.0 cho toàn bộ các route hiện có trong Backend hệ thống quản lý trung tâm thể thao SWP391: Health, Auth (Đăng ký tài khoản - S1-30), Members (Cập nhật hồ sơ cá nhân - S1-31), Users (Danh sách tài khoản - S1-28), Roles & Permissions (CRUD vai trò & ma trận phân quyền - S1-29)."
+    "description": "Tài liệu OpenAPI 3.0 cho các route Backend của hệ thống quản lý trung tâm thể thao SWP391, gồm Health, Auth, Members, Notifications, Users, Roles & Permissions và Settings."
   },
   "servers": [
     {
@@ -379,6 +379,91 @@
           "data": { "$ref": "#/components/schemas/User" }
         }
       },
+      "NotificationItem": {
+        "type": "object",
+        "required": ["id", "kind", "title", "message", "readAt", "createdAt"],
+        "properties": {
+          "id": { "type": "integer", "example": 12 },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "MEMBERSHIP_EXPIRY_REMINDER",
+              "MEMBERSHIP_EXPIRED",
+              "MEMBERSHIP_FROZEN",
+              "WAITLIST_OFFER",
+              "ACCOUNT_LOCKED",
+              "BOOKING_BLOCKED",
+              "CLASS_CHANGED",
+              "CLASS_CANCELLED",
+              "TRAINING_PLAN_PUBLISHED",
+              "TRAINING_RESULT_CREATED",
+              "PAYMENT_CONFIRMED",
+              "PAYMENT_TOPUP_REQUIRED",
+              "PAYMENT_REVIEW_ALERT",
+              "PAYMENT_REFUND",
+              "PAYMENT_CLAIM_REJECTED",
+              "INVOICE_EXPIRED"
+            ],
+            "example": "CLASS_CHANGED"
+          },
+          "title": { "type": "string", "example": "Thay đổi lịch học" },
+          "message": { "type": "string", "example": "Lịch học của bạn đã được cập nhật." },
+          "readAt": { "type": "string", "format": "date-time", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "NotificationListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationItem" }
+          },
+          "meta": {
+            "allOf": [
+              { "$ref": "#/components/schemas/PaginationMeta" },
+              {
+                "type": "object",
+                "properties": { "unreadCount": { "type": "integer", "example": 4 } }
+              }
+            ]
+          }
+        }
+      },
+      "NotificationReadRequest": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": { "type": "integer", "minimum": 1 },
+            "example": [12, 13]
+          }
+        }
+      },
+      "NotificationReadResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Đã đánh dấu thông báo đã đọc" },
+          "data": { "$ref": "#/components/schemas/NotificationItem" }
+        }
+      },
+      "NotificationReadManyResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Đã đánh dấu các thông báo là đã đọc" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationItem" }
+          }
+        }
+      },
       "RoleResponse": {
         "type": "object",
         "properties": {
@@ -432,6 +517,10 @@
     {
       "name": "Members (Hội viên & Hồ sơ cá nhân)",
       "description": "API hồ sơ cá nhân của người dùng đang đăng nhập (Màn S20)"
+    },
+    {
+      "name": "Notifications (Thông báo)",
+      "description": "API danh sách thông báo và trạng thái đã đọc của người dùng đang đăng nhập"
     },
     {
       "name": "Users (Quản lý tài khoản)",
@@ -795,6 +884,164 @@
           },
           "404": {
             "description": "Không tìm thấy hội viên",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Danh sách thông báo của người dùng đang đăng nhập",
+        "description": "Trả về thông báo của tài khoản hiện tại theo thời gian mới nhất, kèm tổng số chưa đọc.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
+          },
+          {
+            "name": "readStatus",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["READ", "UNREAD"] }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MEMBERSHIP_EXPIRY_REMINDER",
+                "MEMBERSHIP_EXPIRED",
+                "MEMBERSHIP_FROZEN",
+                "WAITLIST_OFFER",
+                "ACCOUNT_LOCKED",
+                "BOOKING_BLOCKED",
+                "CLASS_CHANGED",
+                "CLASS_CANCELLED",
+                "TRAINING_PLAN_PUBLISHED",
+                "TRAINING_RESULT_CREATED",
+                "PAYMENT_CONFIRMED",
+                "PAYMENT_TOPUP_REQUIRED",
+                "PAYMENT_REVIEW_ALERT",
+                "PAYMENT_REFUND",
+                "PAYMENT_CLAIM_REJECTED",
+                "INVOICE_EXPIRED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách thông báo và metadata phân trang",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationListResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/read": {
+      "patch": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Đánh dấu nhiều thông báo đã đọc",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NotificationReadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Các thông báo thuộc người dùng hiện tại đã được đánh dấu đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadManyResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Danh sách ID không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy một hoặc nhiều thông báo",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Đánh dấu một thông báo đã đọc",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thông báo thuộc người dùng hiện tại đã được đánh dấu đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy thông báo",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
