@@ -31,6 +31,7 @@ const authLimiter = rateLimit({
 /** POST /auth/login - Đăng nhập (Màn 1 - Task S1-01) */
 router.post('/login', authLimiter, validate(loginSchema), controller.login);
 router.get('/me', authenticate, controller.me);
+router.post('/logout', authenticate, controller.logout);
 
 /** POST /auth/register - Đăng ký tài khoản (Màn 1 - Task S1-30) */
 router.post('/register', authLimiter, validate(registerSchema), controller.register);
