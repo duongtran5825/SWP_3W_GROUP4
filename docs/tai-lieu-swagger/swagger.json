@@ -509,6 +509,90 @@
         }
       }
     },
+    "/members/{id}": {
+      "get": {
+        "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+        "summary": "Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 - Task S1-32)",
+        "description": "Lấy thông tin chi tiết của một hội viên theo ID kèm danh sách các khóa học hội viên đã đăng ký (`courseEnrollments`). Yêu cầu quyền: `member.read` (`PERMISSIONS.MEMBER_READ`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID hội viên",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lấy chi tiết hội viên thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer", "example": 15 },
+                        "email": { "type": "string", "example": "member1@scms.local" },
+                        "fullName": { "type": "string", "example": "Nguyễn Văn An" },
+                        "phone": { "type": "string", "example": "0912345678" },
+                        "status": { "type": "string", "example": "ACTIVE" },
+                        "role": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "integer", "example": 4 },
+                            "code": { "type": "string", "example": "MEMBER" },
+                            "name": { "type": "string", "example": "Hội viên" }
+                          }
+                        },
+                        "courseEnrollments": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "integer", "example": 101 },
+                              "status": { "type": "string", "example": "BOOKED" },
+                              "gymClass": {
+                                "type": "object",
+                                "properties": {
+                                  "id": { "type": "integer", "example": 1 },
+                                  "name": { "type": "string", "example": "Lớp Yoga Cơ Bản" },
+                                  "description": { "type": "string", "example": "Mô tả khóa học" }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập hoặc token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hội viên",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Users (Quản lý tài khoản)"],

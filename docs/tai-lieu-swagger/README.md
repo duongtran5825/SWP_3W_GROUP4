@@ -31,6 +31,10 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
 | `PATCH` | `/api/v1/members/me` | `Bearer JWT` (chính chủ) | Cập nhật họ tên, email, SĐT của tài khoản đang đăng nhập (Màn S20 – Task S1-31) |
+| `GET` | `/api/v1/members/:id` | `Bearer JWT` · `member.read` | Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 – Task S1-32) |
+| `GET` | `/api/v1/members` | `Bearer JWT` · `member.read` | Danh sách hội viên có phân trang, tìm kiếm và lọc trạng thái |
+| `POST` | `/api/v1/members` | `Bearer JWT` · `member.create` | Đăng ký hội viên mới tại quầy |
+| `PUT` | `/api/v1/members/:id` | `Bearer JWT` · `member.update` | Nhân viên cập nhật thông tin hội viên tại quầy |
 
 ### 4. Users (Quản lý tài khoản)
 | Method | Path | Xác thực / Quyền | Mô tả |
