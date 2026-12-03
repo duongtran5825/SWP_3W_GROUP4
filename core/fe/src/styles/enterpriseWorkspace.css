@@ -1,0 +1,123 @@
+.scms-sprint-home {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.scms-sprint-home__header {
+  margin-bottom: 20px;
+  padding: 0;
+  color: var(--scms-text);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.scms-sprint-home__header .ant-typography {
+  margin-bottom: 4px;
+  color: var(--scms-text);
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.scms-sprint-home__header .ant-typography + .ant-typography {
+  color: var(--scms-muted);
+  font-size: 15px;
+}
+
+.scms-sprint-home__routes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+
+.scms-sprint-home__link {
+  min-height: 112px;
+  padding: 18px;
+}
+
+.scms-sprint-home__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.scms-sprint-home__link,
+.scms-course-row {
+  border-color: var(--scms-border);
+  border-radius: var(--scms-card-radius);
+  box-shadow: none;
+}
+
+.scms-sprint-home__link:hover,
+.scms-course-row:hover {
+  border-color: var(--scms-blue-border);
+  box-shadow: none;
+}
+
+.scms-course-row {
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 190px) auto;
+  padding: 20px;
+}
+
+.scms-course-row__identity h3 {
+  margin-block: 6px 10px;
+  font-size: 20px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.scms-invoice-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.scms-invoice-filters .ant-input-search,
+.scms-invoice-filters .ant-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.scms-catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.scms-catalog-filters__fields {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 220px);
+  gap: 8px;
+}
+
+.scms-catalog-filters__fields .ant-input-search,
+.scms-catalog-filters__fields .ant-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.scms-class-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(180px, 240px);
+  width: 100%;
+  align-items: center;
+}
+
+.scms-class-filters--management {
+  grid-template-columns: minmax(220px, 1fr) minmax(180px, 240px) minmax(180px, 240px);
+}
+
+.scms-class-filters .ant-space-item {
+  min-width: 0;
+}
+
+.scms-class-filters .ant-input-search,
+.scms-class-filters .ant-select {
+  width: 100%;
+}
+
+.scms-mobile-records {
+  display: none;
+}

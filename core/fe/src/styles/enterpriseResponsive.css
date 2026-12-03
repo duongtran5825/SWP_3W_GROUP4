@@ -1,0 +1,138 @@
+.scms-mobile-record__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scms-mobile-record__title {
+  min-width: 0;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.scms-mobile-record__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+
+.scms-mobile-record__field-label,
+.scms-mobile-record__field-value {
+  display: block;
+}
+
+.scms-mobile-record__field-label {
+  margin-bottom: 2px;
+  color: var(--scms-muted);
+  font-size: 12px;
+}
+
+.scms-mobile-record__actions {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--scms-border-soft);
+}
+
+.scms-mobile-records__pagination {
+  justify-self: center;
+  margin-top: 4px;
+}
+
+@media (max-width: 767px) {
+  .scms-app-content {
+    padding: 20px 14px 28px;
+  }
+
+  .scms-page-header {
+    margin-bottom: 14px;
+  }
+
+  .scms-app-footer__note {
+    display: none;
+  }
+
+  .scms-course-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .scms-course-row__fee {
+    align-items: flex-start;
+  }
+
+  .scms-invoice-filters,
+  .scms-catalog-filters,
+  .scms-catalog-filters__fields,
+  .scms-class-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scms-catalog-filters__create {
+    width: 100%;
+  }
+
+  .scms-responsive-table__desktop {
+    display: none;
+  }
+
+  .scms-mobile-records {
+    display: grid;
+    gap: 10px;
+  }
+
+  .scms-auth-shell.scms-auth-experience {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 16px;
+  }
+
+  .scms-auth-experience .scms-auth-brand {
+    min-height: 0;
+    padding: 8px 4px 16px;
+    background: transparent;
+    border: 0;
+  }
+
+  .scms-auth-experience .scms-auth-brand__content,
+  .scms-auth-experience .scms-auth-brand__copyright,
+  .scms-auth-experience .scms-auth-theme,
+  .scms-auth-experience .scms-auth-mobile-brand {
+    display: none;
+  }
+
+  .scms-auth-experience .scms-auth-brand__top {
+    margin: 0;
+  }
+
+  .scms-auth-experience .scms-auth-form-panel {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .scms-auth-experience .scms-auth-form-wrap {
+    padding: 22px 18px;
+  }
+
+  .scms-auth-experience .ant-form-item {
+    margin-bottom: 14px;
+  }
+
+  .scms-auth-experience .ant-form-item-label {
+    padding-bottom: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

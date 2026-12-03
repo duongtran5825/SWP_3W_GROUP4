@@ -115,6 +115,26 @@
           }
         }
       },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": ["email", "password", "fullName", "roleId"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "staff@example.com" },
+          "password": { "type": "string", "minLength": 8, "maxLength": 72, "example": "Staff@123" },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nguyễn Văn Nhân"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(0|\\\\+84)\\\\d{9}$",
+            "example": "0912345678"
+          },
+          "roleId": { "type": "integer", "minimum": 1, "example": 2 }
+        }
+      },
       "UpdateRoleRequest": {
         "type": "object",
         "properties": {
@@ -420,6 +440,10 @@
     {
       "name": "Roles & Permissions (Vai trò & Phân quyền)",
       "description": "API Quản lý Vai trò và Ma trận phân quyền nhóm theo module (Màn 8)"
+    },
+    {
+      "name": "Settings (Cấu hình hệ thống)",
+      "description": "API Xem và Sửa cấu hình hệ thống nhóm theo group (Màn S27 - Task S1-33)"
     }
   ],
   "paths": {
@@ -696,6 +720,90 @@
         }
       }
     },
+    "/members/{id}": {
+      "get": {
+        "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+        "summary": "Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 - Task S1-32)",
+        "description": "Lấy thông tin chi tiết của một hội viên theo ID kèm danh sách các khóa học hội viên đã đăng ký (`courseEnrollments`). Yêu cầu quyền: `member.read` (`PERMISSIONS.MEMBER_READ`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID hội viên",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lấy chi tiết hội viên thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer", "example": 15 },
+                        "email": { "type": "string", "example": "member1@scms.local" },
+                        "fullName": { "type": "string", "example": "Nguyễn Văn An" },
+                        "phone": { "type": "string", "example": "0912345678" },
+                        "status": { "type": "string", "example": "ACTIVE" },
+                        "role": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "integer", "example": 4 },
+                            "code": { "type": "string", "example": "MEMBER" },
+                            "name": { "type": "string", "example": "Hội viên" }
+                          }
+                        },
+                        "courseEnrollments": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "integer", "example": 101 },
+                              "status": { "type": "string", "example": "BOOKED" },
+                              "gymClass": {
+                                "type": "object",
+                                "properties": {
+                                  "id": { "type": "integer", "example": 1 },
+                                  "name": { "type": "string", "example": "Lớp Yoga Cơ Bản" },
+                                  "description": { "type": "string", "example": "Mô tả khóa học" }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập hoặc token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hội viên",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Users (Quản lý tài khoản)"],
@@ -758,6 +866,62 @@
           },
           "403": {
             "description": "Không có quyền truy cập - Tài khoản không có quyền `user.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Users (Quản lý tài khoản)"],
+        "summary": "Tạo tài khoản nhân viên (Màn 8 - Task S1-02)",
+        "description": "Tạo tài khoản nhân viên mới, gán vai trò theo `roleId`, kiểm tra trùng email/SĐT, mã hóa mật khẩu và ghi audit log. Yêu cầu quyền `user.create`.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUserRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo tài khoản thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserListResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `user.create`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Email hoặc số điện thoại đã được sử dụng",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
@@ -1241,6 +1405,159 @@
           },
           "403": {
             "description": "Không có quyền `role.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": ["Settings (Cấu hình hệ thống)"],
+        "summary": "Xem danh sách cấu hình nhóm theo group (Màn S27 - Task S1-33)",
+        "description": "Lấy toàn bộ các cấu hình hệ thống đã được phân nhóm theo group. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Thành công - Trả về mảng danh sách các nhóm cấu hình hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "group": { "type": "string", "example": "CHUNG" },
+                          "timeZone": { "type": "string", "example": "Asia/Ho_Chi_Minh" },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": { "type": "string", "example": "CENTER_NAME" },
+                                "value": {
+                                  "type": "string",
+                                  "example": "Trung tâm Thể thao Olympic"
+                                },
+                                "label": { "type": "string", "example": "Tên trung tâm" },
+                                "group": { "type": "string", "example": "CHUNG" },
+                                "type": { "type": "string", "example": "STRING" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Chưa xác thực",
+              "content": {
+                "application/json": {
+                  "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                }
+              }
+            },
+            "403": {
+              "description": "Không có quyền `setting.read`",
+              "content": {
+                "application/json": {
+                  "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Settings (Cấu hình hệ thống)"],
+        "summary": "Sửa cấu hình hệ thống (Màn S27 - Task S1-33)",
+        "description": "Cập nhật giá trị một hoặc nhiều cấu hình hệ thống. Backend sẽ tự động validate kiểu dữ liệu và phạm vi giá trị theo từng key cấu hình trước khi lưu và ghi nhật ký Audit Log. Yêu cầu quyền `setting.update` (`PERMISSIONS.SETTING_UPDATE`).",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["items"],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "description": "Danh sách các cấu hình cần cập nhật",
+                    "items": {
+                      "type": "object",
+                      "required": ["key", "value"],
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "example": "CENTER_NAME",
+                          "description": "Mã khóa cấu hình"
+                        },
+                        "value": {
+                          "type": "string",
+                          "example": "Trung tâm Thể thao Olympic Mới",
+                          "description": "Giá trị dạng chuỗi (BE tự parse và validate theo type)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công - Cập nhật cấu hình thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Cập nhật cấu hình thành công" },
+                    "data": { "type": "array" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (sai định dạng hoặc số ngoài phạm vi)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `setting.update`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Khóa cấu hình không tồn tại",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }

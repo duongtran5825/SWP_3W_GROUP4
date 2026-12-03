@@ -1,13 +1,18 @@
-import { ERROR_CODES } from '@scms/shared';
+import { createHash, randomBytes } from 'node:crypto';
+import { ERROR_CODES, SETTING_KEYS } from '@scms/shared';
 import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '../../common/errors/api-error.js';
+import { sendMail } from '../../common/mail/mailer.js';
+import { logger } from '../../config/logger.js';
+import { env } from '../../config/env.js';
 import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { recordAudit } from '../../common/utils/audit.js';
 import { signAccessToken } from '../../common/utils/jwt.js';
 import { comparePassword, hashPassword } from '../../common/utils/password.js';
 import { Enums, prisma } from '../../config/db.js';
-import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
+import { AUDIT_ACTIONS, ENTITIES, PASSWORD_RESET, TIME } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
+import { settingService } from '../setting/setting.service.js';
 import { checkLoginAttempt, loginKey } from './login-lock.service.js';
 
 /**
@@ -54,6 +59,18 @@ export const login = async ({ email, password }, { ip } = {}) => {
   return { accessToken, user: toPublicUser(user) };
 };
 
+const TOKEN_INVALID_MESSAGE = 'Liên kết đặt lại không hợp lệ hoặc đã hết hạn';
+const hashResetToken = (token) => createHash('sha256').update(token).digest('hex');
+
+async function findUsableResetToken(token, now = new Date()) {
+  const record = await prisma.password_reset_tokens.findUnique({
+    where: { token_hash: hashResetToken(token) },
+  });
+  if (!record || record.used_at || record.expires_at <= now)
+    throw ApiError.badRequest(TOKEN_INVALID_MESSAGE);
+  return record;
+}
+
 /**
  * Thu hồi tất cả access token hiện tại của tài khoản bằng cách tăng tokenVersion.
  * @param {number} userId
@@ -93,4 +110,81 @@ export const register = async ({ password, ...data }) => {
   });
 
   return toPublicUser(user);
+};
+
+/** Gửi liên kết một lần; phản hồi không tiết lộ email có khớp tài khoản hay không. */
+export const requestPasswordReset = async ({ email }) => {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user?.email) return;
+
+  const cooldownSeconds = Number(
+    await settingService.getValue(SETTING_KEYS.EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS),
+  );
+  const latest = await prisma.password_reset_tokens.findFirst({
+    where: { user_id: user.id },
+    orderBy: { created_at: 'desc' },
+  });
+  const now = new Date();
+  if (latest && now.getTime() - latest.created_at.getTime() < cooldownSeconds * TIME.MS_PER_SECOND)
+    return;
+
+  const token = randomBytes(PASSWORD_RESET.TOKEN_BYTES).toString('hex');
+  const ttlMinutes = Number(await settingService.getValue(SETTING_KEYS.PASSWORD_RESET_TTL_MINUTES));
+  const tokenHash = hashResetToken(token);
+  const expiresAt = new Date(now.getTime() + ttlMinutes * TIME.MS_PER_MINUTE);
+  await prisma.password_reset_tokens.updateMany({
+    where: { user_id: user.id, used_at: null },
+    data: { used_at: now },
+  });
+  await prisma.password_reset_tokens.create({
+    data: { user_id: user.id, token_hash: tokenHash, expires_at: expiresAt },
+  });
+
+  const resetUrl = new URL(PASSWORD_RESET.RESET_PATH, env.APP_BASE_URL);
+  resetUrl.searchParams.set('token', token);
+  try {
+    await sendMail({
+      to: user.email,
+      subject: 'Đặt lại mật khẩu Sports Center',
+      text: `Mở liên kết sau để đặt lại mật khẩu: ${resetUrl}`,
+      html: `<p>Để đặt lại mật khẩu, mở liên kết sau:</p><p><a href="${resetUrl}">Đặt lại mật khẩu</a></p>`,
+      sensitive: true,
+    });
+  } catch {
+    try {
+      await prisma.password_reset_tokens.deleteMany({ where: { token_hash: tokenHash } });
+    } catch {
+      logger.error({ userId: user.id }, 'Không thể thu hồi token reset khi gửi email thất bại');
+    }
+    logger.error({ userId: user.id }, 'Không gửi được email đặt lại mật khẩu');
+  }
+};
+
+/** Xác nhận token còn hạn và chưa được sử dụng. */
+export const validatePasswordReset = async (token) => {
+  await findUsableResetToken(token);
+};
+
+/** Đổi mật khẩu và vô hiệu hóa các phiên đăng nhập cũ cùng token reset còn lại. */
+export const confirmPasswordReset = async ({ token, password }) => {
+  const record = await findUsableResetToken(token);
+  const passwordHash = await hashPassword(password);
+  const now = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    const consumed = await tx.password_reset_tokens.updateMany({
+      where: { id: record.id, used_at: null, expires_at: { gt: now } },
+      data: { used_at: now },
+    });
+    if (consumed.count !== 1) throw ApiError.badRequest(TOKEN_INVALID_MESSAGE);
+
+    await tx.user.update({
+      where: { id: record.user_id },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+    });
+    await tx.password_reset_tokens.updateMany({
+      where: { user_id: record.user_id, id: { not: record.id }, used_at: null },
+      data: { used_at: now },
+    });
+  });
 };

@@ -1,0 +1,182 @@
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert, App, Button, Flex, Input, Modal, Select } from 'antd';
+import { useState } from 'react';
+import { QUERY_KEYS, TABLE, VALIDATION } from '@/constants';
+import { usePermission } from '@/hooks/usePermission';
+import {
+  CATALOG_QUERY_KEYS,
+  CATALOG_RESOURCES,
+  deactivateCatalogItem,
+  listCatalogItems,
+  saveCatalogItem,
+} from '@/services/catalog.service';
+import { ResourceCatalogForm } from './ResourceCatalogForm';
+import { ResourceCatalogTable } from './ResourceCatalogTable';
+
+const STATUS_OPTIONS = [
+  { value: 'true', label: 'Đang hoạt động' },
+  { value: 'false', label: 'Ngừng hoạt động' },
+];
+
+function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
+  const { can } = usePermission();
+  return (
+    <div className="scms-catalog-filters">
+      <div className="scms-catalog-filters__fields">
+        <Input.Search
+          aria-label={`Tìm ${catalog.singular}`}
+          placeholder={`Tìm ${catalog.singular}`}
+          maxLength={VALIDATION.NAME_MAX_LENGTH}
+          onSearch={(search) => onFilter({ search: search.trim() || undefined })}
+          allowClear
+        />
+        <Select
+          aria-label="Trạng thái hoạt động"
+          placeholder="Tất cả trạng thái"
+          value={filters.isActive}
+          options={STATUS_OPTIONS}
+          onChange={(isActive) => onFilter({ isActive })}
+          popupMatchSelectWidth={false}
+          allowClear
+        />
+      </div>
+      {can(catalog.permissions.create) && (
+        <Button
+          className="scms-catalog-filters__create"
+          type="primary"
+          icon={<PlusOutlined aria-hidden />}
+          onClick={onCreate}
+        >
+          Thêm {catalog.singular}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function useCatalogMutations(resource, { onSave, onDeactivate }) {
+  const queryClient = useQueryClient();
+  const { message } = App.useApp();
+  const refreshCatalog = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: CATALOG_QUERY_KEYS.resource(resource) }),
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CLASSES }),
+    ]);
+  const save = useMutation({
+    mutationFn: ({ id, values }) => saveCatalogItem(resource, id, values),
+    onSuccess: async () => {
+      await refreshCatalog();
+      onSave();
+      void message.success('Đã lưu thông tin');
+    },
+  });
+  const deactivate = useMutation({
+    mutationFn: (id) => deactivateCatalogItem(resource, id),
+    onSuccess: async () => {
+      await refreshCatalog();
+      onDeactivate();
+      void message.success('Đã ngừng hoạt động');
+    },
+  });
+  return { save, deactivate };
+}
+
+function DeactivateResourceModal({ item, onClose, mutation }) {
+  return (
+    <Modal
+      open
+      title={`Ngừng hoạt động ${item.name}?`}
+      okText="Ngừng hoạt động"
+      cancelText="Quay lại"
+      okButtonProps={{ danger: true }}
+      confirmLoading={mutation.isPending}
+      closable={!mutation.isPending}
+      keyboard={!mutation.isPending}
+      mask={{ closable: !mutation.isPending }}
+      onCancel={() => !mutation.isPending && onClose()}
+      onOk={() => mutation.mutate(item.id)}
+    >
+      <p>Mục này sẽ không còn được chọn khi xếp lớp mới. Lịch sử sử dụng vẫn được giữ.</p>
+      {mutation.error && <Alert type="error" showIcon title={mutation.error.message} />}
+    </Modal>
+  );
+}
+
+/** Danh sách và thao tác quản lý dùng chung cho bộ môn và phòng tập. */
+export function ResourceCatalogPanel({ catalog }) {
+  const [filters, setFilters] = useState({
+    page: TABLE.DEFAULT_PAGE,
+    pageSize: TABLE.DEFAULT_PAGE_SIZE,
+  });
+  const [editing, setEditing] = useState(null);
+  const [retiring, setRetiring] = useState(null);
+  const { resource, singular } = catalog;
+  const query = useQuery({
+    queryKey: CATALOG_QUERY_KEYS.list(resource, filters),
+    queryFn: () => listCatalogItems(resource, filters),
+    placeholderData: keepPreviousData,
+  });
+  const { save, deactivate } = useCatalogMutations(resource, {
+    onSave: () => setEditing(null),
+    onDeactivate: () => setRetiring(null),
+  });
+  const onEdit = (item) => {
+    save.reset();
+    setEditing(item);
+  };
+  const onDeactivate = (item) => {
+    deactivate.reset();
+    setRetiring(item);
+  };
+
+  return (
+    <Flex vertical gap="middle">
+      <CatalogFilters
+        catalog={catalog}
+        filters={filters}
+        onFilter={(values) =>
+          setFilters((current) => ({ ...current, ...values, page: TABLE.DEFAULT_PAGE }))
+        }
+        onCreate={() => onEdit({})}
+      />
+      {query.isError && (
+        <Alert
+          title={query.error.message}
+          type="error"
+          showIcon
+          action={
+            <Button icon={<ReloadOutlined aria-hidden />} onClick={() => query.refetch()}>
+              Thử lại
+            </Button>
+          }
+        />
+      )}
+      <ResourceCatalogTable
+        catalog={catalog}
+        data={query.data}
+        loading={query.isFetching}
+        filters={filters}
+        onPage={(page, pageSize) => setFilters((current) => ({ ...current, page, pageSize }))}
+        onEdit={onEdit}
+        onDeactivate={onDeactivate}
+      />
+      {editing && (
+        <ResourceCatalogForm
+          item={editing}
+          singular={singular}
+          isRoom={resource === CATALOG_RESOURCES.ROOMS}
+          mutation={save}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {retiring && (
+        <DeactivateResourceModal
+          item={retiring}
+          mutation={deactivate}
+          onClose={() => setRetiring(null)}
+        />
+      )}
+    </Flex>
+  );
+}

@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  emailField,
+  fullNameField,
+  passwordField,
+  phoneField,
+} from '../../common/validators/account-fields.js';
 import { paginationQuerySchema } from '../../common/utils/pagination.js';
 import { Enums } from '../../config/db.js';
 import { VALIDATION } from '../../constants/index.js';
@@ -10,6 +16,16 @@ export const listUsersSchema = {
     search: z.string().trim().max(VALIDATION.SEARCH_MAX_LENGTH).optional(),
     roleId: z.coerce.number().int().positive().optional(),
     status: z.enum(Object.values(Enums.UserStatus)).optional(),
+  }),
+};
+
+export const createUserSchema = {
+  body: z.object({
+    email: emailField,
+    password: passwordField,
+    fullName: fullNameField,
+    phone: phoneField.optional(),
+    roleId: z.coerce.number().int().positive('Vai trò không hợp lệ'),
   }),
 };
 

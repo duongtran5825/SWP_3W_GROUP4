@@ -1,12 +1,18 @@
 import { ERROR_CODES } from '@scms/shared';
 import { Router } from 'express';
-import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import rateLimit from 'express-rate-limit';
 import { validate } from '../../common/middlewares/validate.middleware.js';
+import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { env } from '../../config/env.js';
 import { TIME } from '../../constants/index.js';
 import * as controller from './auth.controller.js';
-import { loginSchema, registerSchema } from './auth.validation.js';
+import {
+  loginSchema,
+  passwordResetConfirmSchema,
+  passwordResetRequestSchema,
+  passwordResetTokenSchema,
+  registerSchema,
+} from './auth.validation.js';
 
 const router = Router();
 
@@ -29,5 +35,23 @@ router.post('/logout', authenticate, controller.logout);
 
 /** POST /auth/register - Đăng ký tài khoản (Màn 1 - Task S1-30) */
 router.post('/register', authLimiter, validate(registerSchema), controller.register);
+router.post(
+  '/password-resets',
+  authLimiter,
+  validate(passwordResetRequestSchema),
+  controller.requestPasswordReset,
+);
+router.post(
+  '/password-resets/validate',
+  authLimiter,
+  validate(passwordResetTokenSchema),
+  controller.validatePasswordReset,
+);
+router.post(
+  '/password-resets/confirm',
+  authLimiter,
+  validate(passwordResetConfirmSchema),
+  controller.confirmPasswordReset,
+);
 
 export default router;

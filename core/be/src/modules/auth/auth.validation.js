@@ -23,3 +23,17 @@ export const registerSchema = {
     phone: phoneField.optional(),
   }),
 };
+
+const passwordResetToken = z.string().regex(/^[a-f\d]{64}$/i, 'Liên kết đặt lại không hợp lệ');
+
+export const passwordResetRequestSchema = {
+  body: z.object({ email: emailField }),
+};
+
+export const passwordResetTokenSchema = {
+  body: z.object({ token: passwordResetToken }),
+};
+
+export const passwordResetConfirmSchema = {
+  body: z.object({ token: passwordResetToken, password: passwordField }),
+};

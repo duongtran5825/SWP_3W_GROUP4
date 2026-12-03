@@ -6,6 +6,7 @@ import { validate } from '../../common/middlewares/validate.middleware.js';
 import * as controller from './user.controller.js';
 import {
   assignUserRoleSchema,
+  createUserSchema,
   listUsersSchema,
   updateUserStatusSchema,
   userIdSchema,
@@ -29,5 +30,8 @@ router.patch(
   validate({ ...userIdSchema, ...assignUserRoleSchema }),
   controller.assignRole,
 );
+
+/** POST /users - Tạo tài khoản nhân viên (Màn 8 - Task S1-02) */
+router.post('/', authorize(PERMISSIONS.USER_CREATE), validate(createUserSchema), controller.create);
 
 export default router;
