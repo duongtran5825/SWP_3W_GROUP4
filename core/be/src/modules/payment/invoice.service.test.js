@@ -83,8 +83,6 @@ describe('invoice receipt data', () => {
     });
 
     await expect(getReceipt(3, { id: 8 }, true)).rejects.toMatchObject({ statusCode: 422 });
-    expect(mocks.findInvoice).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 3 } }),
-    );
+    expect(mocks.findInvoice).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 3 } }));
   });
 });
