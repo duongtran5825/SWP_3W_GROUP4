@@ -11,6 +11,8 @@ const descriptions = {
   [ROUTES.OPEN_CLASSES]: 'Xem lịch học, học phí và đăng ký vào lớp còn chỗ.',
   [ROUTES.MANAGE_CLASSES]: 'Tạo lớp, đổi lịch và xem danh sách học viên.',
   [ROUTES.MANAGE_RESOURCES]: 'Cập nhật bộ môn, phòng tập và sức chứa.',
+  [ROUTES.MEMBERS]: 'Tra cứu thông tin hội viên.',
+  [ROUTES.SYSTEM_SETTINGS]: 'Xem các cấu hình của trung tâm.',
   [ROUTES.PAYMENTS]: 'Tra cứu hóa đơn, hạn thanh toán và biên lai.',
 };
 
@@ -18,7 +20,12 @@ const descriptions = {
 export default function StarterHomePage() {
   const { can } = usePermission();
   const shortcuts = routeRegistry.filter(
-    (route) => descriptions[route.path] && canAccessRoute(route, can),
+    (route) =>
+      route.menu &&
+      ![ROUTES.DASHBOARD, ROUTES.PROFILE, ROUTES.CHANGE_PASSWORD, ROUTES.NOTIFICATIONS].includes(
+        route.path,
+      ) &&
+      canAccessRoute(route, can),
   );
   return (
     <section className="scms-sprint-home" aria-labelledby="sprint-home-title">
@@ -37,7 +44,7 @@ export default function StarterHomePage() {
               </span>
               <span>
                 <strong>{menu.label}</strong>
-                <span>{descriptions[path]}</span>
+                {descriptions[path] && <span>{descriptions[path]}</span>}
               </span>
               <RightOutlined aria-hidden />
             </Link>
