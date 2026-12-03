@@ -12,6 +12,16 @@ export const login = async (req, res) => {
 };
 
 /**
+ * GET /auth/me - Tải thông tin tài khoản và permissions của phiên hiện tại.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
+export const me = async (req, res) => {
+  const data = await authService.getMe(req.user.id);
+  sendSuccess(res, { data });
+};
+
+/**
  * POST /auth/register - Đăng ký tài khoản hội viên (Màn 1 - Task S1-30).
  * @param {import('express').Request} req
  * @param {import('express').Response} res

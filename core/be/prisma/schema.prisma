@@ -1926,7 +1926,7 @@ enum training_plans_status {
 model CoachProfile {
   userId Int @id @map("user_id")
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bio String @default("") @db.Text
+  bio String @default(dbgenerated("(_utf8mb4\\'\\')")) @db.Text
   experienceYears Int @default(0) @map("experience_years")
   certifications Json?
   publicEmail String? @map("public_email") @db.VarChar(191)
@@ -1948,9 +1948,9 @@ model MemberProfile {
   gender String? @db.VarChar(20)
   heightCm Float? @map("height_cm")
   weightKg Float? @map("weight_kg")
-  goals String @default("") @db.Text
+  goals String @default(dbgenerated("(_utf8mb4\\'\\')")) @db.Text
   level String @default("BEGINNER") @db.VarChar(20)
-  healthNotes String @default("") @map("health_notes") @db.Text
+  healthNotes String @default(dbgenerated("(_utf8mb4\\'\\')")) @map("health_notes") @db.Text
   emergencyName String? @map("emergency_name") @db.VarChar(100)
   emergencyPhone String? @map("emergency_phone") @db.VarChar(20)
   shareWithCoach Boolean @default(false) @map("share_with_coach")
@@ -1995,8 +1995,8 @@ model CourseSummaryItem {
   member User @relation(fields: [memberId], references: [id], onDelete: Restrict)
   result CourseResult?
   progress Int?
-  comment String @default("") @db.Text
-  nextCourse String @default("") @map("next_course") @db.Text
+  comment String @default(dbgenerated("(_utf8mb4\\'\\')")) @db.Text
+  nextCourse String @default(dbgenerated("(_utf8mb4\\'\\')")) @map("next_course") @db.Text
   attendanceSnapshot Json? @map("attendance_snapshot")
   lookupCode String @unique @default(uuid()) @map("lookup_code") @db.VarChar(40)
   createdAt DateTime @default(now()) @map("created_at")
@@ -2016,7 +2016,7 @@ model CourseRating {
   coach User @relation("RatingCoach", fields: [coachId], references: [id], onDelete: Restrict)
   courseStars Int @map("course_stars")
   coachStars Int @map("coach_stars")
-  comment String @default("") @db.Text
+  comment String @default(dbgenerated("(_utf8mb4\\'\\')")) @db.Text
   hiddenAt DateTime? @map("hidden_at")
   hiddenById Int? @map("hidden_by_id")
   hiddenReason String? @map("hidden_reason") @db.VarChar(1000)

@@ -1,1 +1,2 @@
-npx --no -- commitlint --edit "$1"
+#!/usr/bin/env sh
+exec "C:/Program Files/Git/bin/bash.exe" -c 'npx --no -- commitlint --edit "$1"' -- "$1"
