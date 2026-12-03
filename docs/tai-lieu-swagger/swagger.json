@@ -3,7 +3,7 @@
   "info": {
     "title": "SWP391 Sports Center Management System API",
     "version": "1.0.0",
-    "description": "Tài liệu OpenAPI 3.0 cho toàn bộ các route hiện có trong Backend hệ thống quản lý trung tâm thể thao SWP391: Health, Auth (Đăng ký tài khoản - S1-30), Members (Cập nhật hồ sơ cá nhân - S1-31), Users (Danh sách tài khoản - S1-28), Roles & Permissions (CRUD vai trò & ma trận phân quyền - S1-29)."
+    "description": "Tài liệu OpenAPI 3.0 cho các route Backend của hệ thống quản lý trung tâm thể thao SWP391, gồm Health, Auth, Members, Notifications, Users, Roles & Permissions và Settings."
   },
   "servers": [
     {
@@ -354,6 +354,36 @@
           }
         }
       },
+      "PasswordChangeRequest": {
+        "type": "object",
+        "required": ["currentPassword", "password"],
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "example": "OldPassword@123"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 72,
+            "example": "NewPassword@123"
+          }
+        }
+      },
+      "PasswordChangeResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": {
+            "type": "string",
+            "example": "Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới."
+          },
+          "data": { "nullable": true, "example": null }
+        }
+      },
       "LoginResponse": {
         "type": "object",
         "properties": {
@@ -501,6 +531,28 @@
           }
         }
       },
+      "UpdateMemberRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nguyễn Văn Bình"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "binh.new@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(0|\\+84)\\d{9}$",
+            "example": "0987654321"
+          }
+        }
+      },
       "OwnProfileResponse": {
         "type": "object",
         "properties": {
@@ -568,6 +620,91 @@
           "data": { "$ref": "#/components/schemas/User" }
         }
       },
+      "NotificationItem": {
+        "type": "object",
+        "required": ["id", "kind", "title", "message", "readAt", "createdAt"],
+        "properties": {
+          "id": { "type": "integer", "example": 12 },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "MEMBERSHIP_EXPIRY_REMINDER",
+              "MEMBERSHIP_EXPIRED",
+              "MEMBERSHIP_FROZEN",
+              "WAITLIST_OFFER",
+              "ACCOUNT_LOCKED",
+              "BOOKING_BLOCKED",
+              "CLASS_CHANGED",
+              "CLASS_CANCELLED",
+              "TRAINING_PLAN_PUBLISHED",
+              "TRAINING_RESULT_CREATED",
+              "PAYMENT_CONFIRMED",
+              "PAYMENT_TOPUP_REQUIRED",
+              "PAYMENT_REVIEW_ALERT",
+              "PAYMENT_REFUND",
+              "PAYMENT_CLAIM_REJECTED",
+              "INVOICE_EXPIRED"
+            ],
+            "example": "CLASS_CHANGED"
+          },
+          "title": { "type": "string", "example": "Thay đổi lịch học" },
+          "message": { "type": "string", "example": "Lịch học của bạn đã được cập nhật." },
+          "readAt": { "type": "string", "format": "date-time", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "NotificationListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationItem" }
+          },
+          "meta": {
+            "allOf": [
+              { "$ref": "#/components/schemas/PaginationMeta" },
+              {
+                "type": "object",
+                "properties": { "unreadCount": { "type": "integer", "example": 4 } }
+              }
+            ]
+          }
+        }
+      },
+      "NotificationReadRequest": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": { "type": "integer", "minimum": 1 },
+            "example": [12, 13]
+          }
+        }
+      },
+      "NotificationReadResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Đã đánh dấu thông báo đã đọc" },
+          "data": { "$ref": "#/components/schemas/NotificationItem" }
+        }
+      },
+      "NotificationReadManyResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Đã đánh dấu các thông báo là đã đọc" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationItem" }
+          }
+        }
+      },
       "RoleResponse": {
         "type": "object",
         "properties": {
@@ -622,6 +759,75 @@
           }
         }
       },
+      "ClassUpdateRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "subjectId",
+          "roomId",
+          "coachId",
+          "capacity",
+          "startsOn",
+          "endsOn",
+          "weeklySchedule",
+          "registrationStartAt",
+          "registrationEndAt"
+        ],
+        "properties": {
+          "name": { "type": "string", "maxLength": 120 },
+          "description": { "type": "string", "nullable": true, "maxLength": 1000 },
+          "subjectId": { "type": "integer", "minimum": 1 },
+          "roomId": { "type": "integer", "minimum": 1 },
+          "coachId": { "type": "integer", "minimum": 1 },
+          "capacity": { "type": "integer", "minimum": 1 },
+          "price": { "type": "integer", "minimum": 0 },
+          "startsOn": { "type": "string", "format": "date" },
+          "endsOn": { "type": "string", "format": "date" },
+          "weeklySchedule": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 7,
+            "items": {
+              "type": "object",
+              "required": ["dayOfWeek", "startTime", "endTime"],
+              "properties": {
+                "dayOfWeek": { "type": "integer", "minimum": 0, "maximum": 6 },
+                "startTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+                "endTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }
+              }
+            }
+          },
+          "registrationStartAt": { "type": "string", "format": "date-time" },
+          "registrationEndAt": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "enum": ["OPEN", "CLOSED"] }
+        }
+      },
+      "ClassUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Lớp học đã được cập nhật" },
+          "data": { "type": "object", "description": "Lớp sau khi cập nhật" }
+        }
+      },
+      "ClassUpdatePreviewResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "object",
+            "required": ["cancelled", "added", "changed", "enrolledCount", "conflicts"],
+            "properties": {
+              "cancelled": { "type": "integer", "minimum": 0 },
+              "added": { "type": "integer", "minimum": 0 },
+              "changed": { "type": "integer", "minimum": 0 },
+              "enrolledCount": { "type": "integer", "minimum": 0 },
+              "conflicts": { "type": "array", "items": { "type": "object" } }
+            }
+          }
+        }
+      },
       "ErrorResponse": {
         "type": "object",
         "properties": {
@@ -658,6 +864,10 @@
       "description": "API hồ sơ cá nhân của người dùng đang đăng nhập (Màn S20)"
     },
     {
+      "name": "Notifications (Thông báo)",
+      "description": "API danh sách thông báo và trạng thái đã đọc của người dùng đang đăng nhập"
+    },
+    {
       "name": "Users (Quản lý tài khoản)",
       "description": "API Quản lý tài khoản hệ thống (Màn 8)"
     },
@@ -666,11 +876,119 @@
       "description": "API Quản lý Vai trò và Ma trận phân quyền nhóm theo module (Màn 8)"
     },
     {
+      "name": "Rooms (Phòng tập)",
+      "description": "API danh sách phòng tập"
+    },
+    {
       "name": "Settings (Cấu hình hệ thống)",
       "description": "API Xem và Sửa cấu hình hệ thống nhóm theo group (Màn S27 - Task S1-33)"
+    },
+    {
+      "name": "Classes (Quản lý lớp học)",
+      "description": "Cập nhật cấu hình và xem trước ảnh hưởng lịch của lớp học"
     }
   ],
   "paths": {
+    "/classes/{id}": {
+      "put": {
+        "tags": ["Classes (Quản lý lớp học)"],
+        "summary": "Cập nhật thông tin và lịch lớp",
+        "description": "Cập nhật lớp trong transaction khoá lịch. Lịch được kiểm tra xung đột phòng, HLV, hội viên và khung giờ hoạt động. Yêu cầu `class.update` (`PERMISSIONS.CLASS_UPDATE`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ClassUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật lớp thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassUpdateResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Lịch bị xung đột",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/classes/{id}/update-preview": {
+      "post": {
+        "tags": ["Classes (Quản lý lớp học)"],
+        "summary": "Xem trước ảnh hưởng khi cập nhật lịch lớp",
+        "description": "Kiểm tra các ràng buộc lịch và trả số buổi bị huỷ, thêm hoặc thay đổi trước khi lưu. Yêu cầu `class.update` (`PERMISSIONS.CLASS_UPDATE`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ClassUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ảnh hưởng lịch được xem trước",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassUpdatePreviewResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Lịch bị xung đột",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": ["Health (Kiểm tra hệ thống)"],
@@ -753,6 +1071,64 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password-changes": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Đổi mật khẩu (Màn S20 - Task S1-04 / UC-UM-13)",
+        "description": "Yêu cầu đăng nhập và mật khẩu hiện tại. Mật khẩu mới phải đạt chính sách mật khẩu. Khi đổi thành công, các phiên đăng nhập và token đặt lại mật khẩu chưa sử dụng bị thu hồi; người dùng cần đăng nhập lại.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PasswordChangeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đổi mật khẩu thành công; cần đăng nhập lại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PasswordChangeResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Mật khẩu hiện tại sai hoặc dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc có access token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Mật khẩu đã được thay đổi đồng thời; đăng nhập lại rồi thử lại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn số lần yêu cầu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
@@ -1097,6 +1473,79 @@
                   }
                 }
               }
+            },
+            "put": {
+              "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+              "summary": "Nhân viên cập nhật hồ sơ hội viên (Màn S22 - Task S1-06 / UC-UM-19)",
+              "description": "Cho phép nhân viên có `member.update` cập nhật họ tên, email hoặc số điện thoại của hội viên. Cần gửi ít nhất một trường; email do nhân viên xác nhận tại quầy sẽ được đánh dấu đã xác minh. Thao tác được ghi audit log.",
+              "security": [{ "bearerAuth": [] }],
+              "parameters": [
+                {
+                  "name": "id",
+                  "in": "path",
+                  "required": true,
+                  "description": "ID hội viên",
+                  "schema": { "type": "integer", "minimum": 1 }
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": { "$ref": "#/components/schemas/UpdateMemberRequest" }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Cập nhật hồ sơ hội viên thành công",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/UserAccountMutationResponse" }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Dữ liệu cập nhật không hợp lệ",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "401": {
+                  "description": "Chưa đăng nhập hoặc token không hợp lệ",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "403": {
+                  "description": "Không có quyền `member.update`",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "404": {
+                  "description": "Không tìm thấy hội viên",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "409": {
+                  "description": "Email hoặc số điện thoại đã được sử dụng",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                }
+              }
             }
           },
           "401": {
@@ -1116,6 +1565,164 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Danh sách thông báo của người dùng đang đăng nhập",
+        "description": "Trả về thông báo của tài khoản hiện tại theo thời gian mới nhất, kèm tổng số chưa đọc.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
+          },
+          {
+            "name": "readStatus",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["READ", "UNREAD"] }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MEMBERSHIP_EXPIRY_REMINDER",
+                "MEMBERSHIP_EXPIRED",
+                "MEMBERSHIP_FROZEN",
+                "WAITLIST_OFFER",
+                "ACCOUNT_LOCKED",
+                "BOOKING_BLOCKED",
+                "CLASS_CHANGED",
+                "CLASS_CANCELLED",
+                "TRAINING_PLAN_PUBLISHED",
+                "TRAINING_RESULT_CREATED",
+                "PAYMENT_CONFIRMED",
+                "PAYMENT_TOPUP_REQUIRED",
+                "PAYMENT_REVIEW_ALERT",
+                "PAYMENT_REFUND",
+                "PAYMENT_CLAIM_REJECTED",
+                "INVOICE_EXPIRED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách thông báo và metadata phân trang",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationListResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/read": {
+      "patch": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Đánh dấu nhiều thông báo đã đọc",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NotificationReadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Các thông báo thuộc người dùng hiện tại đã được đánh dấu đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadManyResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Danh sách ID không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy một hoặc nhiều thông báo",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Đánh dấu một thông báo đã đọc",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thông báo thuộc người dùng hiện tại đã được đánh dấu đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy thông báo",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
@@ -1870,6 +2477,106 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms": {
+      "get": {
+        "tags": ["Rooms (Phòng tập)"],
+        "summary": "Danh sách phòng tập",
+        "description": "Lọc phòng theo tên và trạng thái, có phân trang. Yêu cầu quyền `room.read` (`PERMISSIONS.ROOM_READ`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phòng và thông tin phân trang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer", "example": 1 },
+                          "name": { "type": "string", "example": "Phòng Yoga 1" },
+                          "capacity": { "type": "integer", "example": 20 },
+                          "description": { "type": "string", "nullable": true },
+                          "isActive": { "type": "boolean", "example": true },
+                          "roomType": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "id": { "type": "integer", "example": 2 },
+                              "name": { "type": "string", "example": "Studio" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer", "example": 1 },
+                        "pageSize": { "type": "integer", "example": 10 },
+                        "total": { "type": "integer", "example": 25 },
+                        "totalPages": { "type": "integer", "example": 3 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Tham số truy vấn không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `room.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }

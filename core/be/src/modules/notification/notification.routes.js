@@ -14,4 +14,5 @@ router.use(authenticate);
 router.get('/', validate(notificationListSchema), controller.list);
 router.patch('/read', validate(markNotificationsReadSchema), controller.markManyRead);
 router.patch('/:id/read', validate(notificationIdSchema), controller.markRead);
+
 export default router;

@@ -7,6 +7,7 @@ import { env } from '../../config/env.js';
 import { TIME } from '../../constants/index.js';
 import * as controller from './auth.controller.js';
 import {
+  changePasswordSchema,
   loginSchema,
   passwordResetConfirmSchema,
   passwordResetRequestSchema,
@@ -32,6 +33,13 @@ const authLimiter = rateLimit({
 router.post('/login', authLimiter, validate(loginSchema), controller.login);
 router.get('/me', authenticate, controller.me);
 router.post('/logout', authenticate, controller.logout);
+router.post(
+  '/password-changes',
+  authLimiter,
+  authenticate,
+  validate(changePasswordSchema),
+  controller.changePassword,
+);
 
 /** POST /auth/register - Đăng ký tài khoản (Màn 1 - Task S1-30) */
 router.post('/register', authLimiter, validate(registerSchema), controller.register);

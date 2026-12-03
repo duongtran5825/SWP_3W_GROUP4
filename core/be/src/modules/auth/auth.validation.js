@@ -24,6 +24,18 @@ export const registerSchema = {
   }),
 };
 
+export const changePasswordSchema = {
+  body: z
+    .object({
+      currentPassword: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại'),
+      password: passwordField,
+    })
+    .refine((data) => data.currentPassword !== data.password, {
+      path: ['password'],
+      message: 'Mật khẩu mới phải khác mật khẩu hiện tại',
+    }),
+};
+
 const passwordResetToken = z.string().regex(/^[a-f\d]{64}$/i, 'Liên kết đặt lại không hợp lệ');
 
 export const passwordResetRequestSchema = {
