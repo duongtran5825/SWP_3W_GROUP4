@@ -8,7 +8,6 @@ import { comparePassword, hashPassword } from '../../common/utils/password.js';
 import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
-import { getCodesByRoleId } from '../permission/permission.service.js';
 import { checkLoginAttempt, loginKey } from './login-lock.service.js';
 
 /**
@@ -53,18 +52,6 @@ export const login = async ({ email, password }, { ip } = {}) => {
     ip,
   });
   return { accessToken, user: toPublicUser(user) };
-};
-
-/**
- * Tải tài khoản công khai và bộ quyền hiện tại của phiên.
- * @param {number} userId
- * @returns {Promise<{ user: object, permissions: string[] }>}
- */
-export const getMe = async (userId) => {
-  const user = await prisma.user.findUnique({ where: { id: userId }, include: USER_WITH_ROLE });
-  if (!user) throw ApiError.unauthorized('Tài khoản không tồn tại');
-  const permissions = await getCodesByRoleId(user.roleId);
-  return { user: toPublicUser(user), permissions: [...permissions] };
 };
 
 /**

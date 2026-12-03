@@ -13,6 +13,5 @@
   "files.eol": "\n",
   "[prisma]": {
     "editor.defaultFormatter": "Prisma.prisma"
-  },
-  "python.terminal.useEnvFile": true
+  }
 }

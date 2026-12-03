@@ -1,2 +1,1 @@
-#!/usr/bin/env sh
-exec "C:/Program Files/Git/bin/bash.exe" -c 'npx lint-staged'
+npx lint-staged
