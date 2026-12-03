@@ -137,7 +137,11 @@ export const seedRefundTestCourse = async () => {
       include: { invoice: true },
     });
     if (!enrollment?.invoice) throw new Error('Dữ liệu khóa test hoàn tiền chưa hoàn chỉnh');
-    return { classId: existing.id, memberEmail: MEMBER_EMAIL, invoiceCode: enrollment.invoice.code };
+    return {
+      classId: existing.id,
+      memberEmail: MEMBER_EMAIL,
+      invoiceCode: enrollment.invoice.code,
+    };
   }
 
   const [member, staff] = await Promise.all([

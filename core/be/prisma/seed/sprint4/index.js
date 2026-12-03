@@ -17,8 +17,24 @@ export const seedSprint4 = async () => {
   const classes = await seedSprint4Courses(catalog);
   await seedSprint4Revenue(catalog, classes);
   await seedOpenCourse(catalog);
-  logger.info({ classes: classes.map((c) => c.name), accounts: ['s4.coach@scms.test', 's4.member1@scms.test', 's4.member2@scms.test', 's4.member3@scms.test'] }, 'Seed Sprint 4 hoàn tất; mật khẩu lấy từ SEED_MOCK_PASSWORD');
+  logger.info(
+    {
+      classes: classes.map((c) => c.name),
+      accounts: [
+        's4.coach@scms.test',
+        's4.member1@scms.test',
+        's4.member2@scms.test',
+        's4.member3@scms.test',
+      ],
+    },
+    'Seed Sprint 4 hoàn tất; mật khẩu lấy từ SEED_MOCK_PASSWORD',
+  );
 };
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  seedSprint4().catch((err) => { logger.error({ err }, 'Seed Sprint 4 lỗi'); process.exitCode = 1; }).finally(() => prisma.$disconnect());
+  seedSprint4()
+    .catch((err) => {
+      logger.error({ err }, 'Seed Sprint 4 lỗi');
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
 }

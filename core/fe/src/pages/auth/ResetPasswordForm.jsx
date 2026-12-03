@@ -31,12 +31,14 @@ export function ResetPasswordForm({ form, onSubmit, loading }) {
       <Form.Item
         name="password"
         label="Mật khẩu mới"
-        rules={[{
-          required: true,
-          min: VALIDATION.PASSWORD_MIN_LENGTH,
-          max: VALIDATION.PASSWORD_MAX_LENGTH,
-          message,
-        }]}
+        rules={[
+          {
+            required: true,
+            min: VALIDATION.PASSWORD_MIN_LENGTH,
+            max: VALIDATION.PASSWORD_MAX_LENGTH,
+            message,
+          },
+        ]}
       >
         <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
       </Form.Item>

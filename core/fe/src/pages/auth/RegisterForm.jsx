@@ -19,7 +19,11 @@ function ContactFields() {
           },
         ]}
       >
-        <Input prefix={<UserOutlined />} autoComplete="name" maxLength={VALIDATION.NAME_MAX_LENGTH} />
+        <Input
+          prefix={<UserOutlined />}
+          autoComplete="name"
+          maxLength={VALIDATION.NAME_MAX_LENGTH}
+        />
       </Form.Item>
       <Form.Item
         name="email"
