@@ -14,3 +14,11 @@ export const listUsersSchema = {
 };
 
 export const userIdSchema = { params: idParam };
+
+export const updateUserStatusSchema = {
+  body: z.object({ status: z.enum(Object.values(Enums.UserStatus)) }),
+};
+
+export const assignUserRoleSchema = {
+  body: z.object({ roleId: z.number().int().positive() }),
+};

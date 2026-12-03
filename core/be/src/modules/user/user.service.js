@@ -1,7 +1,10 @@
 import { buildPageMeta, toPrismaPage } from '../../common/utils/pagination.js';
-import { prisma } from '../../config/db.js';
+import { ApiError } from '../../common/errors/api-error.js';
+import { recordAudit } from '../../common/utils/audit.js';
+import { Enums, prisma } from '../../config/db.js';
+import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_TEACHING_INCLUDE, withTeaching } from './coach-subject.service.js';
-import { toPublicUser } from './user.mapper.js';
+import { USER_WITH_ROLE, toPublicUser } from './user.mapper.js';
 
 /**
  * Dieu kien where tu query tim kiem.
@@ -38,4 +41,67 @@ export const list = async (query) => {
     items: items.map((item) => withTeaching(toPublicUser(item))),
     meta: buildPageMeta({ ...query, total }),
   };
+};
+
+/**
+ * @param {number} id
+ * @param {string} status
+ * @param {{ id: number }} actor
+ */
+export const updateStatus = async (id, status, actor) => {
+  if (id === actor.id && status === Enums.UserStatus.INACTIVE) {
+    throw ApiError.businessRule('Không thể tự khóa tài khoản đang đăng nhập');
+  }
+
+  const before = await prisma.user.findUnique({ where: { id }, select: { status: true } });
+  if (!before) throw ApiError.notFound('Không tìm thấy tài khoản');
+  if (before.status === status) {
+    const unchanged = await prisma.user.findUnique({ where: { id }, include: USER_WITH_ROLE });
+    return toPublicUser(unchanged);
+  }
+
+  const user = await prisma.user.update({
+    where: { id },
+    data: { status, tokenVersion: { increment: 1 } },
+    include: USER_WITH_ROLE,
+  });
+  recordAudit({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.CHANGE_STATUS,
+    entity: ENTITIES.USER,
+    entityId: id,
+    meta: { from: before.status, to: status },
+  });
+  return toPublicUser(user);
+};
+
+/**
+ * @param {number} id
+ * @param {number} roleId
+ * @param {{ id: number }} actor
+ */
+export const assignRole = async (id, roleId, actor) => {
+  const before = await prisma.user.findUnique({ where: { id }, select: { roleId: true } });
+  if (!before) throw ApiError.notFound('Không tìm thấy tài khoản');
+
+  const role = await prisma.role.findUnique({ where: { id: roleId }, select: { id: true } });
+  if (!role) throw ApiError.notFound('Không tìm thấy vai trò');
+  if (before.roleId === roleId) {
+    const unchanged = await prisma.user.findUnique({ where: { id }, include: USER_WITH_ROLE });
+    return toPublicUser(unchanged);
+  }
+
+  const user = await prisma.user.update({
+    where: { id },
+    data: { roleId, tokenVersion: { increment: 1 } },
+    include: USER_WITH_ROLE,
+  });
+  recordAudit({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.ASSIGN_ROLE,
+    entity: ENTITIES.USER,
+    entityId: id,
+    meta: { fromRoleId: before.roleId, toRoleId: roleId },
+  });
+  return toPublicUser(user);
 };
