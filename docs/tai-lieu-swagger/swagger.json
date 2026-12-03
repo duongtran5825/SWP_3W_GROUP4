@@ -531,6 +531,28 @@
           }
         }
       },
+      "UpdateMemberRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nguyễn Văn Bình"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "binh.new@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(0|\\+84)\\d{9}$",
+            "example": "0987654321"
+          }
+        }
+      },
       "OwnProfileResponse": {
         "type": "object",
         "properties": {
@@ -1358,6 +1380,79 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              }
+            },
+            "put": {
+              "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+              "summary": "Nhân viên cập nhật hồ sơ hội viên (Màn S22 - Task S1-06 / UC-UM-19)",
+              "description": "Cho phép nhân viên có `member.update` cập nhật họ tên, email hoặc số điện thoại của hội viên. Cần gửi ít nhất một trường; email do nhân viên xác nhận tại quầy sẽ được đánh dấu đã xác minh. Thao tác được ghi audit log.",
+              "security": [{ "bearerAuth": [] }],
+              "parameters": [
+                {
+                  "name": "id",
+                  "in": "path",
+                  "required": true,
+                  "description": "ID hội viên",
+                  "schema": { "type": "integer", "minimum": 1 }
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": { "$ref": "#/components/schemas/UpdateMemberRequest" }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Cập nhật hồ sơ hội viên thành công",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/UserAccountMutationResponse" }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Dữ liệu cập nhật không hợp lệ",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "401": {
+                  "description": "Chưa đăng nhập hoặc token không hợp lệ",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "403": {
+                  "description": "Không có quyền `member.update`",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "404": {
+                  "description": "Không tìm thấy hội viên",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                    }
+                  }
+                },
+                "409": {
+                  "description": "Email hoặc số điện thoại đã được sử dụng",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/ErrorResponse" }
                     }
                   }
                 }
