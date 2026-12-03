@@ -1,0 +1,128 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Alert, App, Button, Card, Col, Descriptions, Flex, Form, Modal, Row } from 'antd';
+import { useState } from 'react';
+import { Link, generatePath, useNavigate } from 'react-router';
+import { QUERY_KEYS, ROUTES } from '@/constants';
+import { createClass, previewClassUpdate, updateClass } from '@/services/classEditor.service';
+import { SPACING } from '@/theme/theme';
+import { ClassIdentityFields } from './ClassIdentityFields';
+import { ClassScheduleFields } from './ClassScheduleFields';
+import { ClassSessionPreview } from './ClassSessionPreview';
+import { classEditorPayload, classEditorValues } from './classEditorValues';
+
+function useEditorActions(item) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { message } = App.useApp();
+  const [review, setReview] = useState(null);
+  const save = useMutation({
+    mutationFn: (payload) => (item ? updateClass(item.id, payload) : createClass(payload)),
+    onSuccess: async ({ data }) => {
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CLASSES });
+      message.success(item ? 'Đã lưu thay đổi lớp' : 'Đã tạo lớp học');
+      navigate(generatePath(ROUTES.MANAGE_CLASS_DETAIL, { classId: String(data.id) }), {
+        replace: true,
+      });
+    },
+    onError: (error) => message.error(error.message),
+  });
+  const preview = useMutation({
+    mutationFn: (payload) => previewClassUpdate(item.id, payload),
+    onSuccess: ({ data }, payload) => setReview({ payload, impact: data }),
+    onError: (error) => message.error(error.message),
+  });
+  const submit = (values) => {
+    const payload = classEditorPayload(values);
+    if (item) preview.mutate(payload);
+    else save.mutate(payload);
+  };
+  return { preview, review, clearReview: () => setReview(null), save, submit };
+}
+
+function UpdateReview({ review, save, close }) {
+  if (!review) return null;
+  const { cancelled, added, changed, enrolledCount, conflicts } = review.impact;
+  const blocked = Boolean(conflicts?.length);
+
+  return (
+    <Modal
+      title="Xác nhận thay đổi lớp"
+      open
+      onCancel={save.isPending ? undefined : close}
+      cancelButtonProps={{ disabled: save.isPending }}
+      confirmLoading={save.isPending}
+      okButtonProps={{ disabled: blocked }}
+      okText="Lưu thay đổi"
+      cancelText="Xem lại"
+      onOk={() => save.mutate(review.payload)}
+    >
+      <Descriptions
+        column={1}
+        items={[
+          { key: 'cancelled', label: 'Buổi sẽ hủy', children: cancelled },
+          { key: 'added', label: 'Buổi sẽ thêm', children: added },
+          { key: 'changed', label: 'Buổi đổi giờ hoặc phòng', children: changed },
+          { key: 'affected', label: 'Học viên được kiểm tra', children: enrolledCount },
+        ]}
+      />
+      {blocked && (
+        <Alert type="error" showIcon title="Lịch mới bị trùng với khóa khác của học viên" />
+      )}
+    </Modal>
+  );
+}
+
+/** Form lưu cấu hình và yêu cầu xác nhận tác động trước khi đổi lịch. */
+export function ClassEditorForm({ item, options }) {
+  const { preview, review, clearReview, save, submit } = useEditorActions(item);
+  const pending = preview.isPending || save.isPending;
+  const backTo = item
+    ? generatePath(ROUTES.MANAGE_CLASS_DETAIL, { classId: String(item.id) })
+    : ROUTES.MANAGE_CLASSES;
+  const { subjects, rooms, coaches, frames } = options;
+
+  return (
+    <>
+      <Form
+        layout="vertical"
+        disabled={pending}
+        scrollToFirstError={{ focus: true }}
+        initialValues={classEditorValues(item)}
+        onFinish={submit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && event.target.matches('.ant-picker-input input')) {
+            event.preventDefault();
+          }
+        }}
+      >
+        <Flex vertical gap="large">
+          <Row gutter={[SPACING.LG, SPACING.LG]}>
+            <Col xs={24} lg={12}>
+              <Card title="Thông tin lớp">
+                <ClassIdentityFields
+                  item={item}
+                  subjects={subjects}
+                  rooms={rooms}
+                  coaches={coaches}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} lg={12}>
+              <Card title="Ngày và giờ học">
+                <ClassScheduleFields frames={frames} />
+              </Card>
+            </Col>
+          </Row>
+          <ClassSessionPreview editing={Boolean(item)} />
+          <Flex gap="small" justify="end">
+            <Link to={backTo}>Quay lại</Link>
+            <Button type="primary" htmlType="submit" loading={pending}>
+              {item ? 'Xem ảnh hưởng và lưu' : 'Tạo lớp'}
+            </Button>
+          </Flex>
+        </Flex>
+      </Form>
+      <UpdateReview review={review} save={save} close={clearReview} />
+    </>
+  );
+}

@@ -70,7 +70,9 @@ test('TC-COURSE-HISTORY-E2E: chọn khóa để xem đủ 20 buổi, ghép đi�
   await admin.page.getByLabel('Tìm hội viên', { exact: true }).fill(f.member.email);
   await admin.page.getByLabel('Tìm hội viên', { exact: true }).press('Enter');
   const memberRow = admin.page.getByRole('row').filter({ hasText: f.member.email });
-  await memberRow.getByRole('button', { name: `Xem và sửa hồ sơ ${f.member.fullName}`, exact: true }).click();
+  await memberRow
+    .getByRole('button', { name: `Xem và sửa hồ sơ ${f.member.fullName}`, exact: true })
+    .click();
   const drawer = admin.page.getByRole('dialog').filter({ hasText: 'Chi tiết hội viên' });
   await drawer.getByRole('tab', { name: 'Buổi học & nhận xét', exact: true }).click();
   await drawer.getByRole('button', { name: 'Xem các buổi học', exact: true }).click();

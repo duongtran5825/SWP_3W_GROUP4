@@ -20,14 +20,19 @@ const getTransporter = () => {
 /**
  * Gửi email qua SMTP (Mailtrap / Brevo / Gmail đều dùng được, chỉ đổi biến MAIL_*).
  * Chưa cấu hình MAIL_HOST: không gửi thật, chỉ ghi nội dung ra log để dev lấy link khi chạy local.
- * @param {{ to: string, subject: string, html: string, text: string }} message
+ * @param {{ to: string, subject: string, html: string, text: string, sensitive?: boolean }} message
  * @returns {Promise<{ delivered: boolean }>}
  */
-export const sendMail = async ({ to, subject, html, text }) => {
+export const sendMail = async ({ to, subject, html, text, sensitive = false }) => {
   const smtp = getTransporter();
   if (!smtp) {
     logger.warn(
-      { to, subject, ...(!isProd && { text }) },
+      {
+        to,
+        subject,
+        ...(!isProd && !sensitive && { text }),
+        ...(sensitive && { contentOmitted: true }),
+      },
       'MAIL_HOST chưa cấu hình: bỏ qua gửi email, chỉ ghi log',
     );
     return { delivered: false };

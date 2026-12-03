@@ -59,7 +59,8 @@ app.use(
     limit: env.RATE_LIMIT_MAX,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    skip: (req) => req.path === `${env.API_PREFIX}${SEPAY.WEBHOOK_PATH}` || req.path.includes('/docs'),
+    skip: (req) =>
+      req.path === `${env.API_PREFIX}${SEPAY.WEBHOOK_PATH}` || req.path.includes('/docs'),
     message: {
       success: false,
       code: ERROR_CODES.RATE_LIMITED,
