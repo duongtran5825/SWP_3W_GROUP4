@@ -115,6 +115,26 @@
           }
         }
       },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": ["email", "password", "fullName", "roleId"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "staff@example.com" },
+          "password": { "type": "string", "minLength": 8, "maxLength": 72, "example": "Staff@123" },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Nguyễn Văn Nhân"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(0|\\\\+84)\\\\d{9}$",
+            "example": "0912345678"
+          },
+          "roleId": { "type": "integer", "minimum": 1, "example": 2 }
+        }
+      },
       "UpdateRoleRequest": {
         "type": "object",
         "properties": {
@@ -754,6 +774,62 @@
           },
           "403": {
             "description": "Không có quyền truy cập - Tài khoản không có quyền `user.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Users (Quản lý tài khoản)"],
+        "summary": "Tạo tài khoản nhân viên (Màn 8 - Task S1-02)",
+        "description": "Tạo tài khoản nhân viên mới, gán vai trò theo `roleId`, kiểm tra trùng email/SĐT, mã hóa mật khẩu và ghi audit log. Yêu cầu quyền `user.create`.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUserRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo tài khoản thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserListResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `user.create`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy vai trò",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Email hoặc số điện thoại đã được sử dụng",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
