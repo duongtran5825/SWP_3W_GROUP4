@@ -37,7 +37,16 @@ describe('room list', () => {
 
     expect(mocks.findMany).toHaveBeenCalledWith({
       where: { isActive: false, name: { contains: 'Yoga' } },
-      include: { roomType: { select: { id: true, name: true } } },
+      include: {
+        roomType: {
+          select: {
+            id: true,
+            name: true,
+            isSelfTrainingArea: true,
+            subjects: { select: { subjectId: true } },
+          },
+        },
+      },
       orderBy: { id: 'desc' },
       skip: 5,
       take: 5,
