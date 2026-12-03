@@ -1,5 +1,6 @@
 import { ERROR_CODES } from '@scms/shared';
 import { Router } from 'express';
+import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import rateLimit from 'express-rate-limit';
 import { validate } from '../../common/middlewares/validate.middleware.js';
 import { env } from '../../config/env.js';
@@ -23,6 +24,8 @@ const authLimiter = rateLimit({
 
 /** POST /auth/login - Đăng nhập (Màn 1 - Task S1-01) */
 router.post('/login', authLimiter, validate(loginSchema), controller.login);
+router.get('/me', authenticate, controller.me);
+router.post('/logout', authenticate, controller.logout);
 
 /** POST /auth/register - Đăng ký tài khoản (Màn 1 - Task S1-30) */
 router.post('/register', authLimiter, validate(registerSchema), controller.register);

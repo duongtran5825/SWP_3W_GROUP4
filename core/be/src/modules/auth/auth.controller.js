@@ -1,5 +1,18 @@
 import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
+import { getCodesByRoleId } from '../permission/permission.service.js';
 import * as authService from './auth.service.js';
+
+/** Trả hồ sơ và danh sách quyền mới nhất từ database cho phiên hiện tại. */
+export const me = async (req, res) => {
+  const permissions = await getCodesByRoleId(req.user.roleId);
+  sendSuccess(res, { data: { user: req.user, permissions: [...permissions] } });
+};
+
+/** Thu hồi phiên hiện tại và yêu cầu đăng nhập lại. */
+export const logout = async (req, res) => {
+  await authService.logout(req.user.id);
+  sendSuccess(res, { message: 'Đăng xuất thành công' });
+};
 
 /**
  * POST /auth/login - Đăng nhập bằng email hoặc SĐT (Màn 1 - Task S1-01).

@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   ensureUniqueContacts: vi.fn(),
   roleFindFirst: vi.fn(),
   userCreate: vi.fn(),
+  userUpdate: vi.fn(),
   hashPassword: vi.fn(),
   recordAudit: vi.fn(),
 }));
@@ -11,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../config/db.js', () => ({
   prisma: {
     role: { findFirst: mocks.roleFindFirst },
-    user: { create: mocks.userCreate },
+    user: { create: mocks.userCreate, update: mocks.userUpdate },
   },
 }));
 vi.mock('../../common/utils/account-contacts.js', () => ({
@@ -20,7 +21,25 @@ vi.mock('../../common/utils/account-contacts.js', () => ({
 vi.mock('../../common/utils/password.js', () => ({ hashPassword: mocks.hashPassword }));
 vi.mock('../../common/utils/audit.js', () => ({ recordAudit: mocks.recordAudit }));
 
-const { register } = await import('./auth.service.js');
+const { logout, register } = await import('./auth.service.js');
+
+describe('authService.logout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('tăng tokenVersion để thu hồi các access token đang hoạt động', async () => {
+    mocks.userUpdate.mockResolvedValue({ id: 10 });
+
+    await logout(10);
+
+    expect(mocks.userUpdate).toHaveBeenCalledWith({
+      where: { id: 10 },
+      data: { tokenVersion: { increment: 1 } },
+      select: { id: true },
+    });
+  });
+});
 
 describe('authService.register', () => {
   beforeEach(() => {

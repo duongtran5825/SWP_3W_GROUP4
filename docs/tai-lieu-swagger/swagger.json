@@ -489,6 +489,90 @@
         }
       }
     },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Nạp hồ sơ và quyền hiện tại (Màn 2 - Task S1-14)",
+        "description": "Đọc hồ sơ người dùng đã xác thực và nạp lại danh sách permission code từ database. Gọi endpoint này sau khi tải lại ứng dụng để đồng bộ quyền hiện hành; không dùng permission cũ lưu ở client làm nguồn quyết định quyền.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ và danh sách quyền hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/RegisteredUser" },
+                        "permissions": {
+                          "type": "array",
+                          "items": { "type": "string", "example": "schedule.view_teaching" }
+                        }
+                      },
+                      "required": ["user", "permissions"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc access token không hợp lệ/hết hạn",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Đăng xuất và thu hồi access token (Màn 2 - Task S1-14)",
+        "description": "Yêu cầu Bearer access token. Tăng tokenVersion của tài khoản để mọi access token đã cấp trước đó không còn được chấp nhận; client cần xóa token đang lưu. Đăng xuất sẽ thu hồi các phiên của tài khoản trên thiết bị khác cùng lúc.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Đăng xuất thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Đăng xuất thành công" },
+                    "data": { "nullable": true, "example": null }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc access token không hợp lệ/hết hạn",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/auth/register": {
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],

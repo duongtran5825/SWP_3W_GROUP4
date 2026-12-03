@@ -55,6 +55,19 @@ export const login = async ({ email, password }, { ip } = {}) => {
 };
 
 /**
+ * Thu hồi tất cả access token hiện tại của tài khoản bằng cách tăng tokenVersion.
+ * @param {number} userId
+ * @returns {Promise<void>}
+ */
+export const logout = async (userId) => {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { tokenVersion: { increment: 1 } },
+    select: { id: true },
+  });
+};
+
+/**
  * Tự đăng ký tài khoản online (Màn 1 - Task S1-30).
  * Vai trò được gán tự động theo Role.isDefault trong DB.
  * @param {{ email: string, password: string, fullName: string, phone?: string }} data
