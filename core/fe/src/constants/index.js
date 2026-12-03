@@ -30,7 +30,6 @@ export const ROUTES = Object.freeze({
   MEMBERSHIP_PLANS: '/membership-plans',
   MEMBERS: '/members',
   SCHEDULE: '/schedule',
-  COACH_SCHEDULE: '/coach/schedule',
   COACHES: '/coaches',
   COACH_DETAIL: '/coaches/:id',
   COACH_MEMBERS: '/coach/members',
