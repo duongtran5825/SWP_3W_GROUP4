@@ -371,6 +371,14 @@
           "meta": { "$ref": "#/components/schemas/PaginationMeta" }
         }
       },
+      "UserAccountMutationResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Cập nhật tài khoản thành công" },
+          "data": { "$ref": "#/components/schemas/User" }
+        }
+      },
       "RoleResponse": {
         "type": "object",
         "properties": {
@@ -508,6 +516,90 @@
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Nạp hồ sơ và quyền hiện tại (Màn 2 - Task S1-14)",
+        "description": "Đọc hồ sơ người dùng đã xác thực và nạp lại danh sách permission code từ database. Gọi endpoint này sau khi tải lại ứng dụng để đồng bộ quyền hiện hành; không dùng permission cũ lưu ở client làm nguồn quyết định quyền.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ và danh sách quyền hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/RegisteredUser" },
+                        "permissions": {
+                          "type": "array",
+                          "items": { "type": "string", "example": "schedule.view_teaching" }
+                        }
+                      },
+                      "required": ["user", "permissions"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc access token không hợp lệ/hết hạn",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Đăng xuất và thu hồi access token (Màn 2 - Task S1-14)",
+        "description": "Yêu cầu Bearer access token. Tăng tokenVersion của tài khoản để mọi access token đã cấp trước đó không còn được chấp nhận; client cần xóa token đang lưu. Đăng xuất sẽ thu hồi các phiên của tài khoản trên thiết bị khác cùng lúc.",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Đăng xuất thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Đăng xuất thành công" },
+                    "data": { "nullable": true, "example": null }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc access token không hợp lệ/hết hạn",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         }
@@ -834,6 +926,138 @@
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}/status": {
+      "patch": {
+        "tags": ["Users (Quản lý tài khoản)"],
+        "summary": "Khóa hoặc kích hoạt tài khoản (Màn 8 - Task S1-15)",
+        "description": "Cập nhật trạng thái tài khoản. Khi khóa tài khoản, các request mới bị từ chối; tokenVersion tăng để thu hồi phiên hiện tại. Không thể tự khóa tài khoản đang đăng nhập. Yêu cầu quyền `user.delete` (`PERMISSIONS.USER_DELETE`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] }
+                },
+                "required": ["status"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trạng thái tài khoản đã được cập nhật",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserAccountMutationResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID hoặc trạng thái không hợp lệ",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `user.delete` hoặc tài khoản đang bị khóa",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Không thể tự khóa tài khoản đang đăng nhập",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}/role": {
+      "patch": {
+        "tags": ["Users (Quản lý tài khoản)"],
+        "summary": "Đổi vai trò tài khoản (Màn 8 - Task S1-15)",
+        "description": "Gán vai trò hiện có cho tài khoản và tăng tokenVersion để phiên cũ phải đăng nhập lại với quyền mới. Ghi audit log `ASSIGN_ROLE`. Yêu cầu quyền `user.assign_role` (`PERMISSIONS.USER_ASSIGN_ROLE`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "roleId": { "type": "integer", "minimum": 1 } },
+                "required": ["roleId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vai trò tài khoản đã được cập nhật",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserAccountMutationResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID hoặc roleId không hợp lệ",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `user.assign_role` hoặc tài khoản đang bị khóa",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản hoặc vai trò",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         }
