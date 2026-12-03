@@ -735,6 +735,10 @@
       "description": "API Quản lý Vai trò và Ma trận phân quyền nhóm theo module (Màn 8)"
     },
     {
+      "name": "Rooms (Phòng tập)",
+      "description": "API danh sách phòng tập"
+    },
+    {
       "name": "Settings (Cấu hình hệ thống)",
       "description": "API Xem và Sửa cấu hình hệ thống nhóm theo group (Màn S27 - Task S1-33)"
     },
@@ -2043,6 +2047,106 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms": {
+      "get": {
+        "tags": ["Rooms (Phòng tập)"],
+        "summary": "Danh sách phòng tập",
+        "description": "Lọc phòng theo tên và trạng thái, có phân trang. Yêu cầu quyền `room.read` (`PERMISSIONS.ROOM_READ`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách phòng và thông tin phân trang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer", "example": 1 },
+                          "name": { "type": "string", "example": "Phòng Yoga 1" },
+                          "capacity": { "type": "integer", "example": 20 },
+                          "description": { "type": "string", "nullable": true },
+                          "isActive": { "type": "boolean", "example": true },
+                          "roomType": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "id": { "type": "integer", "example": 2 },
+                              "name": { "type": "string", "example": "Studio" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer", "example": 1 },
+                        "pageSize": { "type": "integer", "example": 10 },
+                        "total": { "type": "integer", "example": 25 },
+                        "totalPages": { "type": "integer", "example": 3 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Tham số truy vấn không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `room.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
