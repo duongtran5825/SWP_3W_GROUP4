@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { HEALTH_PATH } from './constants/index.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
+import invoiceRoutes from './modules/payment/invoice.routes.js';
 import memberRoutes from './modules/member/member.routes.js';
 import permissionRoutes from './modules/permission/permission.routes.js';
 import roleRoutes from './modules/role/role.routes.js';
@@ -12,6 +13,7 @@ const router = Router();
 
 router.use(HEALTH_PATH, healthRoutes);
 router.use('/auth', authRoutes);
+router.use('/invoices', invoiceRoutes);
 router.use('/members', memberRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
