@@ -374,6 +374,10 @@
     {
       "name": "Roles & Permissions (Vai trò & Phân quyền)",
       "description": "API Quản lý Vai trò và Ma trận phân quyền nhóm theo module (Màn 8)"
+    },
+    {
+      "name": "Settings (Cấu hình hệ thống)",
+      "description": "API Xem và Sửa cấu hình hệ thống nhóm theo group (Màn S27 - Task S1-33)"
     }
   ],
   "paths": {
@@ -1006,6 +1010,159 @@
           },
           "403": {
             "description": "Không có quyền `role.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": ["Settings (Cấu hình hệ thống)"],
+        "summary": "Xem danh sách cấu hình nhóm theo group (Màn S27 - Task S1-33)",
+        "description": "Lấy toàn bộ các cấu hình hệ thống đã được phân nhóm theo group. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Thành công - Trả về mảng danh sách các nhóm cấu hình hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "group": { "type": "string", "example": "CHUNG" },
+                          "timeZone": { "type": "string", "example": "Asia/Ho_Chi_Minh" },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": { "type": "string", "example": "CENTER_NAME" },
+                                "value": {
+                                  "type": "string",
+                                  "example": "Trung tâm Thể thao Olympic"
+                                },
+                                "label": { "type": "string", "example": "Tên trung tâm" },
+                                "group": { "type": "string", "example": "CHUNG" },
+                                "type": { "type": "string", "example": "STRING" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Chưa xác thực",
+              "content": {
+                "application/json": {
+                  "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                }
+              }
+            },
+            "403": {
+              "description": "Không có quyền `setting.read`",
+              "content": {
+                "application/json": {
+                  "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Settings (Cấu hình hệ thống)"],
+        "summary": "Sửa cấu hình hệ thống (Màn S27 - Task S1-33)",
+        "description": "Cập nhật giá trị một hoặc nhiều cấu hình hệ thống. Backend sẽ tự động validate kiểu dữ liệu và phạm vi giá trị theo từng key cấu hình trước khi lưu và ghi nhật ký Audit Log. Yêu cầu quyền `setting.update` (`PERMISSIONS.SETTING_UPDATE`).",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["items"],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "description": "Danh sách các cấu hình cần cập nhật",
+                    "items": {
+                      "type": "object",
+                      "required": ["key", "value"],
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "example": "CENTER_NAME",
+                          "description": "Mã khóa cấu hình"
+                        },
+                        "value": {
+                          "type": "string",
+                          "example": "Trung tâm Thể thao Olympic Mới",
+                          "description": "Giá trị dạng chuỗi (BE tự parse và validate theo type)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công - Cập nhật cấu hình thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Cập nhật cấu hình thành công" },
+                    "data": { "type": "array" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (sai định dạng hoặc số ngoài phạm vi)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `setting.update`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Khóa cấu hình không tồn tại",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
