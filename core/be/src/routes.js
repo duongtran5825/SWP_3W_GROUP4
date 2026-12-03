@@ -16,13 +16,13 @@ const router = Router();
 
 router.use(HEALTH_PATH, healthRoutes);
 router.use('/auth', authRoutes);
+router.use('/classes', classRoutes);
 router.use('/members', memberRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
 router.use('/permissions', permissionRoutes);
 router.use('/settings', settingRoutes);
 router.use('/subjects', subjectRoutes);
-router.use('/classes', classRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/payments', paymentRoutes);
 
