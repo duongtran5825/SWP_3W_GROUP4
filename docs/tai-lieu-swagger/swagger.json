@@ -1231,7 +1231,8 @@
       },
       "delete": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Hủy lớp học (Màn S25)",
+        "summary": "Hủy lớp học (Màn S25 - Task S1-23)",
+        "description": "Đánh dấu lớp đã hủy, hủy các buổi sắp diễn ra và lượt đăng ký/chờ, xử lý bồi hoàn theo nghiệp vụ và gửi thông báo cho hội viên. Lớp đã kết thúc không thể hủy; gọi lại trên lớp đã hủy không gây thay đổi thêm. Yêu cầu quyền `class.delete` (`PERMISSIONS.CLASS_DELETE`).",
         "security": [
           {
             "bearerAuth": []
@@ -1243,13 +1244,54 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Đã hủy lớp"
+            "description": "Lớp đã hủy và các cập nhật liên quan đã được xử lý"
+          },
+          "400": {
+            "description": "ID lớp không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `class.delete`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy lớp",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Lớp đã kết thúc nên không thể hủy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       }

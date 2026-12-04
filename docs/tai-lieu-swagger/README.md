@@ -79,3 +79,8 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | `POST` | `/api/v1/rooms` | `Bearer JWT` · `room.create` | Tạo phòng tập thuộc loại phòng đang hoạt động (Task S1-22) |
 | `PUT` | `/api/v1/rooms/:id` | `Bearer JWT` · `room.update` | Sửa thông tin phòng; kiểm tra sức chứa và lớp đang sử dụng (Task S1-22) |
 | `DELETE` | `/api/v1/rooms/:id` | `Bearer JWT` · `room.delete` | Ngừng hoạt động phòng, không xóa dữ liệu; bị chặn nếu còn lớp sắp học (Task S1-22) |
+
+### 10. Classes (Lớp học)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `DELETE` | `/api/v1/classes/:id` | `Bearer JWT` · `class.delete` | Hủy lớp, các buổi/lượt đăng ký liên quan, xử lý bồi hoàn và thông báo hội viên (Màn S25 – Task S1-23) |
