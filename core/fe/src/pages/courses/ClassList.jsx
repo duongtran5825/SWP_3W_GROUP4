@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Alert, Button, Flex, Space, Typography } from 'antd';
+import { Alert, Button, Space, Typography } from 'antd';
 import { Link } from 'react-router';
 import { PERMISSIONS as P } from '@scms/shared';
+import { PageHeader } from '@/components/common/PageHeader';
 import { QUERY_KEYS, ROUTES, TABLE } from '@/constants';
 import { ENROLLMENT_STATUS } from '@/constants/classes';
 import { PermissionGate } from '@/components/common/PermissionGate';
@@ -43,18 +44,23 @@ export function ClassList({ management = false }) {
   const { query, filters, onFilter, listProps } = useClassList(management);
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <Flex justify="space-between" wrap="wrap" align="center" gap="middle">
-        <Typography.Title level={2} style={{ margin: 0 }}>
-          {management ? 'Quản lý lớp' : 'Lớp đang mở'}
-        </Typography.Title>
-        {management && (
-          <PermissionGate permission={P.CLASS_CREATE}>
-            <Link className="scms-sprint-primary-link" to={ROUTES.MANAGE_CLASS_NEW}>
-              Tạo lớp
-            </Link>
-          </PermissionGate>
-        )}
-      </Flex>
+      <PageHeader
+        title={management ? 'Quản lý lớp' : 'Lớp đang mở'}
+        subtitle={
+          management
+            ? 'Tạo lớp, điều chỉnh lịch học và theo dõi danh sách học viên.'
+            : 'Khám phá lịch học, học phí và đăng ký vào lớp còn chỗ.'
+        }
+        extra={
+          management && (
+            <PermissionGate permission={P.CLASS_CREATE}>
+              <Link className="scms-sprint-primary-link" to={ROUTES.MANAGE_CLASS_NEW}>
+                Tạo lớp
+              </Link>
+            </PermissionGate>
+          )
+        }
+      />
       <div className="scms-sprint-toolbar">
         <ClassListFilters management={management} query={filters} onFilter={onFilter} />
         {query.data?.meta && (

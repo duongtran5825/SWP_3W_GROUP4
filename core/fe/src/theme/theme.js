@@ -2,16 +2,16 @@ import { theme as antdTheme } from 'antd';
 import { PALETTES } from './palettes';
 
 export const COLORS = Object.freeze({
-  NAVY: PALETTES.light['brand-navy'],
-  BLUE: PALETTES.light.action,
-  CANVAS: PALETTES.light.canvas,
-  SURFACE: PALETTES.light.surface,
-  BORDER: PALETTES.light.border,
-  TEXT: PALETTES.light.text,
-  MUTED: PALETTES.light.muted,
-  AMBER: PALETTES.light.warning,
+  NAVY: '#0f172a',
+  BLUE: '#2563eb',
+  CANVAS: '#f6f8fc',
+  SURFACE: '#ffffff',
+  BORDER: '#dce3ee',
+  TEXT: '#17243b',
+  MUTED: '#52627a',
+  AMBER: '#d97706',
 });
-export const RADIUS = Object.freeze({ CARD: 12, CONTROL: 8 });
+export const RADIUS = Object.freeze({ CARD: 16, CONTROL: 10 });
 export const SPACING = Object.freeze({ XS: 4, SM: 8, MD: 16, LG: 24, XL: 32, XXL: 48 });
 
 /** Ant Design và CSS nhận cùng palette, kể cả các popup render qua portal. */
@@ -39,7 +39,7 @@ export function createAppTheme(mode) {
       colorBorderSecondary: p['border-soft'],
       borderRadius: RADIUS.CONTROL,
       borderRadiusLG: RADIUS.CARD,
-      fontFamily: "'Segoe UI', system-ui, Arial, sans-serif",
+      fontFamily: "Inter, 'Segoe UI', Roboto, system-ui, sans-serif",
       fontSize: 14,
       lineHeight: 1.55,
       controlHeight: 44,

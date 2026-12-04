@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, Typography } from 'antd';
+import { Card } from 'antd';
 import { PERMISSIONS } from '@scms/shared';
+import { PageHeader } from '@/components/common/PageHeader';
 import { QUERY_KEYS, TABLE } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
@@ -29,9 +30,10 @@ export default function InvoiceListPage() {
 
   return (
     <div className="scms-invoice-page">
-      <header className="scms-page-header">
-        <Typography.Title level={2}>{canReadAll ? 'Hóa đơn' : 'Hóa đơn của tôi'}</Typography.Title>
-      </header>
+      <PageHeader
+        title={canReadAll ? 'Hóa đơn' : 'Hóa đơn của tôi'}
+        subtitle="Tra cứu hóa đơn, trạng thái thanh toán, hạn thanh toán và biên lai."
+      />
       <Card>
         <InvoiceListFilters
           canReadAll={canReadAll}
