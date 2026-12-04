@@ -59,3 +59,10 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/settings` | `Bearer JWT` · `setting.read` | Đọc các tham số vận hành hiện dùng, phân nhóm kèm metadata (Màn S27 – Task S1-19) |
 | `PUT` | `/api/v1/settings` | `Bearer JWT` · `setting.update` | Sửa cấu hình hệ thống (tự động validate type/miền giá trị & ghi Audit log) (Màn S27 – Task S1-33) |
+
+### 7. Notifications (Thông báo)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/notifications` | `Bearer JWT` (chính chủ) | Danh sách thông báo của tài khoản, lọc theo loại/trạng thái (Màn S21 – Task S1-07) |
+| `PATCH` | `/api/v1/notifications/:id/read` | `Bearer JWT` (chính chủ) | Đánh dấu một thông báo thuộc tài khoản hiện tại là đã đọc (Màn S21 – Task S1-20) |
+| `PATCH` | `/api/v1/notifications/read` | `Bearer JWT` (chính chủ) | Đánh dấu nhiều thông báo thuộc tài khoản hiện tại là đã đọc (Màn S21 – Task S1-20) |

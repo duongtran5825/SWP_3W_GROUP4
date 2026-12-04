@@ -2027,7 +2027,8 @@
     "/notifications": {
       "get": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-37)",
+        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-07)",
+        "description": "Lấy thông báo của người dùng đang đăng nhập, hỗ trợ lọc trạng thái đọc và loại thông báo.",
         "security": [
           {
             "bearerAuth": []
@@ -2043,7 +2044,8 @@
     "/notifications/read": {
       "patch": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Đánh dấu nhiều thông báo là đã đọc (Màn S21 - Task S1-37)",
+        "summary": "Đánh dấu nhiều thông báo là đã đọc (Màn S21 - Task S1-20)",
+        "description": "Đánh dấu các thông báo thuộc người dùng đang đăng nhập là đã đọc. Nếu có ID không thuộc người dùng hiện tại, trả về 404.",
         "security": [
           {
             "bearerAuth": []
@@ -2053,24 +2055,42 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["ids"],
-                "properties": {
-                  "ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  }
-                }
-              }
+              "schema": { "$ref": "#/components/schemas/NotificationReadRequest" }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Đã đánh dấu các thông báo là đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadManyResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Danh sách ID không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy một hoặc nhiều thông báo thuộc tài khoản hiện tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       }
@@ -2078,7 +2098,8 @@
     "/notifications/{id}/read": {
       "patch": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Đánh dấu một thông báo đã đọc",
+        "summary": "Đánh dấu một thông báo đã đọc (Màn S21 - Task S1-20)",
+        "description": "Đánh dấu thông báo thuộc người dùng đang đăng nhập là đã đọc. Gọi lại không làm thay đổi thời điểm đọc đã ghi nhận.",
         "security": [
           {
             "bearerAuth": []
@@ -2096,7 +2117,36 @@
         ],
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Đã đánh dấu thông báo đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID thông báo không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy thông báo thuộc tài khoản hiện tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       }
