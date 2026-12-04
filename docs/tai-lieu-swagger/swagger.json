@@ -2553,11 +2553,7 @@
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
         "summary": "Xóa vai trò (Màn 8)",
         "description": "Xóa vai trò không phải vai trò hệ thống (`isSystem = false`) và không có tài khoản nào đang sử dụng (`userCount = 0`). Yêu cầu quyền: `role.delete`.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
             "name": "id",
