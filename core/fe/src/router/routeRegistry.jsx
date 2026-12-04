@@ -9,6 +9,7 @@ import {
   CalendarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
+  SafetyOutlined,
   ScheduleOutlined,
   SettingOutlined,
   TeamOutlined,
@@ -17,7 +18,7 @@ import { PERMISSIONS as P } from '@scms/shared';
 import { lazy } from 'react';
 import { ROUTES } from '@/constants';
 
-const StarterHomePage = lazy(() => import('@/pages/dashboard/StarterHomePage'));
+const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const OpenClassesPage = lazy(() => import('@/pages/courses/OpenClassesPage'));
 const OpenClassDetailPage = lazy(() => import('@/pages/courses/OpenClassDetailPage'));
 const ManageClassesPage = lazy(() => import('@/pages/courses/ManageClassesPage'));
@@ -27,24 +28,35 @@ const ResourceCatalogPage = lazy(() => import('@/pages/courses/ResourceCatalogPa
 const InvoiceListPage = lazy(() => import('@/pages/payments/InvoiceListPage'));
 const InvoiceDetailPage = lazy(() => import('@/pages/payments/InvoiceDetailPage'));
 const MemberListPage = lazy(() => import('@/pages/members/MemberListPage'));
+const UsersPage = lazy(() => import('@/pages/system/users/UsersPage'));
+const RolesPage = lazy(() => import('@/pages/system/roles/RolesPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const ProfilePage = lazy(() => import('@/pages/members/ProfilePage'));
+const ChangePasswordPage = lazy(() => import('@/pages/member/ChangePasswordPage'));
+const NotificationsPage = lazy(() => import('@/pages/member/NotificationsPage'));
+
+const GROUP_SCHEDULE = 'Lịch tập';
+const GROUP_MEMBER = 'Học viên';
+const GROUP_FINANCE = 'Tài chính';
+const GROUP_SYSTEM = 'Hệ thống';
 
 const classRead = [P.CLASS_READ, P.CLASS_READ_ALL];
 const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
   { path: ROUTES.PROFILE, element: <ProfilePage /> },
+  { path: ROUTES.CHANGE_PASSWORD, element: <ChangePasswordPage /> },
+  { path: ROUTES.NOTIFICATIONS, element: <NotificationsPage /> },
   {
     path: ROUTES.DASHBOARD,
-    element: <StarterHomePage />,
+    element: <DashboardPage />,
     menu: { label: 'Tổng quan', icon: <DashboardOutlined /> },
   },
   {
     path: ROUTES.OPEN_CLASSES,
     element: <OpenClassesPage />,
     permission: classRead,
-    menu: { label: 'Lớp đang mở', icon: <CalendarOutlined /> },
+    menu: { label: 'Lớp đang mở', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
   },
   {
     path: ROUTES.OPEN_CLASS_DETAIL,
@@ -55,7 +67,7 @@ export const routeRegistry = [
     path: ROUTES.MANAGE_CLASSES,
     element: <ManageClassesPage />,
     permission: P.CLASS_READ_ALL,
-    menu: { label: 'Quản lý lớp', icon: <ScheduleOutlined /> },
+    menu: { label: 'Quản lý lớp', icon: <ScheduleOutlined />, group: GROUP_SCHEDULE },
   },
   {
     path: ROUTES.MANAGE_CLASS_NEW,
@@ -76,29 +88,41 @@ export const routeRegistry = [
     path: ROUTES.MANAGE_RESOURCES,
     element: <ResourceCatalogPage />,
     permission: [P.SUBJECT_READ, P.ROOM_READ],
-    menu: { label: 'Bộ môn và phòng tập', icon: <AppstoreOutlined /> },
+    menu: { label: 'Bộ môn và phòng tập', icon: <AppstoreOutlined />, group: GROUP_SCHEDULE },
   },
   {
     path: ROUTES.MEMBERS,
     element: <MemberListPage />,
     permission: P.MEMBER_READ,
-    menu: { label: 'Hội viên', icon: <TeamOutlined /> },
-  },
-  {
-    path: ROUTES.SYSTEM_SETTINGS,
-    element: <SettingsPage />,
-    permission: P.SETTING_READ,
-    menu: { label: 'Cấu hình hệ thống', icon: <SettingOutlined /> },
+    menu: { label: 'Quản lý hội viên', icon: <TeamOutlined />, group: GROUP_MEMBER },
   },
   {
     path: ROUTES.PAYMENTS,
     element: <InvoiceListPage />,
     permission: invoiceRead,
-    menu: { label: 'Hóa đơn', icon: <CreditCardOutlined /> },
+    menu: { label: 'Hóa đơn', icon: <CreditCardOutlined />, group: GROUP_FINANCE },
   },
   {
     path: ROUTES.INVOICE_DETAIL,
     element: <InvoiceDetailPage />,
     permission: invoiceRead,
+  },
+  {
+    path: ROUTES.SYSTEM_USERS,
+    element: <UsersPage />,
+    permission: P.USER_READ,
+    menu: { label: 'Tài khoản', icon: <TeamOutlined />, group: GROUP_SYSTEM },
+  },
+  {
+    path: ROUTES.SYSTEM_ROLES,
+    element: <RolesPage />,
+    permission: P.ROLE_READ,
+    menu: { label: 'Vai trò & quyền', icon: <SafetyOutlined />, group: GROUP_SYSTEM },
+  },
+  {
+    path: ROUTES.SYSTEM_SETTINGS,
+    element: <SettingsPage />,
+    permission: P.SETTING_READ,
+    menu: { label: 'Cấu hình', icon: <SettingOutlined />, group: GROUP_SYSTEM },
   },
 ];

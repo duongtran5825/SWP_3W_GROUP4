@@ -1,17 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Descriptions, Drawer, Empty, List, Spin, Tag } from 'antd';
+import { Alert, Button, Drawer, Spin, Tabs } from 'antd';
 import { QUERY_KEYS } from '@/constants';
 import { getMember } from '@/services/member.service';
+import { MemberCourseEnrollments } from './MemberCourseEnrollments';
+import { MemberInfoView } from './MemberInfoView';
 
-/** Chi tiết hội viên và lịch sử đăng ký được tải từ máy chủ. */
+/** Chi tiết hội viên và các đăng ký khóa học được tải từ máy chủ (Màn S22 - Task S1-49). */
 export function MemberDetail({ id, onClose }) {
   const query = useQuery({
     queryKey: [...QUERY_KEYS.MEMBERS, 'detail', id],
     queryFn: () => getMember(id),
+    enabled: Boolean(id),
   });
+
   const member = query.data?.data;
+  const enrollments = member?.courseEnrollments ?? [];
+
   return (
-    <Drawer open title="Chi tiết hội viên" size="min(600px, 95vw)" onClose={onClose}>
+    <Drawer
+      open
+      title="Chi tiết hội viên"
+      size="min(680px, 95vw)"
+      onClose={onClose}
+      destroyOnHidden
+    >
       {query.isPending && <Spin tip="Đang tải thông tin…" />}
       {query.isError && (
         <Alert
@@ -23,38 +35,23 @@ export function MemberDetail({ id, onClose }) {
         />
       )}
       {member && (
-        <>
-          <Descriptions
-            column={1}
-            items={[
-              { key: 'name', label: 'Họ và tên', children: member.fullName },
-              { key: 'phone', label: 'Số điện thoại', children: member.phone || '—' },
-              { key: 'email', label: 'Email', children: member.email || '—' },
-              {
-                key: 'status',
-                label: 'Tài khoản',
-                children: (
-                  <Tag color={member.status === 'ACTIVE' ? 'green' : 'default'}>
-                    {member.status === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động'}
-                  </Tag>
-                ),
-              },
-            ]}
-          />
-          <h3>Đăng ký lớp</h3>
-          <List
-            dataSource={member.courseEnrollments ?? []}
-            locale={{ emptyText: <Empty description="Chưa có đăng ký lớp" /> }}
-            renderItem={(item) => (
-              <List.Item>
-                <List.Item.Meta
-                  title={item.gymClass?.name ?? 'Lớp học'}
-                  description={item.status}
-                />
-              </List.Item>
-            )}
-          />
-        </>
+        <Tabs
+          defaultActiveKey="info"
+          items={[
+            {
+              key: 'info',
+              label: 'Thông tin cơ bản',
+              children: <MemberInfoView member={member} />,
+            },
+            {
+              key: 'enrollments',
+              label: `Đăng ký khóa học (${enrollments.length})`,
+              children: (
+                <MemberCourseEnrollments enrollments={enrollments} loading={query.isFetching} />
+              ),
+            },
+          ]}
+        />
       )}
     </Drawer>
   );

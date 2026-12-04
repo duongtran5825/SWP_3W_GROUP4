@@ -1,12 +1,23 @@
-import { Card, Empty, Pagination, Spin, Typography } from 'antd';
+import { DollarOutlined } from '@ant-design/icons';
+import { Button, Card, Empty, Pagination, Spin, Typography } from 'antd';
 import { generatePath, Link } from 'react-router';
 import { ROUTES } from '@/constants';
 import { formatCurrency, formatDateTime } from '@/utils/format';
+import { canCollectCash } from '@/utils/invoice';
 import { invoiceLabel } from './invoiceDetails';
 import InvoiceStatusTag from './InvoiceStatusTag';
 
-/** Thẻ hóa đơn cho màn hình nhỏ, giữ trạng thái và đường dẫn chi tiết ở đầu thẻ. */
-export function InvoiceMobileCards({ items, canReadAll, params, total, onPage, loading }) {
+/** Thẻ hóa đơn cho màn hình nhỏ, giữ trạng thái và nút thu tiền mặt nếu hợp lệ. */
+export function InvoiceMobileCards({
+  items,
+  canReadAll,
+  canRecordCash = false,
+  params,
+  total,
+  onPage,
+  loading,
+  onCollectCash,
+}) {
   return (
     <div className="scms-mobile-records">
       {items.length ? (
@@ -27,6 +38,18 @@ export function InvoiceMobileCards({ items, canReadAll, params, total, onPage, l
               <Field label="Ngày tạo" value={formatDateTime(invoice.createdAt) || '—'} />
               <Field label="Khóa học / Giao dịch" value={invoiceLabel(invoice)} />
             </div>
+            {canCollectCash({ invoice, canRecordCash }) && (
+              <div style={{ marginTop: 10 }}>
+                <Button
+                  size="small"
+                  type="primary"
+                  icon={<DollarOutlined />}
+                  onClick={() => onCollectCash?.(invoice)}
+                >
+                  Thu tiền mặt
+                </Button>
+              </div>
+            )}
           </Card>
         ))
       ) : loading ? (

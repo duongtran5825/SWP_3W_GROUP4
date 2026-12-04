@@ -8,11 +8,6 @@ import './styles/sprint3.css';
 import './styles/themeExperience.css';
 import './styles/workspaceLayout.css';
 import './styles/sprintWorkspace.css';
-import './styles/enterpriseExperience.css';
-import './styles/enterpriseWorkspace.css';
-import './styles/enterpriseAuth.css';
-import './styles/enterpriseResponsive.css';
-import './styles/desktopExperience.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(

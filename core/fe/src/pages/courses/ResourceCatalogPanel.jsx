@@ -1,7 +1,8 @@
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, Flex, Input, Modal, Select } from 'antd';
+import { Alert, App, Button, Flex, Modal, Select } from 'antd';
 import { useState } from 'react';
+import { SearchInput } from '@/components/common/SearchInput';
 import { QUERY_KEYS, TABLE, VALIDATION } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
 import {
@@ -24,12 +25,11 @@ function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
   return (
     <div className="scms-catalog-filters">
       <div className="scms-catalog-filters__fields">
-        <Input.Search
+        <SearchInput
           aria-label={`Tìm ${catalog.singular}`}
           placeholder={`Tìm ${catalog.singular}`}
           maxLength={VALIDATION.NAME_MAX_LENGTH}
           onSearch={(search) => onFilter({ search: search.trim() || undefined })}
-          allowClear
         />
         <Select
           aria-label="Trạng thái hoạt động"

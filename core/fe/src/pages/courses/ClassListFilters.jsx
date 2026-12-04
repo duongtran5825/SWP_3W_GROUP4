@@ -1,4 +1,5 @@
-import { Input, Select, Space } from 'antd';
+import { Select } from 'antd';
+import { SearchInput } from '@/components/common/SearchInput';
 import { CLASS_STATUS_META } from '@/constants/classes';
 
 const subjectOptions = (subjects) =>
@@ -12,14 +13,10 @@ const statusOptions = Object.entries(CLASS_STATUS_META).map(([value, { label }])
 /** Tìm kiếm được gửi khi người dùng xác nhận để tránh gọi API trên từng phím gõ. */
 export function ClassListFilters({ management, query, onFilter }) {
   return (
-    <Space
-      className={`scms-class-filters${management ? ' scms-class-filters--management' : ''}`}
-      wrap
-    >
-      <Input.Search
+    <div className={`scms-class-filters${management ? ' scms-class-filters--management' : ''}`}>
+      <SearchInput
         aria-label="Tên lớp"
         placeholder="Tìm theo tên lớp"
-        allowClear
         onSearch={(value) => onFilter({ search: value.trim() || undefined })}
       />
       <Select
@@ -28,7 +25,6 @@ export function ClassListFilters({ management, query, onFilter }) {
         allowClear
         loading={query.isPending}
         disabled={query.isError}
-        style={{ minWidth: 184 }}
         options={subjectOptions(query.data?.data?.subjects)}
         onChange={(subjectId) => onFilter({ subjectId })}
       />
@@ -37,11 +33,10 @@ export function ClassListFilters({ management, query, onFilter }) {
           aria-label="Trạng thái lớp"
           placeholder="Tất cả trạng thái"
           allowClear
-          style={{ minWidth: 184 }}
           options={statusOptions}
           onChange={(status) => onFilter({ status })}
         />
       )}
-    </Space>
+    </div>
   );
 }
