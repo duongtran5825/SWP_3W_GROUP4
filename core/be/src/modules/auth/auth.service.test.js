@@ -3,25 +3,48 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   ensureUniqueContacts: vi.fn(),
   roleFindFirst: vi.fn(),
+  userFindUnique: vi.fn(),
   userCreate: vi.fn(),
   userUpdate: vi.fn(),
+  userUpdateMany: vi.fn(),
+  resetTokensUpdateMany: vi.fn(),
+  transaction: vi.fn(),
+  comparePassword: vi.fn(),
   hashPassword: vi.fn(),
   recordAudit: vi.fn(),
 }));
 
 vi.mock('../../config/db.js', () => ({
   prisma: {
+    $transaction: mocks.transaction,
     role: { findFirst: mocks.roleFindFirst },
-    user: { create: mocks.userCreate, update: mocks.userUpdate },
+    user: {
+      create: mocks.userCreate,
+      findUnique: mocks.userFindUnique,
+      update: mocks.userUpdate,
+      updateMany: mocks.userUpdateMany,
+    },
   },
 }));
 vi.mock('../../common/utils/account-contacts.js', () => ({
   ensureUniqueContacts: mocks.ensureUniqueContacts,
 }));
-vi.mock('../../common/utils/password.js', () => ({ hashPassword: mocks.hashPassword }));
+vi.mock('../../common/utils/password.js', () => ({
+  comparePassword: mocks.comparePassword,
+  hashPassword: mocks.hashPassword,
+}));
 vi.mock('../../common/utils/audit.js', () => ({ recordAudit: mocks.recordAudit }));
 
-const { logout, register } = await import('./auth.service.js');
+const { changePassword, logout, register } = await import('./auth.service.js');
+const { changePasswordSchema } = await import('./auth.validation.js');
+
+const mockPasswordChangeTransaction = () =>
+  mocks.transaction.mockImplementation((callback) =>
+    callback({
+      user: { updateMany: mocks.userUpdateMany },
+      password_reset_tokens: { updateMany: mocks.resetTokensUpdateMany },
+    }),
+  );
 
 describe('authService.logout', () => {
   beforeEach(() => {
@@ -89,5 +112,80 @@ describe('authService.register', () => {
     await expect(
       register({ email: 'an@example.com', password: 'Password@123', fullName: 'Nguyễn Văn An' }),
     ).rejects.toThrow('Hệ thống chưa cấu hình vai trò mặc định cho đăng ký');
+  });
+});
+
+describe('authService.changePassword', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('updates the password, revokes old tokens, and audits the action', async () => {
+    mocks.userFindUnique.mockResolvedValue({ id: 10, passwordHash: 'old-hash' });
+    mocks.comparePassword.mockResolvedValue(true);
+    mocks.hashPassword.mockResolvedValue('new-hash');
+    mocks.userUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.resetTokensUpdateMany.mockResolvedValue({ count: 2 });
+    mockPasswordChangeTransaction();
+
+    await changePassword(10, { currentPassword: 'Old@12345', password: 'New@12345' });
+
+    expect(mocks.userUpdateMany).toHaveBeenCalledWith({
+      where: { id: 10, passwordHash: 'old-hash' },
+      data: { passwordHash: 'new-hash', tokenVersion: { increment: 1 } },
+    });
+    expect(mocks.resetTokensUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { user_id: 10, used_at: null },
+        data: expect.objectContaining({ used_at: expect.any(Date) }),
+      }),
+    );
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 10, entity: 'User', entityId: 10 }),
+    );
+  });
+
+  it('rejects an incorrect current password without updating the account', async () => {
+    mocks.userFindUnique.mockResolvedValue({ id: 10, passwordHash: 'old-hash' });
+    mocks.comparePassword.mockResolvedValue(false);
+
+    await expect(
+      changePassword(10, { currentPassword: 'Wrong@12345', password: 'New@12345' }),
+    ).rejects.toThrow('Mật khẩu hiện tại không đúng');
+
+    expect(mocks.hashPassword).not.toHaveBeenCalled();
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it('rejects a password update if the stored password changed concurrently', async () => {
+    mocks.userFindUnique.mockResolvedValue({ id: 10, passwordHash: 'old-hash' });
+    mocks.comparePassword.mockResolvedValue(true);
+    mocks.hashPassword.mockResolvedValue('new-hash');
+    mocks.userUpdateMany.mockResolvedValue({ count: 0 });
+    mockPasswordChangeTransaction();
+
+    await expect(
+      changePassword(10, { currentPassword: 'Old@12345', password: 'New@12345' }),
+    ).rejects.toThrow('Mật khẩu đã được thay đổi');
+
+    expect(mocks.resetTokensUpdateMany).not.toHaveBeenCalled();
+    expect(mocks.recordAudit).not.toHaveBeenCalled();
+  });
+});
+
+describe('changePasswordSchema', () => {
+  it('requires a valid new password that differs from the current password', () => {
+    expect(
+      changePasswordSchema.body.safeParse({
+        currentPassword: 'Old@12345',
+        password: 'New@12345',
+      }).success,
+    ).toBe(true);
+    expect(
+      changePasswordSchema.body.safeParse({
+        currentPassword: 'Old@12345',
+        password: 'Old@12345',
+      }).success,
+    ).toBe(false);
   });
 });

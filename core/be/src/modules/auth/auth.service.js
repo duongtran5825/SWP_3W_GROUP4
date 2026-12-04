@@ -85,6 +85,51 @@ export const logout = async (userId) => {
 };
 
 /**
+ * Đổi mật khẩu cho tài khoản đã xác thực, thu hồi access token và token reset còn hạn.
+ * @param {number} userId
+ * @param {{ currentPassword: string, password: string }} credentials
+ * @returns {Promise<void>}
+ */
+export const changePassword = async (userId, { currentPassword, password }) => {
+  if (currentPassword === password) {
+    throw ApiError.badRequest('Mật khẩu mới phải khác mật khẩu hiện tại');
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, passwordHash: true },
+  });
+  if (!user) throw ApiError.notFound('Không tìm thấy tài khoản');
+  if (!(await comparePassword(currentPassword, user.passwordHash))) {
+    throw ApiError.badRequest('Mật khẩu hiện tại không đúng');
+  }
+
+  const passwordHash = await hashPassword(password);
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.updateMany({
+      where: { id: user.id, passwordHash: user.passwordHash },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+    });
+    if (updated.count !== 1) {
+      throw ApiError.conflict('Mật khẩu đã được thay đổi. Vui lòng đăng nhập lại.');
+    }
+
+    await tx.password_reset_tokens.updateMany({
+      where: { user_id: user.id, used_at: null },
+      data: { used_at: now },
+    });
+  });
+
+  recordAudit({
+    userId: user.id,
+    action: AUDIT_ACTIONS.UPDATE,
+    entity: ENTITIES.USER,
+    entityId: user.id,
+  });
+};
+
+/**
  * Tự đăng ký tài khoản online (Màn 1 - Task S1-30).
  * Vai trò được gán tự động theo Role.isDefault trong DB.
  * @param {{ email: string, password: string, fullName: string, phone?: string }} data
