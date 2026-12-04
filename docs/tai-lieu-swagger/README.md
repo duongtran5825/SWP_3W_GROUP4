@@ -71,3 +71,11 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/payments/invoices/:id` | `Bearer JWT` · `invoice.read_own` hoặc `invoice.read_all` | Xem chi tiết hóa đơn và các lần thanh toán; hội viên chỉ xem hóa đơn của mình (Task S1-21) |
+
+### 9. Rooms (Phòng tập)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/rooms` | `Bearer JWT` · `room.read` | Danh sách phòng, lọc theo tên và trạng thái hoạt động |
+| `POST` | `/api/v1/rooms` | `Bearer JWT` · `room.create` | Tạo phòng tập thuộc loại phòng đang hoạt động (Task S1-22) |
+| `PUT` | `/api/v1/rooms/:id` | `Bearer JWT` · `room.update` | Sửa thông tin phòng; kiểm tra sức chứa và lớp đang sử dụng (Task S1-22) |
+| `DELETE` | `/api/v1/rooms/:id` | `Bearer JWT` · `room.delete` | Ngừng hoạt động phòng, không xóa dữ liệu; bị chặn nếu còn lớp sắp học (Task S1-22) |

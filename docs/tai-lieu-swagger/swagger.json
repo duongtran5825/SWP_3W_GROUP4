@@ -877,6 +877,46 @@
           }
         }
       },
+      "RoomCreateRequest": {
+        "type": "object",
+        "required": ["name", "capacity", "roomTypeId"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+          "description": { "type": "string", "nullable": true, "maxLength": 500 },
+          "capacity": { "type": "integer", "minimum": 1 },
+          "roomTypeId": { "type": "integer", "minimum": 1 },
+          "isActive": { "type": "boolean", "default": true }
+        }
+      },
+      "RoomUpdateRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+          "description": { "type": "string", "nullable": true, "maxLength": 500 },
+          "capacity": { "type": "integer", "minimum": 1 },
+          "roomTypeId": { "type": "integer", "minimum": 1 },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "RoomMutationResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "example": 1 },
+              "name": { "type": "string", "example": "Phòng Yoga 1" },
+              "description": { "type": "string", "nullable": true },
+              "capacity": { "type": "integer", "example": 20 },
+              "roomTypeId": { "type": "integer", "nullable": true, "example": 2 },
+              "isActive": { "type": "boolean", "example": true }
+            }
+          }
+        }
+      },
       "RoleResponse": {
         "type": "object",
         "properties": {
@@ -3170,6 +3210,216 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Rooms (Phòng tập)"],
+        "summary": "Tạo phòng tập (Task S1-22)",
+        "description": "Tạo phòng theo loại phòng đang hoạt động. Yêu cầu quyền `room.create` (`PERMISSIONS.ROOM_CREATE`).",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RoomCreateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo phòng thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoomMutationResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `room.create`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Tên phòng đã tồn tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Loại phòng không tồn tại hoặc đã ngừng hoạt động",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{id}": {
+      "put": {
+        "tags": ["Rooms (Phòng tập)"],
+        "summary": "Cập nhật phòng tập (Task S1-22)",
+        "description": "Cập nhật một phần thông tin phòng. Không thể giảm sức chứa dưới sức chứa lớp đang sử dụng hoặc đổi loại phòng làm mất bộ môn của lớp tương lai. Yêu cầu quyền `room.update` (`PERMISSIONS.ROOM_UPDATE`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RoomUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật phòng thành công",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoomMutationResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID hoặc dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `room.update`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy phòng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Tên phòng đã tồn tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Phòng còn lớp đang sử dụng hoặc dữ liệu xung đột với lịch lớp",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Rooms (Phòng tập)"],
+        "summary": "Ngừng hoạt động phòng tập (Task S1-22)",
+        "description": "Đánh dấu `isActive = false`, không xóa dữ liệu phòng. Không thể ngừng phòng khi còn lớp có buổi học sắp diễn ra. Yêu cầu quyền `room.delete` (`PERMISSIONS.ROOM_DELETE`).",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phòng đã được ngừng hoạt động",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RoomMutationResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID phòng không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `room.delete`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy phòng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Không thể ngừng phòng khi còn lớp đang sử dụng",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
