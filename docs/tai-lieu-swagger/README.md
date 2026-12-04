@@ -66,3 +66,8 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | `GET` | `/api/v1/notifications` | `Bearer JWT` (chính chủ) | Danh sách thông báo của tài khoản, lọc theo loại/trạng thái (Màn S21 – Task S1-07) |
 | `PATCH` | `/api/v1/notifications/:id/read` | `Bearer JWT` (chính chủ) | Đánh dấu một thông báo thuộc tài khoản hiện tại là đã đọc (Màn S21 – Task S1-20) |
 | `PATCH` | `/api/v1/notifications/read` | `Bearer JWT` (chính chủ) | Đánh dấu nhiều thông báo thuộc tài khoản hiện tại là đã đọc (Màn S21 – Task S1-20) |
+
+### 8. Payments & Invoices (Thanh toán & Hóa đơn)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/payments/invoices/:id` | `Bearer JWT` · `invoice.read_own` hoặc `invoice.read_all` | Xem chi tiết hóa đơn và các lần thanh toán; hội viên chỉ xem hóa đơn của mình (Task S1-21) |

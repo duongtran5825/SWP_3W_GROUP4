@@ -828,6 +828,55 @@
           }
         }
       },
+      "InvoicePaymentAttempt": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 42 },
+          "provider": { "type": "string", "example": "SEPAY" },
+          "requestedAmount": { "type": "integer", "example": 500000 },
+          "receivedAmount": { "type": "integer", "example": 500000 },
+          "reference": { "type": "string", "nullable": true, "example": "INV-000042" },
+          "paidAt": { "type": "string", "format": "date-time" },
+          "actor": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": { "type": "integer", "example": 8 },
+              "fullName": { "type": "string", "example": "Nhân viên thu ngân" }
+            }
+          }
+        }
+      },
+      "InvoiceDetailResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "example": 42 },
+              "code": { "type": "string", "example": "INV-000042" },
+              "kind": { "type": "string", "example": "COURSE" },
+              "status": { "type": "string", "example": "PAID" },
+              "channel": { "type": "string", "example": "ONLINE" },
+              "amount": { "type": "integer", "example": 500000 },
+              "paidAmount": { "type": "integer", "example": 500000 },
+              "refundedAmount": { "type": "integer", "example": 0 },
+              "receivedAmount": { "type": "integer", "example": 500000 },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "expiresAt": { "type": "string", "format": "date-time" },
+              "paidAt": { "type": "string", "format": "date-time", "nullable": true },
+              "user": { "$ref": "#/components/schemas/User" },
+              "payments": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/InvoicePaymentAttempt" }
+              },
+              "refunds": { "type": "array", "items": { "type": "object" } }
+            }
+          }
+        }
+      },
       "RoleResponse": {
         "type": "object",
         "properties": {
@@ -3626,6 +3675,69 @@
           },
           "400": {
             "description": "Dữ liệu không hợp lệ hoặc trùng lịch"
+          }
+        }
+      }
+    },
+    "/payments/invoices/{id}": {
+      "get": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Chi tiết hóa đơn và các lần thanh toán (Task S1-21)",
+        "description": "Lấy thông tin hóa đơn kèm các lần thanh toán, số tiền đã thu/hoàn và thông tin người thu. Hội viên chỉ xem hóa đơn của mình; nhân viên có `invoice.read_all` có thể xem mọi hóa đơn.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID hóa đơn",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết hóa đơn và lịch sử thanh toán",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceDetailResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID hóa đơn không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền xem hóa đơn",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hóa đơn trong phạm vi truy cập",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       }
