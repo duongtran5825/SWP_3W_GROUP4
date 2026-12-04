@@ -24,8 +24,8 @@ export const listForUser = async (userId, query) => {
     ...(query.readStatus === 'UNREAD' || query.readStatus === NOTIFICATION_READ_STATUS?.UNREAD
       ? { readAt: null }
       : query.readStatus === 'READ' || query.readStatus === NOTIFICATION_READ_STATUS?.READ
-      ? { readAt: { not: null } }
-      : {}),
+        ? { readAt: { not: null } }
+        : {}),
   };
   const [items, total, unreadCount] = await prisma.$transaction([
     prisma.notification.findMany({

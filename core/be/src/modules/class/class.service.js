@@ -59,7 +59,8 @@ export const update = (id, data, actor) =>
       throw ApiError.businessRule('Sức chứa nhỏ hơn số người đã đăng ký');
     const sessions = buildSessions(data);
     const snapshots = await validateResources(db, data, sessions, id);
-    if (isScheduleChanged(old, data)) await syncFutureSessions(db, { old, actor, sessions, snapshots });
+    if (isScheduleChanged(old, data))
+      await syncFutureSessions(db, { old, actor, sessions, snapshots });
     const item = await db.gymClass.update({
       where: { id },
       data: toData(data),

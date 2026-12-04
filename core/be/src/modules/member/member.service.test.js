@@ -138,7 +138,10 @@ describe('memberService.update (Task S1-06)', () => {
         userId: actor.id,
         entity: 'User',
         entityId: 15,
-        meta: expect.objectContaining({ oldValue: expect.any(Object), newValue: expect.any(Object) }),
+        meta: expect.objectContaining({
+          oldValue: expect.any(Object),
+          newValue: expect.any(Object),
+        }),
       }),
     );
   });
