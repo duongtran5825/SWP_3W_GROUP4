@@ -41,7 +41,7 @@ function CashInvoiceSummary({ invoice }) {
 
 function CashPaymentContent({ query, invoice, mutation, canCollect }) {
   if (!invoice && query.isPending) return <PageLoading />;
-  if (!invoice && query.isError) {
+  if (query.isError) {
     const notice = getApiAvailabilityNotice(query.error, 'Chi tiết hóa đơn');
     return (
       <Alert showIcon type={notice.type} title={notice.message} description={notice.description} />
@@ -58,13 +58,21 @@ function CashPaymentContent({ query, invoice, mutation, canCollect }) {
           title={getApiOperationErrorMessage(mutation.error, 'ghi nhận thu tiền')}
         />
       )}
+      {invoice.paymentBlockReason && (
+        <Alert
+          showIcon
+          type="warning"
+          style={{ marginBottom: 16 }}
+          title={invoice.paymentBlockReason}
+        />
+      )}
       <PaymentDeadlineNotice invoice={invoice} />
       <CashInvoiceSummary invoice={invoice} />
       <Typography.Paragraph type="secondary" style={{ marginTop: 14, marginBottom: 0 }}>
         Xác nhận khi đã nhận đủ số tiền trên hóa đơn. Đăng ký khóa học sẽ được xác nhận ngay sau khi
         hệ thống ghi nhận thanh toán thành công.
       </Typography.Paragraph>
-      {!canCollect && (
+      {!canCollect && !query.isFetching && (
         <Alert
           showIcon
           type="warning"
@@ -76,7 +84,7 @@ function CashPaymentContent({ query, invoice, mutation, canCollect }) {
   );
 }
 
-/** Xác nhận thu tiền mặt tại quầy và kích hoạt đăng ký khóa học (S1-55). */
+/** Xác nhận thu tiền mặt tại quầy từ chi tiết hóa đơn mới nhất (GET /invoices/:id + POST /payments/invoices/:invoiceId/cash). */
 export function InvoiceCashModal({ invoiceId, initialInvoice = null, onClose, onPaid }) {
   const { user } = useAuth();
   const { can } = usePermission();
@@ -85,12 +93,12 @@ export function InvoiceCashModal({ invoiceId, initialInvoice = null, onClose, on
   const open = Boolean(invoiceId);
   const query = useQuery({
     queryKey: [...QUERY_KEYS.INVOICES, 'detail', user?.id, invoiceId],
-    queryFn: () => paymentService.getInvoice(invoiceId),
-    enabled: open && !initialInvoice,
+    queryFn: ({ signal }) => paymentService.getInvoice(invoiceId, signal),
+    enabled: open,
     retry: shouldRetryApiQuery,
     staleTime: 0,
   });
-  const invoice = initialInvoice ?? query.data?.data ?? null;
+  const invoice = query.data?.data ?? initialInvoice;
   const { expired } = usePaymentDeadline(invoice);
   const mutation = useMutation({
     mutationFn: paymentService.collectCash,
@@ -106,6 +114,7 @@ export function InvoiceCashModal({ invoiceId, initialInvoice = null, onClose, on
   const canCollect =
     canCollectCash({ invoice, canRecordCash: can(PERMISSIONS.PAYMENT_RECORD_CASH) }) &&
     !query.isFetching &&
+    !query.isError &&
     !expired;
 
   return (
