@@ -19,7 +19,7 @@ const normalizePhone = (value) => {
 
 const normalizeSearch = (value) => {
   const search = value.trim();
-  if (VALIDATION.PHONE_REGEX.test(search)) {
+  if (search.startsWith('+84') || VALIDATION.PHONE_REGEX.test(search)) {
     return normalizePhone(search);
   }
   if (search.includes('@')) {

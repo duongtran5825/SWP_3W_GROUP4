@@ -641,6 +641,42 @@
           }
         }
       },
+      "MemberListItem": {
+        "allOf": [
+          { "$ref": "#/components/schemas/User" },
+          {
+            "type": "object",
+            "properties": {
+              "activeCourseCount": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Số đăng ký khóa học đang BOOKED",
+                "example": 2
+              },
+              "latestCourse": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "id": { "type": "integer", "example": 7 },
+                  "name": { "type": "string", "example": "Yoga cơ bản" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MemberListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MemberListItem" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
       "UserAccountMutationResponse": {
         "type": "object",
         "properties": {
@@ -1547,6 +1583,85 @@
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/members": {
+      "get": {
+        "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+        "summary": "Tìm kiếm và lọc hội viên (Task S1-18)",
+        "description": "Tìm theo họ tên, email hoặc số điện thoại; lọc theo trạng thái đăng ký khóa. Số điện thoại nhập dạng `+84` được chuẩn hóa để khớp dữ liệu lưu dạng `0`. Yêu cầu quyền `member.read` (`PERMISSIONS.MEMBER_READ`).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Số trang (mặc định: 1)",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "minimum": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Số lượng hội viên mỗi trang (mặc định: 10, tối đa: 100)",
+            "required": false,
+            "schema": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Từ khóa theo họ tên, email hoặc SĐT; hỗ trợ tìm một phần",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "name": "courseFilter",
+            "in": "query",
+            "description": "Lọc theo trạng thái đăng ký khóa học hoặc xác minh email",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["REGISTERED", "NO_COURSE", "UNVERIFIED", "WAITING"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách hội viên và metadata phân trang",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MemberListResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Tham số tìm kiếm hoặc bộ lọc không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập hoặc token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `member.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
