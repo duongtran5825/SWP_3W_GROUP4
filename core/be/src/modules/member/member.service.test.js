@@ -4,8 +4,15 @@ const mocks = vi.hoisted(() => ({
   findFirstRole: vi.fn(),
   findFirstUser: vi.fn(),
   findManyEnrollments: vi.fn(),
+  updateUser: vi.fn(),
+  ensureUniqueContacts: vi.fn(),
+  recordAudit: vi.fn(),
 }));
 
+vi.mock('../../common/utils/account-contacts.js', () => ({
+  ensureUniqueContacts: mocks.ensureUniqueContacts,
+}));
+vi.mock('../../common/utils/audit.js', () => ({ recordAudit: mocks.recordAudit }));
 vi.mock('../../config/db.js', () => ({
   Enums: {
     EnrollmentStatus: { BOOKED: 'BOOKED' },
@@ -15,12 +22,12 @@ vi.mock('../../config/db.js', () => ({
   },
   prisma: {
     role: { findFirst: mocks.findFirstRole },
-    user: { findFirst: mocks.findFirstUser },
+    user: { findFirst: mocks.findFirstUser, update: mocks.updateUser },
     classEnrollment: { findMany: mocks.findManyEnrollments },
   },
 }));
 
-const { getById } = await import('./member.service.js');
+const { getById, update } = await import('./member.service.js');
 
 describe('memberService.getById (Task S1-32)', () => {
   beforeEach(() => {
@@ -74,5 +81,80 @@ describe('memberService.getById (Task S1-32)', () => {
     mocks.findFirstUser.mockResolvedValue(null);
 
     await expect(getById(999)).rejects.toThrow('Không tìm thấy hội viên');
+  });
+});
+
+describe('memberService.update (Task S1-06)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('updates a member profile, verifies staff-confirmed email, and audits the change', async () => {
+    const actor = { id: 8 };
+    const oldMember = {
+      id: 15,
+      fullName: 'Nguyễn Văn An',
+      email: 'old@example.com',
+      phone: '0912345678',
+      passwordHash: 'secret',
+      role: { id: 4, code: 'MEMBER', name: 'Hội viên', isDefault: true },
+    };
+    const updatedMember = {
+      ...oldMember,
+      fullName: 'Nguyễn Văn Bình',
+      email: 'new@example.com',
+      emailVerifiedAt: new Date('2026-12-03T00:00:00.000Z'),
+    };
+    mocks.findFirstRole.mockResolvedValue({ id: 4, isDefault: true });
+    mocks.findFirstUser.mockResolvedValue(oldMember);
+    mocks.findManyEnrollments.mockResolvedValue([]);
+    mocks.ensureUniqueContacts.mockResolvedValue();
+    mocks.updateUser.mockResolvedValue(updatedMember);
+
+    const result = await update(
+      15,
+      { fullName: 'Nguyễn Văn Bình', email: 'new@example.com' },
+      actor,
+    );
+
+    expect(mocks.ensureUniqueContacts).toHaveBeenCalledWith(
+      { fullName: 'Nguyễn Văn Bình', email: 'new@example.com' },
+      15,
+    );
+    expect(mocks.updateUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 15 },
+        data: expect.objectContaining({
+          fullName: 'Nguyễn Văn Bình',
+          email: 'new@example.com',
+          emailVerifiedAt: expect.any(Date),
+        }),
+      }),
+    );
+    expect(result).not.toHaveProperty('passwordHash');
+    expect(result.emailVerifiedAt).toEqual(updatedMember.emailVerifiedAt);
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: actor.id,
+        entity: 'User',
+        entityId: 15,
+        meta: expect.objectContaining({
+          oldValue: expect.any(Object),
+          newValue: expect.any(Object),
+        }),
+      }),
+    );
+  });
+
+  it('does not update an account that is not a member', async () => {
+    mocks.findFirstRole.mockResolvedValue({ id: 4, isDefault: true });
+    mocks.findFirstUser.mockResolvedValue(null);
+
+    await expect(update(999, { fullName: 'Nguyễn Văn Bình' }, { id: 8 })).rejects.toThrow(
+      'Không tìm thấy hội viên',
+    );
+
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+    expect(mocks.recordAudit).not.toHaveBeenCalled();
   });
 });

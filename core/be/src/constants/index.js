@@ -49,6 +49,11 @@ export const VALIDATION = Object.freeze({
   PAYMENT_REFERENCE_MAX_LENGTH: 100,
 });
 
+export const NOTIFICATION_READ_STATUS = Object.freeze({
+  READ: 'READ',
+  UNREAD: 'UNREAD',
+});
+
 export const AUDIT_ACTIONS = Object.freeze({
   LOGIN: 'LOGIN',
   REGISTER: 'REGISTER',
@@ -69,6 +74,7 @@ export const ENTITIES = Object.freeze({
   MEMBERSHIP: 'Membership',
   PAYMENT: 'Payment',
   MEMBERSHIP_PLAN: 'MembershipPlan',
+  CLASS: 'GymClass',
   RECONCILIATION_CASE: 'ReconciliationCase',
   REFUND: 'Refund',
 });

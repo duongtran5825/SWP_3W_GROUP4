@@ -14,6 +14,14 @@ export const logout = async (req, res) => {
   sendSuccess(res, { message: 'Đăng xuất thành công' });
 };
 
+/** POST /auth/password-changes - Đổi mật khẩu từ phiên đã xác thực (Màn S20 - Task S1-04). */
+export const changePassword = async (req, res) => {
+  await authService.changePassword(req.user.id, req.validated.body);
+  sendSuccess(res, {
+    message: 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.',
+  });
+};
+
 /**
  * POST /auth/login - Đăng nhập bằng email hoặc SĐT (Màn 1 - Task S1-01).
  * @param {import('express').Request} req
