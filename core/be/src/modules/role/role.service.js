@@ -110,6 +110,9 @@ export const update = async (id, { permissionCodes, ...data }, actor) => {
 export const remove = async (id, actor) => {
   const role = await getById(id);
   if (role.isSystem) throw ApiError.businessRule('Không thể xoá vai trò hệ thống');
+  if (role.isDefault) {
+    throw ApiError.businessRule('Không thể xoá vai trò mặc định, hãy đặt vai trò khác làm mặc định trước');
+  }
   if (role.userCount > 0) {
     throw ApiError.businessRule(
       'Vai trò đang được gán cho tài khoản, hãy đổi vai trò của họ trước',
