@@ -114,17 +114,15 @@
   gap: clamp(12px, 2vw, 26px);
   padding: clamp(16px, 2vw, 22px);
   border: 1px solid var(--scms-border);
-  border-inline-start: 4px solid var(--scms-blue-border);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--scms-surface);
-  box-shadow: var(--scms-panel-shadow);
   overflow-wrap: anywhere;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .scms-course-row:hover {
   border-color: var(--scms-blue-border);
-  border-inline-start-color: var(--scms-blue);
+  background: var(--scms-hover);
 }
 
 .scms-course-row__identity h3.ant-typography {
