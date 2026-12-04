@@ -3080,8 +3080,8 @@
     "/settings": {
       "get": {
         "tags": ["Settings (Cấu hình hệ thống)"],
-        "summary": "Xem danh sách cấu hình nhóm theo group (Màn S27 - Task S1-33)",
-        "description": "Lấy toàn bộ các cấu hình hệ thống đã được phân nhóm theo group. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
+        "summary": "Đọc tham số vận hành đang dùng theo nhóm (Màn S27 - Task S1-19)",
+        "description": "Lấy các giá trị cấu hình hiện đang lưu trong hệ thống, kèm nhãn, kiểu dữ liệu, mô tả và nhóm. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
         "security": [
           {
             "bearerAuth": []

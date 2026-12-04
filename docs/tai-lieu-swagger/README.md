@@ -57,5 +57,5 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 ### 6. Settings (Cấu hình hệ thống)
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/settings` | `Bearer JWT` · `setting.read` | Xem danh sách cấu hình hệ thống phân nhóm theo group (Màn S27 – Task S1-33) |
+| `GET` | `/api/v1/settings` | `Bearer JWT` · `setting.read` | Đọc các tham số vận hành hiện dùng, phân nhóm kèm metadata (Màn S27 – Task S1-19) |
 | `PUT` | `/api/v1/settings` | `Bearer JWT` · `setting.update` | Sửa cấu hình hệ thống (tự động validate type/miền giá trị & ghi Audit log) (Màn S27 – Task S1-33) |
