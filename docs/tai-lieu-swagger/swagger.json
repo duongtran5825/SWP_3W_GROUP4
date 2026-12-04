@@ -575,6 +575,29 @@
           }
         }
       },
+      "OwnMemberProfileResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "allOf": [
+              { "$ref": "#/components/schemas/RegisteredUser" },
+              {
+                "type": "object",
+                "properties": {
+                  "registeredCourseCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Số khóa đang đăng ký có trạng thái BOOKED",
+                    "example": 2
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
       "PaginationMeta": {
         "type": "object",
         "properties": {
@@ -1531,6 +1554,58 @@
       }
     },
     "/members/me": {
+      "get": {
+        "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+        "summary": "Xem hồ sơ cá nhân và số khóa đã đăng ký (Màn S20 - Task S1-17)",
+        "description": "Lấy thông tin hồ sơ của người dùng đang đăng nhập cùng số lớp đã đăng ký có trạng thái `BOOKED`. Không yêu cầu quyền quản trị; chỉ trả dữ liệu của chính chủ.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lấy hồ sơ cá nhân thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMemberProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập hoặc token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tài khoản đã bị khóa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy người dùng đang đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "patch": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
         "summary": "Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31)",
