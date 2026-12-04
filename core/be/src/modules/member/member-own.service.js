@@ -1,15 +1,25 @@
 import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
-import { prisma } from '../../config/db.js';
+import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
 
 /** Lấy hồ sơ của tài khoản đã xác thực. */
 export const getOwn = async (actor) => {
-  const user = await prisma.user.findUniqueOrThrow({
+  const { _count, ...user } = await prisma.user.findUniqueOrThrow({
     where: { id: actor.id },
-    include: USER_WITH_ROLE,
+    include: {
+      ...USER_WITH_ROLE,
+      _count: {
+        select: {
+          classEnrollments: { where: { status: Enums.EnrollmentStatus.BOOKED } },
+        },
+      },
+    },
   });
-  return toPublicUser(user);
+  return {
+    ...toPublicUser(user),
+    registeredCourseCount: _count.classEnrollments,
+  };
 };
 
 /**
