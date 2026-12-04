@@ -2,8 +2,9 @@ import { BellOutlined } from '@ant-design/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { App, Badge, Button, Grid, Popover } from 'antd';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { NotificationList } from '@/components/common/NotificationList';
-import { QUERY_KEYS } from '@/constants';
+import { QUERY_KEYS, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
 import * as notificationService from '@/services/notification.service';
@@ -44,6 +45,11 @@ export function NotificationBell() {
             mutation={mutation}
             compact
           />
+          <div className="scms-notification-panel__footer">
+            <Link to={ROUTES.NOTIFICATIONS} onClick={() => setOpen(false)}>
+              Xem tất cả thông báo
+            </Link>
+          </div>
         </div>
       }
       trigger="click"

@@ -29,6 +29,7 @@ const InvoiceDetailPage = lazy(() => import('@/pages/payments/InvoiceDetailPage'
 const MemberListPage = lazy(() => import('@/pages/members/MemberListPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const ProfilePage = lazy(() => import('@/pages/members/ProfilePage'));
+const NotificationsPage = lazy(() => import('@/pages/member/NotificationsPage'));
 
 const GROUP_SCHEDULE = 'Lịch tập';
 const GROUP_MEMBER = 'Học viên';
@@ -40,6 +41,7 @@ const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
   { path: ROUTES.PROFILE, element: <ProfilePage /> },
+  { path: ROUTES.NOTIFICATIONS, element: <NotificationsPage /> },
   {
     path: ROUTES.DASHBOARD,
     element: <DashboardPage />,
