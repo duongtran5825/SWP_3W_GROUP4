@@ -1078,6 +1078,39 @@
           }
         }
       },
+      "ClassDetailResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "example": 12 },
+              "name": { "type": "string", "example": "Yoga cơ bản" },
+              "description": { "type": "string", "nullable": true },
+              "subject": { "type": "object" },
+              "room": { "type": "object" },
+              "coach": { "type": "object" },
+              "sessions": { "type": "array", "items": { "type": "object" } },
+              "events": { "type": "array", "items": { "type": "object" } },
+              "capacity": { "type": "integer", "example": 20 },
+              "enrolledCount": { "type": "integer", "example": 12 },
+              "heldSeats": { "type": "integer", "example": 1 },
+              "seatsRemaining": { "type": "integer", "example": 7 },
+              "totalSessions": { "type": "integer", "example": 12 },
+              "remainingSessions": { "type": "integer", "example": 8 },
+              "priceForRemaining": { "type": "integer", "example": 800000 },
+              "canEnroll": { "type": "boolean", "example": true },
+              "canJoinWaitlist": { "type": "boolean", "example": false },
+              "enrollReason": { "type": "string", "nullable": true },
+              "canCancel": { "type": "boolean", "example": true },
+              "cancelDeadline": { "type": "string", "format": "date-time", "nullable": true },
+              "scheduleConflict": { "type": "object", "nullable": true }
+            }
+          }
+        }
+      },
       "ClassUpdatePreviewResponse": {
         "type": "object",
         "properties": {
@@ -1183,7 +1216,8 @@
     "/classes/{id}": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Chi tiết lớp học (Màn S24, S26)",
+        "summary": "Chi tiết lớp học (Màn S24 - Task S1-24)",
+        "description": "Trả thông tin lớp, bộ môn, phòng, HLV, các buổi học, đăng ký, chỗ còn lại và lịch sử thay đổi. Thành viên xem lớp đang mở hoặc lớp mình đã đăng ký; HLV chỉ xem lớp phụ trách; người có `class.read_all` xem toàn bộ. Tham số `memberId` chỉ dùng khi tài khoản có quyền xử lý đăng ký hộ hoặc đọc toàn bộ lớp.",
         "security": [
           {
             "bearerAuth": []
@@ -1195,13 +1229,58 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             }
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "required": false,
+            "description": "Tính điều kiện đăng ký cho hội viên này; yêu cầu quyền `class.enroll_for_member` hoặc `class.read_all`",
+            "schema": { "type": "integer", "minimum": 1 }
           }
         ],
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Chi tiết lớp học",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassDetailResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID lớp hoặc memberId không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền xem lớp trong phạm vi yêu cầu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy lớp",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       },
