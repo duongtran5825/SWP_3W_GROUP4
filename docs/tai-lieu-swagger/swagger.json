@@ -971,6 +971,26 @@
           }
         }
       },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "code": {
+            "type": "string",
+            "example": "UNAUTHORIZED"
+          },
+          "message": {
+            "type": "string",
+            "example": "Vui lòng đăng nhập"
+          },
+          "details": {
+            "nullable": true
+          }
+        }
+      },
       "ClassRosterResponse": {
         "type": "object",
         "properties": {
@@ -1035,26 +1055,6 @@
                 }
               }
             }
-          }
-        }
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "example": false
-          },
-          "code": {
-            "type": "string",
-            "example": "UNAUTHORIZED"
-          },
-          "message": {
-            "type": "string",
-            "example": "Vui lòng đăng nhập"
-          },
-          "details": {
-            "nullable": true
           }
         }
       }
@@ -3535,61 +3535,6 @@
         }
       }
     },
-    "/classes/{id}/roster": {
-      "get": {
-        "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Chi tiết danh sách học viên của lớp",
-        "description": "Trả danh sách đăng ký, thông tin liên hệ học viên và lịch sử thao tác. Yêu cầu `class.view_roster` hoặc `class.read_all`; HLV phụ trách lớp cũng được phép.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Danh sách học viên và lịch sử đăng ký",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassRosterResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Không có quyền xem danh sách học viên của lớp",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Không tìm thấy lớp",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/payments/invoices/{invoiceId}/cash": {
       "post": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
@@ -3652,6 +3597,61 @@
         "responses": {
           "200": {
             "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/classes/{id}/roster": {
+      "get": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Chi tiết danh sách học viên của lớp",
+        "description": "Trả danh sách đăng ký, thông tin liên hệ học viên và lịch sử thao tác. Yêu cầu `class.view_roster` hoặc `class.read_all`; HLV phụ trách lớp cũng được phép.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách học viên và lịch sử đăng ký",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassRosterResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền xem danh sách học viên của lớp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy lớp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
