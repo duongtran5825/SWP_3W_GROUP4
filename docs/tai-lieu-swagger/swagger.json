@@ -990,6 +990,73 @@
             "nullable": true
           }
         }
+      },
+      "ClassRosterResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["BOOKED", "CANCELLED", "PENDING_PAYMENT"]
+                    },
+                    "enrolledAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cancelledAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "member": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "phone": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1029,6 +1096,10 @@
     {
       "name": "Classes (Quản lý lớp học)",
       "description": "Cập nhật cấu hình và xem trước ảnh hưởng lịch của lớp học"
+    },
+    {
+      "name": "Payments (Thanh toán & Hóa đơn)",
+      "description": "Quản lý hóa đơn, thanh toán và biên lai"
     }
   ],
   "paths": {
@@ -1036,6 +1107,7 @@
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Chi tiết lớp học (Màn S24, S26)",
+        "description": "Lấy thông tin lớp và các buổi học. Quản lý có `class.read_all` được xem mọi lớp; hội viên chỉ xem lớp đang mở hoặc lớp mình đã đăng ký.",
         "security": [
           {
             "bearerAuth": []
@@ -1054,6 +1126,26 @@
         "responses": {
           "200": {
             "description": "Thành công"
+          },
+          "403": {
+            "description": "Không có quyền xem lớp hoặc không thuộc phạm vi truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy lớp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -2553,7 +2645,11 @@
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
         "summary": "Xóa vai trò (Màn 8)",
         "description": "Xóa vai trò không phải vai trò hệ thống (`isSystem = false`) và không có tài khoản nào đang sử dụng (`userCount = 0`). Yêu cầu quyền: `role.delete`.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -3241,12 +3337,61 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
             "name": "scope",
             "in": "query",
             "schema": {
               "type": "string",
               "enum": ["open", "management"],
               "default": "open"
+            }
+          },
+          {
+            "name": "paidOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["COMPLETED", "OPEN", "CLOSED", "CANCELLED"]
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
             }
           },
           {
@@ -3307,11 +3452,11 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "example": "Yoga Cơ bản K01"
+                    "example": "Cầu lông Cơ bản K1"
                   },
                   "description": {
                     "type": "string",
-                    "example": "Lớp Yoga thư giãn dành cho người mới"
+                    "example": "Lớp học dành cho người mới bắt đầu"
                   },
                   "subjectId": {
                     "type": "integer",
@@ -3323,7 +3468,7 @@
                   },
                   "coachId": {
                     "type": "integer",
-                    "example": 3
+                    "example": 2
                   },
                   "capacity": {
                     "type": "integer",
@@ -3447,6 +3592,310 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/classes/{id}/roster": {
+      "get": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Chi tiết danh sách học viên của lớp",
+        "description": "Trả danh sách đăng ký, thông tin liên hệ học viên và lịch sử thao tác. Yêu cầu `class.view_roster` hoặc `class.read_all`; HLV phụ trách lớp cũng được phép.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách học viên và lịch sử đăng ký",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassRosterResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền xem danh sách học viên của lớp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy lớp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invoices/me": {
+      "get": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Xem danh sách hóa đơn cá nhân (S1-21)",
+        "description": "Lấy danh sách các hóa đơn của hội viên đang đăng nhập kèm trạng thái thanh toán và phân trang.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "PAID", "CANCELLED", "OVERDUE"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          }
+        }
+      }
+    },
+    "/invoices": {
+      "get": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Xem danh sách tất cả hóa đơn (S1-21 - Quản lý / Lễ tân)",
+        "description": "Lấy danh sách tất cả hóa đơn trong hệ thống có phân trang và lọc theo trạng thái.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "PAID", "CANCELLED", "OVERDUE"]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          }
+        }
+      }
+    },
+    "/invoices/{id}": {
+      "get": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Xem chi tiết hóa đơn và các lần thanh toán (S1-21)",
+        "description": "Lấy chi tiết hóa đơn, thông tin lớp học/khóa học và lịch sử các lần thanh toán liên quan.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy hóa đơn"
+          }
+        }
+      }
+    },
+    "/invoices/{id}/receipt": {
+      "get": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Xem dữ liệu bản in biên lai (S1-08)",
+        "description": "Lấy dữ liệu biên lai định dạng JSON từ hóa đơn đã thanh toán bao gồm thông tin trung tâm, số tiền và các đợt thanh toán.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "422": {
+            "description": "Hóa đơn chưa thanh toán hoặc không hợp lệ"
+          }
+        }
+      }
+    },
+    "/invoices/{id}/receipt.pdf": {
+      "get": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Tải file PDF biên lai (S1-08)",
+        "description": "Xuất và tải về file PDF biên lai thanh toán chuẩn cho hóa đơn.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File PDF biên lai thanh toán",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Hóa đơn chưa thanh toán hoặc không hợp lệ"
+          }
+        }
+      }
+    },
+    "/invoices/{id}/claims": {
+      "post": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Báo đã chuyển khoản cho hóa đơn (UC-PAY-14)",
+        "description": "Hội viên báo đã chuyển khoản thành công kèm thông tin/mã giao dịch để đối soát.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tạo yêu cầu đối soát thành công"
+          }
+        }
+      }
+    },
+    "/invoices/{id}/refund": {
+      "post": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Yêu cầu hoàn tiền hóa đơn (UC-PAY-09)",
+        "description": "Quản lý tạo yêu cầu hoàn tiền cho hóa đơn đã thanh toán.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
         "responses": {
