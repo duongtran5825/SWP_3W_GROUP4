@@ -641,6 +641,42 @@
           }
         }
       },
+      "MemberListItem": {
+        "allOf": [
+          { "$ref": "#/components/schemas/User" },
+          {
+            "type": "object",
+            "properties": {
+              "activeCourseCount": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Số đăng ký khóa học đang BOOKED",
+                "example": 2
+              },
+              "latestCourse": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "id": { "type": "integer", "example": 7 },
+                  "name": { "type": "string", "example": "Yoga cơ bản" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MemberListResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MemberListItem" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
       "UserAccountMutationResponse": {
         "type": "object",
         "properties": {
@@ -1645,6 +1681,85 @@
         }
       }
     },
+    "/members": {
+      "get": {
+        "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
+        "summary": "Tìm kiếm và lọc hội viên (Task S1-18)",
+        "description": "Tìm theo họ tên, email hoặc số điện thoại; lọc theo trạng thái đăng ký khóa. Số điện thoại nhập dạng `+84` được chuẩn hóa để khớp dữ liệu lưu dạng `0`. Yêu cầu quyền `member.read` (`PERMISSIONS.MEMBER_READ`).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Số trang (mặc định: 1)",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "minimum": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Số lượng hội viên mỗi trang (mặc định: 10, tối đa: 100)",
+            "required": false,
+            "schema": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Từ khóa theo họ tên, email hoặc SĐT; hỗ trợ tìm một phần",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "name": "courseFilter",
+            "in": "query",
+            "description": "Lọc theo trạng thái đăng ký khóa học hoặc xác minh email",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["REGISTERED", "NO_COURSE", "UNVERIFIED", "WAITING"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách hội viên và metadata phân trang",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MemberListResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Tham số tìm kiếm hoặc bộ lọc không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập hoặc token không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền `member.read`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/members/me": {
       "get": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
@@ -2004,7 +2119,8 @@
     "/notifications": {
       "get": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-37)",
+        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-07)",
+        "description": "Lấy thông báo của người dùng đang đăng nhập, hỗ trợ lọc trạng thái đọc và loại thông báo.",
         "security": [
           {
             "bearerAuth": []
@@ -2020,7 +2136,8 @@
     "/notifications/read": {
       "patch": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Đánh dấu nhiều thông báo là đã đọc (Màn S21 - Task S1-37)",
+        "summary": "Đánh dấu nhiều thông báo là đã đọc (Màn S21 - Task S1-20)",
+        "description": "Đánh dấu các thông báo thuộc người dùng đang đăng nhập là đã đọc. Nếu có ID không thuộc người dùng hiện tại, trả về 404.",
         "security": [
           {
             "bearerAuth": []
@@ -2030,24 +2147,42 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["ids"],
-                "properties": {
-                  "ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  }
-                }
-              }
+              "schema": { "$ref": "#/components/schemas/NotificationReadRequest" }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Đã đánh dấu các thông báo là đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadManyResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Danh sách ID không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy một hoặc nhiều thông báo thuộc tài khoản hiện tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       }
@@ -2055,7 +2190,8 @@
     "/notifications/{id}/read": {
       "patch": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Đánh dấu một thông báo đã đọc",
+        "summary": "Đánh dấu một thông báo đã đọc (Màn S21 - Task S1-20)",
+        "description": "Đánh dấu thông báo thuộc người dùng đang đăng nhập là đã đọc. Gọi lại không làm thay đổi thời điểm đọc đã ghi nhận.",
         "security": [
           {
             "bearerAuth": []
@@ -2073,7 +2209,36 @@
         ],
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Đã đánh dấu thông báo đã đọc",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationReadResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID thông báo không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy thông báo thuộc tài khoản hiện tại",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           }
         }
       }
@@ -3061,8 +3226,8 @@
     "/settings": {
       "get": {
         "tags": ["Settings (Cấu hình hệ thống)"],
-        "summary": "Xem danh sách cấu hình nhóm theo group (Màn S27 - Task S1-33)",
-        "description": "Lấy toàn bộ các cấu hình hệ thống đã được phân nhóm theo group. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
+        "summary": "Đọc tham số vận hành đang dùng theo nhóm (Màn S27 - Task S1-19)",
+        "description": "Lấy các giá trị cấu hình hiện đang lưu trong hệ thống, kèm nhãn, kiểu dữ liệu, mô tả và nhóm. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
         "security": [
           {
             "bearerAuth": []
