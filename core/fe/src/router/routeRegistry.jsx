@@ -9,6 +9,7 @@ import {
   CalendarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
+  SafetyOutlined,
   ScheduleOutlined,
   SettingOutlined,
   TeamOutlined,
@@ -27,8 +28,11 @@ const ResourceCatalogPage = lazy(() => import('@/pages/courses/ResourceCatalogPa
 const InvoiceListPage = lazy(() => import('@/pages/payments/InvoiceListPage'));
 const InvoiceDetailPage = lazy(() => import('@/pages/payments/InvoiceDetailPage'));
 const MemberListPage = lazy(() => import('@/pages/members/MemberListPage'));
+const UsersPage = lazy(() => import('@/pages/system/users/UsersPage'));
+const RolesPage = lazy(() => import('@/pages/system/roles/RolesPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const ProfilePage = lazy(() => import('@/pages/members/ProfilePage'));
+const ChangePasswordPage = lazy(() => import('@/pages/member/ChangePasswordPage'));
 const NotificationsPage = lazy(() => import('@/pages/member/NotificationsPage'));
 
 const GROUP_SCHEDULE = 'Lịch tập';
@@ -41,6 +45,7 @@ const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
   { path: ROUTES.PROFILE, element: <ProfilePage /> },
+  { path: ROUTES.CHANGE_PASSWORD, element: <ChangePasswordPage /> },
   { path: ROUTES.NOTIFICATIONS, element: <NotificationsPage /> },
   {
     path: ROUTES.DASHBOARD,
@@ -101,6 +106,18 @@ export const routeRegistry = [
     path: ROUTES.INVOICE_DETAIL,
     element: <InvoiceDetailPage />,
     permission: invoiceRead,
+  },
+  {
+    path: ROUTES.SYSTEM_USERS,
+    element: <UsersPage />,
+    permission: P.USER_READ,
+    menu: { label: 'Tài khoản', icon: <TeamOutlined />, group: GROUP_SYSTEM },
+  },
+  {
+    path: ROUTES.SYSTEM_ROLES,
+    element: <RolesPage />,
+    permission: P.ROLE_READ,
+    menu: { label: 'Vai trò & quyền', icon: <SafetyOutlined />, group: GROUP_SYSTEM },
   },
   {
     path: ROUTES.SYSTEM_SETTINGS,

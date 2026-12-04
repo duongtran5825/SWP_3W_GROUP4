@@ -2,8 +2,9 @@ import { PERMISSIONS } from '@scms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Card, Col, Empty, Form, Row, Space } from 'antd';
 import { useEffect } from 'react';
+import { Link } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
-import { QUERY_KEYS } from '@/constants';
+import { QUERY_KEYS, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { listClasses } from '@/services/class.service';
@@ -78,6 +79,11 @@ export default function ProfilePage() {
           showCourses
             ? 'Thông tin tài khoản và số khóa học bạn đã đăng ký'
             : 'Thông tin tài khoản cá nhân'
+        }
+        extra={
+          <Link to={ROUTES.CHANGE_PASSWORD}>
+            <Button>Đổi mật khẩu</Button>
+          </Link>
         }
       />
       {errorNotice ? (

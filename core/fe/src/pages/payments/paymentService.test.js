@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '@/services/http';
-import { downloadReceipt, getInvoice, getReceipt, listInvoices } from '@/services/payment.service';
+import {
+  collectCash,
+  downloadReceipt,
+  getInvoice,
+  getReceipt,
+  listInvoices,
+  listPayments,
+} from '@/services/payment.service';
 
-vi.mock('@/services/http', () => ({ http: { get: vi.fn() } }));
+vi.mock('@/services/http', () => ({ http: { get: vi.fn(), post: vi.fn() } }));
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -24,5 +31,15 @@ describe('invoice API client', () => {
     expect(http.get).toHaveBeenNthCalledWith(3, '/invoices/23/receipt.pdf', {
       responseType: 'blob',
     });
+  });
+
+  it('records counter cash payment and lists payment history via Swagger endpoints', () => {
+    const params = { page: 1, pageSize: 10 };
+    collectCash(23);
+    listPayments(params);
+    listPayments(params, { own: true });
+    expect(http.post).toHaveBeenCalledWith('/payments/invoices/23/cash');
+    expect(http.get).toHaveBeenNthCalledWith(1, '/payments', { params, signal: undefined });
+    expect(http.get).toHaveBeenNthCalledWith(2, '/payments/me', { params, signal: undefined });
   });
 });

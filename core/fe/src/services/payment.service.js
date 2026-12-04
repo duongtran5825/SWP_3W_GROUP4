@@ -7,6 +7,13 @@ export const listInvoices = (params, { own = false, signal } = {}) =>
 /** Chi tiết gồm hạn thanh toán gốc và các lần nhận tiền. */
 export const getInvoice = (invoiceId, signal) => http.get(`/invoices/${invoiceId}`, { signal });
 
+/** Thu tiền mặt tại quầy cho hóa đơn khóa học hoặc thu bù phần còn thiếu (S1-34, S1-55). */
+export const collectCash = (invoiceId) => http.post(`/payments/invoices/${invoiceId}/cash`);
+
+/** Lịch sử các khoản nhận tiền theo quyền xem toàn trung tâm hoặc chính chủ. */
+export const listPayments = (params, { own = false, signal } = {}) =>
+  http.get(own ? '/payments/me' : '/payments', { params, signal });
+
 /** Lấy dữ liệu biên lai đã thanh toán cho bản in. */
 export const getReceipt = (invoiceId, signal) =>
   http.get(`/invoices/${invoiceId}/receipt`, { signal });

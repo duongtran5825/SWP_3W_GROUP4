@@ -1,12 +1,14 @@
+import { DollarOutlined, EyeOutlined } from '@ant-design/icons';
 import { Alert, Button, Empty, Table } from 'antd';
 import { generatePath, Link } from 'react-router';
 import { ROUTES, TABLE } from '@/constants';
 import { formatCurrency, formatDateTime } from '@/utils/format';
+import { canCollectCash } from '@/utils/invoice';
 import { invoiceLabel } from './invoiceDetails';
 import { InvoiceMobileCards } from './InvoiceMobileCards';
 import InvoiceStatusTag from './InvoiceStatusTag';
 
-const INVOICE_COLUMNS = [
+const BASE_COLUMNS = [
   {
     title: 'Mã hóa đơn',
     dataIndex: 'code',
@@ -35,8 +37,40 @@ const MEMBER_COLUMN = {
   render: (name) => name ?? '—',
 };
 
+const getActionColumn = ({ canRecordCash, onCollectCash }) => ({
+  title: 'Thao tác',
+  key: 'actions',
+  render: (_, invoice) => (
+    <div className="scms-invoice-actions">
+      {canCollectCash({ invoice, canRecordCash }) && (
+        <Button
+          size="small"
+          type="primary"
+          icon={<DollarOutlined />}
+          onClick={() => onCollectCash?.(invoice)}
+        >
+          Thu tiền
+        </Button>
+      )}
+      <Link to={generatePath(ROUTES.INVOICE_DETAIL, { invoiceId: invoice.id })}>
+        <Button size="small" icon={<EyeOutlined />}>
+          Chi tiết
+        </Button>
+      </Link>
+    </div>
+  ),
+});
+
 /** Hiện lỗi có thể thử lại; desktop dùng bảng, mobile dùng thẻ tóm tắt. */
-export function InvoiceListResults({ query, canReadAll, params, onPage, onRetry }) {
+export function InvoiceListResults({
+  query,
+  canReadAll,
+  canRecordCash = false,
+  params,
+  onPage,
+  onRetry,
+  onCollectCash,
+}) {
   if (query.isError) {
     return (
       <Alert
@@ -51,12 +85,17 @@ export function InvoiceListResults({ query, canReadAll, params, onPage, onRetry 
 
   const items = query.data?.data ?? [];
   const total = query.data?.meta?.total ?? 0;
+  const actionColumn = getActionColumn({ canRecordCash, onCollectCash });
+  const columns = canReadAll
+    ? [MEMBER_COLUMN, ...BASE_COLUMNS, actionColumn]
+    : [...BASE_COLUMNS, actionColumn];
+
   return (
     <>
       <div className="scms-responsive-table__desktop">
         <Table
           rowKey="id"
-          columns={canReadAll ? [MEMBER_COLUMN, ...INVOICE_COLUMNS] : INVOICE_COLUMNS}
+          columns={columns}
           dataSource={items}
           loading={query.isFetching}
           scroll={{ x: 'max-content' }}
@@ -76,10 +115,12 @@ export function InvoiceListResults({ query, canReadAll, params, onPage, onRetry 
       <InvoiceMobileCards
         items={items}
         canReadAll={canReadAll}
+        canRecordCash={canRecordCash}
         params={params}
         total={total}
         loading={query.isFetching}
         onPage={onPage}
+        onCollectCash={onCollectCash}
       />
     </>
   );
