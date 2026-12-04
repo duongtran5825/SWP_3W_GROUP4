@@ -49,7 +49,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | `POST` | `/api/v1/roles` | `Bearer JWT` · `role.create` | Tạo vai trò mới và gán danh sách quyền |
 | `GET` | `/api/v1/roles/:id` | `Bearer JWT` · `role.read` | Xem chi tiết vai trò theo ID |
 | `PUT` | `/api/v1/roles/:id` | `Bearer JWT` · `role.update` | Cập nhật tên/mô tả và danh sách quyền của vai trò |
-| `DELETE` | `/api/v1/roles/:id` | `Bearer JWT` · `role.delete` | Xóa vai trò (không xóa role hệ thống, role mặc định hoặc role đang có tài khoản) |
+| `DELETE` | `/api/v1/roles/:id` | `Bearer JWT` · `role.delete` | Xóa vai trò (không xóa role hệ thống hoặc role đang có tài khoản) |
 | `PATCH` | `/api/v1/roles/:id/default` | `Bearer JWT` · `role.update` | Đặt làm vai trò mặc định khi tự đăng ký |
 | `GET` | `/api/v1/permissions` | `Bearer JWT` · `role.read` | Lấy danh sách quyền nhóm theo module cho ma trận phân quyền (Màn 8 – Task S1-29) |
 

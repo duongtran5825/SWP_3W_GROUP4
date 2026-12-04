@@ -1279,7 +1279,7 @@
       "delete": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
         "summary": "Xóa vai trò (Màn 8)",
-        "description": "Xóa vai trò không phải vai trò hệ thống (`isSystem = false`), không phải vai trò mặc định (`isDefault = false`) và không có tài khoản nào đang sử dụng (`userCount = 0`). Yêu cầu quyền: `role.delete`.",
+        "description": "Xóa vai trò không phải vai trò hệ thống (`isSystem = false`) và không có tài khoản nào đang sử dụng (`userCount = 0`). Yêu cầu quyền: `role.delete`.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -1319,7 +1319,7 @@
             }
           },
           "422": {
-            "description": "Không thể xóa vai trò hệ thống, vai trò mặc định hoặc vai trò đang được gán cho tài khoản",
+            "description": "Không thể xóa vai trò hệ thống hoặc vai trò đang được gán cho tài khoản",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
