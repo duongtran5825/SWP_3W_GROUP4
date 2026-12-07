@@ -4400,7 +4400,8 @@
             "schema": {
               "type": "integer"
             },
-            "description": "Mã buổi học (session ID)"
+            "description": "Mã buổi học ở tương lai (ví dụ session ID = 2 hoặc 25)",
+            "example": 2
           }
         ],
         "requestBody": {

@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '../../common/errors/api-error.js';
 import { sendMail } from '../../common/mail/mailer.js';
 import { logger } from '../../config/logger.js';
-import { env } from '../../config/env.js';
+import { env, isDev } from '../../config/env.js';
 import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { recordAudit } from '../../common/utils/audit.js';
 import { signAccessToken } from '../../common/utils/jwt.js';
@@ -187,21 +187,36 @@ export const requestPasswordReset = async ({ email }) => {
 
   const resetUrl = new URL(PASSWORD_RESET.RESET_PATH, env.APP_BASE_URL);
   resetUrl.searchParams.set('token', token);
+  logger.info({ resetUrl: resetUrl.toString(), token }, 'Dev Mode: Link đặt lại mật khẩu');
   try {
     await sendMail({
       to: user.email,
       subject: 'Đặt lại mật khẩu Sports Center',
-      text: `Mở liên kết sau để đặt lại mật khẩu: ${resetUrl}`,
-      html: `<p>Để đặt lại mật khẩu, mở liên kết sau:</p><p><a href="${resetUrl}">Đặt lại mật khẩu</a></p>`,
+      text: `Chào ${user.fullName || 'bạn'}, mở liên kết sau để đặt lại mật khẩu: ${resetUrl}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f5;">
+          <div style="max-width: 500px; margin: 0 auto; background: white; padding: 24px; border-radius: 8px; border: 1px solid #e4e4e7;">
+            <h2 style="color: #0284c7; margin-top: 0;">Sports Center Management System</h2>
+            <p>Thân gửi <strong>${user.fullName || 'Hội viên'}</strong>,</p>
+            <p>Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản <code>${user.email}</code>.</p>
+            <div style="margin: 24px 0;">
+              <a href="${resetUrl}" style="background-color: #0284c7; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Đặt Lại Mật Khẩu Ngay</a>
+            </div>
+            <p style="font-size: 12px; color: #71717a;">Liên kết này có hiệu lực trong 15 phút. Nếu bạn không yêu cầu, vui lòng bỏ qua email này.</p>
+          </div>
+        </div>
+      `,
       sensitive: true,
     });
   } catch {
-    try {
-      await prisma.password_reset_tokens.deleteMany({ where: { token_hash: tokenHash } });
-    } catch {
-      logger.error({ userId: user.id }, 'Không thể thu hồi token reset khi gửi email thất bại');
+    if (!isDev) {
+      try {
+        await prisma.password_reset_tokens.deleteMany({ where: { token_hash: tokenHash } });
+      } catch {
+        logger.error({ userId: user.id }, 'Không thể thu hồi token reset khi gửi email thất bại');
+      }
+      logger.error({ userId: user.id }, 'Không gửi được email đặt lại mật khẩu');
     }
-    logger.error({ userId: user.id }, 'Không gửi được email đặt lại mật khẩu');
   }
 };
 
