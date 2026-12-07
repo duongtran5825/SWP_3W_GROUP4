@@ -19,10 +19,7 @@ const HOLD_REFRESH_MS = 5000;
 function DetailContent({ item, management }) {
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <PageHeader
-        title={item.name}
-        extra={management && <ManageClassActions item={item} />}
-      />
+      <PageHeader title={item.name} extra={management && <ManageClassActions item={item} />} />
       <ClassOverview item={item} />
       {management ? (
         <>

@@ -114,7 +114,12 @@ export default function UsersPage() {
           </PermissionGate>
         }
       />
-      <UsersTableCard query={usersQuery} columns={columns} roleOptions={roleOptions} table={table} />
+      <UsersTableCard
+        query={usersQuery}
+        columns={columns}
+        roleOptions={roleOptions}
+        table={table}
+      />
       <UserFormModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </>
   );

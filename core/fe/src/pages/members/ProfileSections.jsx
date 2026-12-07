@@ -1,4 +1,17 @@
-import { Alert, Avatar, Button, Card, Col, Empty, Form, Input, Row, Space, Tag, Typography } from 'antd';
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  Col,
+  Empty,
+  Form,
+  Input,
+  Row,
+  Space,
+  Tag,
+  Typography,
+} from 'antd';
 import { generatePath, Link } from 'react-router';
 import { StatusTag } from '@/components/common/StatusTag';
 import { ROUTES, USER_STATUS_META, VALIDATION } from '@/constants';
@@ -48,7 +61,11 @@ export function ProfileSummary({ profile, courseSummary, showCourses }) {
 /** Danh sách các khóa học đã đăng ký hoặc đang chờ thanh toán của hội viên. */
 export function ProfileEnrolledCourses({ courseSummary, loading }) {
   const items = [
-    ...courseSummary.enrolledClasses.map((item) => ({ ...item, badge: 'Đã đăng ký', color: 'green' })),
+    ...courseSummary.enrolledClasses.map((item) => ({
+      ...item,
+      badge: 'Đã đăng ký',
+      color: 'green',
+    })),
     ...courseSummary.pendingClasses.map((item) => ({
       ...item,
       badge: 'Chờ thanh toán',

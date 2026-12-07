@@ -37,7 +37,16 @@ if (fs.existsSync(swaggerPath)) {
 export const app = express();
 
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || env.NODE_ENV === 'development') return callback(null, true);
+      if (env.CORS_ORIGINS.includes(origin)) return callback(null, true);
+      callback(null, false);
+    },
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true }));
 app.use(

@@ -84,10 +84,7 @@ export function ChangePasswordForm() {
           name="confirmPassword"
           label="Nhập lại mật khẩu mới"
           dependencies={['password']}
-          rules={[
-            { required: true, message: 'Nhập lại mật khẩu mới' },
-            validateConfirmPassword,
-          ]}
+          rules={[{ required: true, message: 'Nhập lại mật khẩu mới' }, validateConfirmPassword]}
         >
           <Input.Password autoComplete="new-password" />
         </Form.Item>
