@@ -578,11 +578,19 @@
       "OwnMemberProfileResponse": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "OK" },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
           "data": {
             "allOf": [
-              { "$ref": "#/components/schemas/RegisteredUser" },
+              {
+                "$ref": "#/components/schemas/RegisteredUser"
+              },
               {
                 "type": "object",
                 "properties": {
@@ -643,7 +651,9 @@
       },
       "MemberListItem": {
         "allOf": [
-          { "$ref": "#/components/schemas/User" },
+          {
+            "$ref": "#/components/schemas/User"
+          },
           {
             "type": "object",
             "properties": {
@@ -657,8 +667,14 @@
                 "type": "object",
                 "nullable": true,
                 "properties": {
-                  "id": { "type": "integer", "example": 7 },
-                  "name": { "type": "string", "example": "Yoga cơ bản" }
+                  "id": {
+                    "type": "integer",
+                    "example": 7
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Yoga cơ bản"
+                  }
                 }
               }
             }
@@ -668,13 +684,23 @@
       "MemberListResponse": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "OK" },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
           "data": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/MemberListItem" }
+            "items": {
+              "$ref": "#/components/schemas/MemberListItem"
+            }
           },
-          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
         }
       },
       "UserAccountMutationResponse": {
@@ -1165,7 +1191,7 @@
     "/classes/{id}": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Chi tiết lớp học (Màn S24, S26)",
+        "summary": "Chi tiết lớp học (Màn S24 - Task S1-24 - Kiệt & Task S1-12 - Thái Bảo)",
         "description": "Lấy thông tin lớp và các buổi học. Quản lý có `class.read_all` được xem mọi lớp; hội viên chỉ xem lớp đang mở hoặc lớp mình đã đăng ký.",
         "security": [
           {
@@ -1210,7 +1236,7 @@
       },
       "put": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Cập nhật thông tin lớp học (Màn 12)",
+        "summary": "Cập nhật thông tin lớp học (Màn 12 - Task S1-10 - Thái Bảo)",
         "security": [
           {
             "bearerAuth": []
@@ -1234,7 +1260,7 @@
       },
       "delete": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Hủy lớp học (Màn S25)",
+        "summary": "Hủy lớp học (Màn S25 - Task S1-23 - Kiệt)",
         "security": [
           {
             "bearerAuth": []
@@ -1260,7 +1286,7 @@
     "/classes/{id}/update-preview": {
       "post": {
         "tags": ["Classes (Quản lý lớp học)"],
-        "summary": "Xem trước ảnh hưởng khi cập nhật lịch lớp",
+        "summary": "Xem trước ảnh hưởng khi cập nhật lịch lớp (Task S1-10 - Thái Bảo)",
         "description": "Kiểm tra các ràng buộc lịch và trả số buổi bị huỷ, thêm hoặc thay đổi trước khi lưu. Yêu cầu `class.update` (`PERMISSIONS.CLASS_UPDATE`).",
         "security": [
           {
@@ -1325,7 +1351,7 @@
     "/health": {
       "get": {
         "tags": ["Health (Kiểm tra hệ thống)"],
-        "summary": "Kiểm tra tình trạng Server & Database",
+        "summary": "Kiểm tra tình trạng Server & Database (Hệ thống)",
         "description": "Endpoint công khai để kiểm tra kết nối Express server và MySQL/Prisma (`SELECT 1`).",
         "responses": {
           "200": {
@@ -1344,7 +1370,7 @@
     "/auth/login": {
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
-        "summary": "Đăng nhập tài khoản (Màn 1 - Task S1-01 / UC-UM-11)",
+        "summary": "Đăng nhập tài khoản (Màn 1 - Task S1-01 - Thái Bảo)",
         "description": "Đăng nhập bằng email hoặc số điện thoại và mật khẩu. Có cơ chế giới hạn tốc độ (`authLimiter`) và khóa tạm thời khi nhập sai nhiều lần (`LoginThrottle`), kiểm tra trạng thái tài khoản (`ACTIVE`), kiểm tra xác minh email nếu có email, cấp `accessToken` JWT và ghi audit log `LOGIN`.",
         "requestBody": {
           "required": true,
@@ -1413,7 +1439,7 @@
     "/auth/password-changes": {
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
-        "summary": "Đổi mật khẩu (Màn S20 - Task S1-04 / UC-UM-13)",
+        "summary": "Đổi mật khẩu (Màn S20 - Task S1-04 - Thái Bảo)",
         "description": "Yêu cầu đăng nhập và mật khẩu hiện tại. Mật khẩu mới phải đạt chính sách mật khẩu. Khi đổi thành công, các phiên đăng nhập và token đặt lại mật khẩu chưa sử dụng bị thu hồi; người dùng cần đăng nhập lại.",
         "security": [
           {
@@ -1487,7 +1513,7 @@
     "/auth/me": {
       "get": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
-        "summary": "Nạp hồ sơ và quyền hiện tại (Màn 2 - Task S1-14)",
+        "summary": "Nạp hồ sơ và quyền hiện tại (Màn 2 - Task S1-14 - Kiệt)",
         "description": "Đọc hồ sơ người dùng đã xác thực và nạp lại danh sách permission code từ database. Gọi endpoint này sau khi tải lại ứng dụng để đồng bộ quyền hiện hành; không dùng permission cũ lưu ở client làm nguồn quyết định quyền.",
         "security": [
           {
@@ -1557,7 +1583,7 @@
     "/auth/logout": {
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
-        "summary": "Đăng xuất và thu hồi access token (Màn 2 - Task S1-14)",
+        "summary": "Đăng xuất và thu hồi access token (Màn 2 - Task S1-14 - Kiệt)",
         "description": "Yêu cầu Bearer access token. Tăng tokenVersion của tài khoản để mọi access token đã cấp trước đó không còn được chấp nhận; client cần xóa token đang lưu. Đăng xuất sẽ thu hồi các phiên của tài khoản trên thiết bị khác cùng lúc.",
         "security": [
           {
@@ -1615,7 +1641,7 @@
     "/auth/register": {
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
-        "summary": "Đăng ký tài khoản online (Màn 1 - Task S1-30)",
+        "summary": "Đăng ký tài khoản online (Màn 1 - Task S1-30 - Dương)",
         "description": "Tạo tài khoản hội viên mới với vai trò mặc định (`Role.isDefault = true`), kiểm tra trùng email/SĐT (kể cả đầu `+84`), mã hóa mật khẩu bcrypt và ghi audit log `REGISTER`.",
         "requestBody": {
           "required": true,
@@ -1684,7 +1710,7 @@
     "/members": {
       "get": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
-        "summary": "Tìm kiếm và lọc hội viên (Task S1-18)",
+        "summary": "Tìm kiếm và lọc hội viên (Task S1-18 - Kiệt)",
         "description": "Tìm theo họ tên, email hoặc số điện thoại; lọc theo trạng thái đăng ký khóa. Số điện thoại nhập dạng `+84` được chuẩn hóa để khớp dữ liệu lưu dạng `0`. Yêu cầu quyền `member.read` (`PERMISSIONS.MEMBER_READ`).",
         "security": [
           {
@@ -1697,21 +1723,33 @@
             "in": "query",
             "description": "Số trang (mặc định: 1)",
             "required": false,
-            "schema": { "type": "integer", "default": 1, "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
           },
           {
             "name": "pageSize",
             "in": "query",
             "description": "Số lượng hội viên mỗi trang (mặc định: 10, tối đa: 100)",
             "required": false,
-            "schema": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            }
           },
           {
             "name": "search",
             "in": "query",
             "description": "Từ khóa theo họ tên, email hoặc SĐT; hỗ trợ tìm một phần",
             "required": false,
-            "schema": { "type": "string", "maxLength": 100 }
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
           },
           {
             "name": "courseFilter",
@@ -1729,7 +1767,9 @@
             "description": "Danh sách hội viên và metadata phân trang",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/MemberListResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/MemberListResponse"
+                }
               }
             }
           },
@@ -1737,7 +1777,9 @@
             "description": "Tham số tìm kiếm hoặc bộ lọc không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1745,7 +1787,9 @@
             "description": "Chưa đăng nhập hoặc token không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1753,7 +1797,9 @@
             "description": "Không có quyền `member.read`",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -1763,7 +1809,7 @@
     "/members/me": {
       "get": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
-        "summary": "Xem hồ sơ cá nhân và số khóa đã đăng ký (Màn S20 - Task S1-17)",
+        "summary": "Xem hồ sơ cá nhân và số khóa đã đăng ký (Màn S20 - Task S1-17 - Kiệt)",
         "description": "Lấy thông tin hồ sơ của người dùng đang đăng nhập cùng số lớp đã đăng ký có trạng thái `BOOKED`. Không yêu cầu quyền quản trị; chỉ trả dữ liệu của chính chủ.",
         "security": [
           {
@@ -1815,7 +1861,7 @@
       },
       "patch": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
-        "summary": "Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31)",
+        "summary": "Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31 - Dương)",
         "description": "Người dùng đang đăng nhập tự cập nhật `fullName`, `email`, `phone` (kiểm tra trùng email/SĐT với tài khoản khác) và ghi audit log giá trị cũ/mới.",
         "security": [
           {
@@ -1889,7 +1935,7 @@
     "/members/{id}": {
       "get": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
-        "summary": "Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 - Task S1-32)",
+        "summary": "Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 - Task S1-32 - Dương)",
         "description": "Lấy thông tin chi tiết của một hội viên theo ID kèm danh sách các khóa học hội viên đã đăng ký (`courseEnrollments`). Yêu cầu quyền: `member.read` (`PERMISSIONS.MEMBER_READ`).",
         "security": [
           {
@@ -2119,7 +2165,7 @@
     "/notifications": {
       "get": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-07)",
+        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-07 - Thái Bảo)",
         "description": "Lấy thông báo của người dùng đang đăng nhập, hỗ trợ lọc trạng thái đọc và loại thông báo.",
         "security": [
           {
@@ -2136,7 +2182,7 @@
     "/notifications/read": {
       "patch": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Đánh dấu nhiều thông báo là đã đọc (Màn S21 - Task S1-20)",
+        "summary": "Đánh dấu nhiều thông báo là đã đọc (Màn S21 - Task S1-20 - Kiệt)",
         "description": "Đánh dấu các thông báo thuộc người dùng đang đăng nhập là đã đọc. Nếu có ID không thuộc người dùng hiện tại, trả về 404.",
         "security": [
           {
@@ -2147,7 +2193,9 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/NotificationReadRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/NotificationReadRequest"
+              }
             }
           }
         },
@@ -2156,7 +2204,9 @@
             "description": "Đã đánh dấu các thông báo là đã đọc",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/NotificationReadManyResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationReadManyResponse"
+                }
               }
             }
           },
@@ -2164,7 +2214,9 @@
             "description": "Danh sách ID không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -2172,7 +2224,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -2180,7 +2234,9 @@
             "description": "Không tìm thấy một hoặc nhiều thông báo thuộc tài khoản hiện tại",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -2190,7 +2246,7 @@
     "/notifications/{id}/read": {
       "patch": {
         "tags": ["Notifications (Thông báo)"],
-        "summary": "Đánh dấu một thông báo đã đọc (Màn S21 - Task S1-20)",
+        "summary": "Đánh dấu một thông báo đã đọc (Màn S21 - Task S1-20 - Kiệt)",
         "description": "Đánh dấu thông báo thuộc người dùng đang đăng nhập là đã đọc. Gọi lại không làm thay đổi thời điểm đọc đã ghi nhận.",
         "security": [
           {
@@ -2212,7 +2268,9 @@
             "description": "Đã đánh dấu thông báo đã đọc",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/NotificationReadResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationReadResponse"
+                }
               }
             }
           },
@@ -2220,7 +2278,9 @@
             "description": "ID thông báo không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -2228,7 +2288,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -2236,7 +2298,9 @@
             "description": "Không tìm thấy thông báo thuộc tài khoản hiện tại",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -2246,7 +2310,7 @@
     "/users": {
       "get": {
         "tags": ["Users (Quản lý tài khoản)"],
-        "summary": "Danh sách tài khoản (Màn 8 - Task S1-28)",
+        "summary": "Danh sách tài khoản (Màn 8 - Task S1-28 - Dương)",
         "description": "Lấy danh sách người dùng trong hệ thống có hỗ trợ phân trang, lọc theo vai trò (`roleId`), trạng thái tài khoản (`status`), và tìm kiếm từ khóa (`search`: email, họ tên, số điện thoại). Yêu cầu quyền: `user.read` (`PERMISSIONS.USER_READ`).",
         "security": [
           {
@@ -2341,7 +2405,7 @@
       },
       "post": {
         "tags": ["Users (Quản lý tài khoản)"],
-        "summary": "Tạo tài khoản nhân viên (Màn 8 - Task S1-02)",
+        "summary": "Tạo tài khoản nhân viên (Màn 8 - Task S1-02 - Thái Bảo)",
         "description": "Tạo tài khoản nhân viên mới, gán vai trò theo `roleId`, kiểm tra trùng email/SĐT, mã hóa mật khẩu và ghi audit log. Yêu cầu quyền `user.create`.",
         "security": [
           {
@@ -2415,7 +2479,7 @@
     "/users/{id}/status": {
       "patch": {
         "tags": ["Users (Quản lý tài khoản)"],
-        "summary": "Khóa hoặc kích hoạt tài khoản (Màn 8 - Task S1-15)",
+        "summary": "Khóa hoặc kích hoạt tài khoản (Màn 8 - Task S1-15 - Kiệt)",
         "description": "Cập nhật trạng thái tài khoản. Khi khóa tài khoản, các request mới bị từ chối; tokenVersion tăng để thu hồi phiên hiện tại. Không thể tự khóa tài khoản đang đăng nhập. Yêu cầu quyền `user.delete` (`PERMISSIONS.USER_DELETE`).",
         "security": [
           {
@@ -2517,7 +2581,7 @@
     "/users/{id}/role": {
       "patch": {
         "tags": ["Users (Quản lý tài khoản)"],
-        "summary": "Đổi vai trò tài khoản (Màn 8 - Task S1-15)",
+        "summary": "Đổi vai trò tài khoản (Màn 8 - Task S1-15 - Kiệt)",
         "description": "Gán vai trò hiện có cho tài khoản và tăng tokenVersion để phiên cũ phải đăng nhập lại với quyền mới. Ghi audit log `ASSIGN_ROLE`. Yêu cầu quyền `user.assign_role` (`PERMISSIONS.USER_ASSIGN_ROLE`).",
         "security": [
           {
@@ -2609,7 +2673,7 @@
     "/roles": {
       "get": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Danh sách Vai trò (Màn 8 - Task S1-29)",
+        "summary": "Danh sách Vai trò (Màn 8 - Task S1-29 - Dương)",
         "description": "Lấy toàn bộ danh sách các Vai trò (`Role`) trong hệ thống kèm theo danh sách mã quyền (`permissionCodes`) và số lượng tài khoản (`userCount`). Yêu cầu quyền: `role.read`.",
         "security": [
           {
@@ -2651,7 +2715,7 @@
       },
       "post": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Tạo vai trò mới và gán quyền (Màn 8)",
+        "summary": "Tạo vai trò mới và gán quyền (Màn 8 - Task S1-03 - Thái Bảo)",
         "description": "Tạo mới một vai trò với danh sách `permissionCodes` hợp lệ và ghi audit log `CREATE`. Yêu cầu quyền: `role.create`.",
         "security": [
           {
@@ -2725,7 +2789,7 @@
     "/roles/{id}": {
       "get": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Chi tiết vai trò theo ID (Màn 8)",
+        "summary": "Chi tiết vai trò theo ID (Màn 8 - Task S1-03 - Thái Bảo)",
         "description": "Lấy thông tin chi tiết một vai trò kèm `userCount` và `permissionCodes`. Yêu cầu quyền: `role.read`.",
         "security": [
           {
@@ -2799,7 +2863,7 @@
       },
       "put": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Cập nhật vai trò và danh sách quyền (Màn 8)",
+        "summary": "Cập nhật vai trò và danh sách quyền (Màn 8 - Task S1-03 - Thái Bảo)",
         "description": "Cập nhật `name`, `description` và thay thế toàn bộ `permissionCodes` (nếu truyền lên), đồng thời xóa cache phân quyền của vai trò và ghi audit log. Yêu cầu quyền: `role.update`.",
         "security": [
           {
@@ -2883,7 +2947,7 @@
       },
       "delete": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Xóa vai trò (Màn 8)",
+        "summary": "Xóa vai trò (Màn 8 - Task S1-16 - Kiệt)",
         "description": "Xóa vai trò không phải vai trò hệ thống (`isSystem = false`) và không có tài khoản nào đang sử dụng (`userCount = 0`). Yêu cầu quyền: `role.delete`.",
         "security": [
           {
@@ -2952,7 +3016,7 @@
     "/roles/{id}/default": {
       "patch": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Đặt vai trò mặc định khi tự đăng ký (Màn 8)",
+        "summary": "Đặt vai trò mặc định khi tự đăng ký (Màn 8 - Task S1-16 - Kiệt)",
         "description": "Chuyển `isDefault = true` cho vai trò được chọn và bỏ cờ mặc định ở vai trò trước đó trong một transaction. Yêu cầu quyền: `role.update`.",
         "security": [
           {
@@ -3018,7 +3082,7 @@
     "/permissions": {
       "get": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],
-        "summary": "Ma trận Nhóm Quyền (Màn 8 - Task S1-29)",
+        "summary": "Ma trận Nhóm Quyền (Màn 8 - Task S1-29 - Dương)",
         "description": "Lấy danh sách tất cả các quyền (`Permission`) trong hệ thống được nhóm sẵn theo từng Module để hiển thị ma trận phân quyền trên UI Màn 8. Yêu cầu quyền: `role.read` (`PERMISSIONS.ROLE_READ`).",
         "security": [
           {
@@ -3062,7 +3126,7 @@
     "/rooms": {
       "get": {
         "tags": ["Rooms (Phòng tập)"],
-        "summary": "Danh sách phòng tập",
+        "summary": "Danh sách phòng tập (Màn 13 - Task S1-09 - Thái Bảo)",
         "description": "Lọc phòng theo tên và trạng thái, có phân trang. Yêu cầu quyền `room.read` (`PERMISSIONS.ROOM_READ`).",
         "security": [
           {
@@ -3226,7 +3290,7 @@
     "/settings": {
       "get": {
         "tags": ["Settings (Cấu hình hệ thống)"],
-        "summary": "Đọc tham số vận hành đang dùng theo nhóm (Màn S27 - Task S1-19)",
+        "summary": "Đọc tham số vận hành đang dùng theo nhóm (Màn S27 - Task S1-19 - Kiệt)",
         "description": "Lấy các giá trị cấu hình hiện đang lưu trong hệ thống, kèm nhãn, kiểu dữ liệu, mô tả và nhóm. Yêu cầu quyền `setting.read` (`PERMISSIONS.SETTING_READ`).",
         "security": [
           {
@@ -3318,7 +3382,7 @@
       },
       "put": {
         "tags": ["Settings (Cấu hình hệ thống)"],
-        "summary": "Sửa cấu hình hệ thống (Màn S27 - Task S1-33)",
+        "summary": "Sửa cấu hình hệ thống (Màn S27 - Task S1-33 - Dương)",
         "description": "Cập nhật giá trị một hoặc nhiều cấu hình hệ thống. Backend sẽ tự động validate kiểu dữ liệu và phạm vi giá trị theo từng key cấu hình trước khi lưu và ghi nhật ký Audit Log. Yêu cầu quyền `setting.update` (`PERMISSIONS.SETTING_UPDATE`).",
         "security": [
           {
@@ -3428,7 +3492,7 @@
     "/subjects": {
       "get": {
         "tags": ["Subjects (Bộ môn)"],
-        "summary": "Danh sách bộ môn (Màn 13 - Task S1-35)",
+        "summary": "Danh sách bộ môn (Màn 13 - Task S1-35 - Dương)",
         "description": "Lấy danh sách các bộ môn thể thao với phân trang và lọc theo tên.",
         "security": [
           {
@@ -3446,7 +3510,7 @@
       },
       "post": {
         "tags": ["Subjects (Bộ môn)"],
-        "summary": "Tạo bộ môn mới (Màn 13 - Task S1-35)",
+        "summary": "Tạo bộ môn mới (Màn 13 - Task S1-35 - Dương)",
         "description": "Tạo mới một bộ môn với tên và mô tả.",
         "security": [
           {
@@ -3490,7 +3554,7 @@
     "/subjects/{id}": {
       "put": {
         "tags": ["Subjects (Bộ môn)"],
-        "summary": "Sửa bộ môn (Màn 13 - Task S1-35)",
+        "summary": "Sửa bộ môn (Màn 13 - Task S1-35 - Dương)",
         "description": "Cập nhật thông tin tên, mô tả hoặc trạng thái hoạt động của bộ môn.",
         "security": [
           {
@@ -3542,7 +3606,7 @@
       },
       "delete": {
         "tags": ["Subjects (Bộ môn)"],
-        "summary": "Ngừng hoạt động / Xóa bộ môn (Màn 13 - Task S1-35)",
+        "summary": "Ngừng hoạt động / Xóa bộ môn (Màn 13 - Task S1-35 - Dương)",
         "security": [
           {
             "bearerAuth": []
@@ -3568,7 +3632,7 @@
     "/classes": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Danh sách lớp học (Màn 9, S25 - Task S1-38)",
+        "summary": "Danh sách lớp học (Màn 9, S25 - Task S1-38 - Dương & S1-11 - Thái Bảo)",
         "description": "Lấy danh sách các lớp học. Dùng query parameter `scope=management` cho trang Quản lý lớp (S1-38) hoặc `scope=open` cho danh sách lớp mở.",
         "security": [
           {
@@ -3664,7 +3728,7 @@
       },
       "post": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Tạo khóa học có học phí, cửa sổ đăng ký và lịch buổi (Màn tạo khóa - Task S1-36)",
+        "summary": "Tạo khóa học có học phí, cửa sổ đăng ký và lịch buổi (Màn tạo khóa - Task S1-36 - Dương)",
         "description": "Tạo mới khóa học đầy đủ thông tin: tên, bộ môn, phòng tập, HLV, học phí trọn khóa, sức chứa, cửa sổ mở/đóng đăng ký và lịch tuần. Hệ thống tự sinh danh sách các buổi học.",
         "security": [
           {
@@ -3778,7 +3842,7 @@
     "/payments/invoices/{invoiceId}/cash": {
       "post": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Thu tiền mặt tại quầy cho hóa đơn mới hoặc thu bù phần thiếu (Màn Thu tiền mặt - Task S1-34)",
+        "summary": "Thu tiền mặt tại quầy cho hóa đơn mới hoặc thu bù phần thiếu (Màn Thu tiền mặt - Task S1-34 - Dương)",
         "description": "Lễ tân/Quản lý thu tiền mặt trực tiếp tại quầy cho hóa đơn khóa học mới hoặc hóa đơn online đã chuyển thiếu. Tự động tính phần tiền còn thiếu, tạo giao dịchCOUNTER, chuyển hóa đơn sang PAID và xác nhận khóa học.",
         "security": [
           {
@@ -3812,7 +3876,7 @@
     "/payments": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Lịch sử giao dịch nhận tiền toàn trung tâm (Task S1-34)",
+        "summary": "Lịch sử giao dịch nhận tiền toàn trung tâm (Task S1-34 - Dương)",
         "security": [
           {
             "bearerAuth": []
@@ -3828,7 +3892,7 @@
     "/payments/me": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Lịch sử giao dịch nhận tiền cá nhân",
+        "summary": "Lịch sử giao dịch nhận tiền cá nhân (Task S1-34 - Dương)",
         "security": [
           {
             "bearerAuth": []
@@ -3844,7 +3908,7 @@
     "/classes/{id}/roster": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Chi tiết danh sách học viên của lớp",
+        "summary": "Chi tiết danh sách học viên của lớp (Task S1-12 - Thái Bảo)",
         "description": "Trả danh sách đăng ký, thông tin liên hệ học viên và lịch sử thao tác. Yêu cầu `class.view_roster` hoặc `class.read_all`; HLV phụ trách lớp cũng được phép.",
         "security": [
           {
@@ -3899,7 +3963,7 @@
     "/invoices/me": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Xem danh sách hóa đơn cá nhân (S1-21)",
+        "summary": "Xem danh sách hóa đơn cá nhân (Task S1-21 - Kiệt)",
         "description": "Lấy danh sách các hóa đơn của hội viên đang đăng nhập kèm trạng thái thanh toán và phân trang.",
         "security": [
           {
@@ -3945,7 +4009,7 @@
     "/invoices": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Xem danh sách tất cả hóa đơn (S1-21 - Quản lý / Lễ tân)",
+        "summary": "Xem danh sách tất cả hóa đơn (Task S1-21 - Kiệt)",
         "description": "Lấy danh sách tất cả hóa đơn trong hệ thống có phân trang và lọc theo trạng thái.",
         "security": [
           {
@@ -4001,7 +4065,7 @@
     "/invoices/{id}": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Xem chi tiết hóa đơn và các lần thanh toán (S1-21)",
+        "summary": "Xem chi tiết hóa đơn và các lần thanh toán (Task S1-21 - Kiệt)",
         "description": "Lấy chi tiết hóa đơn, thông tin lớp học/khóa học và lịch sử các lần thanh toán liên quan.",
         "security": [
           {
@@ -4031,7 +4095,7 @@
     "/invoices/{id}/receipt": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Xem dữ liệu bản in biên lai (S1-08)",
+        "summary": "Xem dữ liệu bản in biên lai (Task S1-08 - Thái Bảo)",
         "description": "Lấy dữ liệu biên lai định dạng JSON từ hóa đơn đã thanh toán bao gồm thông tin trung tâm, số tiền và các đợt thanh toán.",
         "security": [
           {
@@ -4061,7 +4125,7 @@
     "/invoices/{id}/receipt.pdf": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Tải file PDF biên lai (S1-08)",
+        "summary": "Tải file PDF biên lai (Task S1-08 - Thái Bảo)",
         "description": "Xuất và tải về file PDF biên lai thanh toán chuẩn cho hóa đơn.",
         "security": [
           {
@@ -4141,6 +4205,227 @@
         "responses": {
           "200": {
             "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/classes/{id}/orders": {
+      "post": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Tạo đơn đăng ký khóa học (Hội viên tự đăng ký hoặc Lễ tân đăng ký hộ) (Task S2-29 - Dương)",
+        "description": "Tạo đơn giữ chỗ khóa học PENDING_PAYMENT. Hội viên đăng ký ONLINE hoặc Lễ tân/Quản lý gửi `memberId` để tạo đơn thu tiền tại quầy (COUNTER).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Mã lớp học có học phí (ví dụ id = 5)",
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "memberId": {
+                    "type": "integer",
+                    "example": 7,
+                    "description": "Mã hội viên (Truyền khi Lễ tân đăng ký hộ)"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": ["ONLINE", "COUNTER"],
+                    "example": "COUNTER"
+                  },
+                  "joinWaitlistWhenFull": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo đơn khóa học và giữ chỗ thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc đã quá hạn đăng ký"
+          },
+          "409": {
+            "description": "Xung đột lịch học hoặc đã có hóa đơn chờ"
+          }
+        }
+      }
+    },
+    "/schedule/teaching": {
+      "get": {
+        "tags": ["Schedule (Lịch tập & Lịch dạy)"],
+        "summary": "Lịch dạy HLV trong tuần (Màn 11 - Task S2-30 - Dương)",
+        "description": "Lấy danh sách các buổi dạy của HLV trong tuần theo ngày bắt đầu tuần `weekStart`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "weekStart",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-07",
+            "description": "Ngày Thứ Hai của tuần theo giờ VN"
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "subjectId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công - Trả về mảng các buổi dạy trong tuần"
+          },
+          "403": {
+            "description": "Chỉ HLV hoặc Quản lý có quyền xem lịch dạy"
+          }
+        }
+      }
+    },
+    "/auth/password-resets": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Yêu cầu gửi link đặt lại mật khẩu tới email (Màn S19 - Task S2-31 - Dương)",
+        "description": "Nhập email để gửi token đặt lại mật khẩu về hòm thư người dùng.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "member1@scms.local"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã gửi yêu cầu đặt lại mật khẩu"
+          }
+        }
+      }
+    },
+    "/auth/password-resets/confirm": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Xác nhận đặt mật khẩu mới bằng Token (Màn S19 - Task S2-31 - Dương)",
+        "description": "Nhập token nhận được từ email và mật khẩu mới để cập nhật mật khẩu mới cho tài khoản.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token", "password"],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "example": "abc123token"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "NewPass@123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đổi mật khẩu thành công"
+          },
+          "400": {
+            "description": "Token không hợp lệ hoặc đã hết hạn"
+          }
+        }
+      }
+    },
+    "/classes/sessions/{id}/cancellation": {
+      "post": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Hủy một buổi học lẻ trong khóa (Màn S26 - Task S2-32 - Dương)",
+        "description": "Quản lý hoặc HLV hủy một buổi học cụ thể. Hệ thống sẽ ghi nhận lý do, cập nhật trạng thái buổi học thành CANCELLED và gửi thông báo tới tất cả học viên trong lớp.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Mã buổi học (session ID)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "example": "HLV bận đột xuất"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã hủy buổi học và thông báo cho học viên"
+          },
+          "400": {
+            "description": "Buổi học đã diễn ra hoặc đã bị hủy"
           }
         }
       }

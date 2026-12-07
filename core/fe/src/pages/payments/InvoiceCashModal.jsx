@@ -106,9 +106,12 @@ export function InvoiceCashModal({ invoiceId, initialInvoice = null, onClose, on
       message.success(resultMessage || 'Đã thu tiền mặt và xác nhận đăng ký khóa học.');
       mutation.reset();
       onPaid?.(data);
-      [QUERY_KEYS.INVOICES, QUERY_KEYS.CLASSES, QUERY_KEYS.MEMBERS, QUERY_KEYS.NOTIFICATIONS].forEach(
-        (queryKey) => queryClient.invalidateQueries({ queryKey }),
-      );
+      [
+        QUERY_KEYS.INVOICES,
+        QUERY_KEYS.CLASSES,
+        QUERY_KEYS.MEMBERS,
+        QUERY_KEYS.NOTIFICATIONS,
+      ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
     },
   });
   const canCollect =

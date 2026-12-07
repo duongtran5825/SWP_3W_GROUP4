@@ -39,7 +39,9 @@
   background: var(--scms-surface);
   color: var(--scms-text);
   box-shadow: var(--scms-panel-shadow);
-  transition: border-color 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
 }
 
 .scms-sprint-home__link:hover {
@@ -117,7 +119,9 @@
   border-radius: 12px;
   background: var(--scms-surface);
   overflow-wrap: anywhere;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .scms-course-row:hover {

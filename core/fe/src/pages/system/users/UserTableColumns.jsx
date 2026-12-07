@@ -24,9 +24,7 @@ export const getUserColumns = ({
     title: 'Vai trò',
     key: 'role',
     render: (_v, user) =>
-      can(PERMISSIONS.USER_ASSIGN_ROLE) &&
-      user.id !== currentUserId &&
-      roleOptions.length > 0 ? (
+      can(PERMISSIONS.USER_ASSIGN_ROLE) && user.id !== currentUserId && roleOptions.length > 0 ? (
         <RoleChangeSelect user={user} options={roleOptions} onChange={onChangeRole} />
       ) : (
         (user.role?.name ?? '—')

@@ -93,9 +93,7 @@ export default function ProfilePage() {
           title={errorNotice.message}
           description={errorNotice.description}
           action={
-            errorNotice.retryable && (
-              <Button onClick={() => profileQuery.refetch()}>Thử lại</Button>
-            )
+            errorNotice.retryable && <Button onClick={() => profileQuery.refetch()}>Thử lại</Button>
           }
         />
       ) : (

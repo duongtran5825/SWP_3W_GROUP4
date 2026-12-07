@@ -96,7 +96,17 @@ export const drainClassEvents = async () => {
 /** Khởi động và trả hàm dừng worker theo vòng đời server. */
 export const startClassEventWorker = () => {
   const tick = () =>
-    drainClassEvents().catch((err) => logger.error({ err }, 'Outbox chưa sẵn sàng'));
+    drainClassEvents().catch((err) => {
+      if (
+        err.code === 'P2039' ||
+        err.message?.includes('ECONNREFUSED') ||
+        err.message?.includes('pool failed to retrieve a connection')
+      ) {
+        logger.debug('Database chưa kết nối, tạm hoãn Outbox worker');
+      } else {
+        logger.error({ err }, 'Outbox chưa sẵn sàng');
+      }
+    });
   const timer = setInterval(tick, CLASS_LIMITS.OUTBOX_INTERVAL_MS);
   timer.unref();
   tick();
