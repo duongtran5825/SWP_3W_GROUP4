@@ -91,3 +91,8 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/enrollments/:id/cancel-preview` | `Bearer JWT` · `class.cancel_self` hoặc `class.enroll_for_member` | Xem số đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến hoàn (Task S2-15) |
 | `POST` | `/api/v1/enrollments/:id/cancel` | `Bearer JWT` · `class.cancel_self` hoặc `class.enroll_for_member` | Hủy đăng ký, ghi nhận giá trị/phí và tạo yêu cầu hoàn để nhân viên xử lý (Task S2-15) |
+
+### 12. Personal Schedule (Lịch cá nhân)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/schedule/me` | `Bearer JWT` · `schedule.view_own` | Lịch tập tuần của hội viên đang đăng nhập, kèm trạng thái điểm danh và điều kiện báo nghỉ (Màn 10 – Task S2-16) |

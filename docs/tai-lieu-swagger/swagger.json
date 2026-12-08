@@ -4902,6 +4902,68 @@
         }
       }
     },
+    "/schedule/me": {
+      "get": {
+        "tags": ["Schedule (Lịch tập & Lịch dạy)"],
+        "summary": "Lịch tập cá nhân theo tuần (Màn 10 - Task S2-16)",
+        "description": "Trả lịch các buổi trong tuần của hội viên đang đăng nhập, kèm thông tin lớp, đăng ký và điểm danh. Với buổi đủ điều kiện, response có hạn báo nghỉ, trạng thái điểm danh, `canExcuse` và `canCancelExcuse`. `weekStart` phải là ngày Thứ Hai theo giờ Việt Nam.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "weekStart",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" },
+            "example": "2026-12-07",
+            "description": "Ngày Thứ Hai của tuần theo giờ Việt Nam"
+          },
+          { "name": "roomId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "coachId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "subjectId", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách buổi tập cá nhân trong tuần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "description": "Buổi học kèm thông tin lớp, phòng, HLV, trạng thái đăng ký và điều kiện báo nghỉ"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "weekStart hoặc bộ lọc không hợp lệ",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền xem lịch cá nhân (`SCHEDULE_VIEW_OWN`)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/schedule/teaching": {
       "get": {
         "tags": ["Schedule (Lịch tập & Lịch dạy)"],
