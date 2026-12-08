@@ -22,6 +22,12 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Nhập JWT Access Token thu được sau khi đăng nhập (ví dụ: Bearer <token>)"
+      },
+      "sepayApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Webhook SePay dùng `Apikey <SEPAY_WEBHOOK_API_KEY>`. Giá trị phải khớp biến môi trường cùng tên của backend."
       }
     },
     "schemas": {
@@ -4404,6 +4410,98 @@
           },
           "400": {
             "description": "Dữ liệu không hợp lệ hoặc trùng lịch"
+          }
+        }
+      }
+    },
+    "/payments/sepay/webhook": {
+      "post": {
+        "tags": ["Payments (Thanh toán & Hóa đơn)"],
+        "summary": "Webhook nhận giao dịch SePay (Task S2-19)",
+        "description": "Xác thực bằng API key riêng của webhook, không dùng JWT. Giao dịch vào được đối chiếu theo mã hóa đơn; giao dịch không khớp, thiếu/thừa tiền hoặc đến muộn được ghi nhật ký và chuyển hàng chờ đối soát. Gọi lặp cùng mã giao dịch là an toàn.",
+        "security": [{ "sepayApiKey": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id", "transferType", "transferAmount"],
+                "properties": {
+                  "id": {
+                    "oneOf": [{ "type": "string" }, { "type": "integer" }],
+                    "description": "Mã giao dịch SePay dùng để chống xử lý lặp"
+                  },
+                  "transferType": {
+                    "type": "string",
+                    "example": "in",
+                    "description": "Loại giao dịch ngân hàng"
+                  },
+                  "transferAmount": { "type": "number", "minimum": 0, "example": 500000 },
+                  "code": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Mã giao dịch hoặc nội dung nhận diện"
+                  },
+                  "content": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Nội dung chuyển khoản có thể chứa mã hóa đơn"
+                  },
+                  "referenceCode": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Mã tham chiếu giao dịch"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã nhận webhook. Status có thể là PROCESSED, NEEDS_REVIEW, IGNORED hoặc DUPLICATE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": ["PROCESSED", "NEEDS_REVIEW", "IGNORED", "DUPLICATE"]
+                        },
+                        "reason": { "type": "string", "nullable": true },
+                        "outcome": { "type": "string", "nullable": true }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload webhook không hợp lệ",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "API key webhook không hợp lệ",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "503": {
+            "description": "Backend chưa cấu hình SEPAY_WEBHOOK_API_KEY",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         }
       }

@@ -136,7 +136,7 @@
 | POST | `/members/:id/booking-unblock` | CLASS_UNBLOCK | `core/be/src/modules/sprint3/sprint3.routes.js` |
 | POST | `/operating-frames` | SETTING_UPDATE | `core/be/src/modules/operating-frame/operating-frame.routes.js` |
 | POST | `/payments/invoices/:invoiceId/cash` | PAYMENT_RECORD_CASH | `core/be/src/modules/payment/payment.routes.js` |
-| POST | `/payments/sepay/webhook` | Xem middleware chung/service | `core/be/src/modules/payment/sepay.routes.js` |
+| POST | `/payments/sepay/webhook` | Public route, header `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` | `core/be/src/modules/payment/sepay.routes.js` |
 | POST | `/reconciliations/:id/accept` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | POST | `/reconciliations/:id/confirm` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | POST | `/reconciliations/:id/contacts` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |

@@ -72,6 +72,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/payments/invoices/:id` | `Bearer JWT` · `invoice.read_own` hoặc `invoice.read_all` | Xem chi tiết hóa đơn và các lần thanh toán; hội viên chỉ xem hóa đơn của mình (Task S1-21) |
+| `POST` | `/api/v1/payments/sepay/webhook` | `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` | Nhận, xác thực và xử lý giao dịch SePay; giao dịch chưa khớp được chuyển đối soát (Task S2-19) |
 
 ### 9. Rooms (Phòng tập)
 | Method | Path | Xác thực / Quyền | Mô tả |
