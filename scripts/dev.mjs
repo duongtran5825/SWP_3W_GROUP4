@@ -8,6 +8,7 @@
  *
  * Tuy chon:  --no-docker  --no-seed  --be-only  --fe-only  --prepare-only
  */
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -18,6 +19,7 @@ import {
   ensureDependencies,
   ensureEnvFile,
   FE_DIR,
+  IS_WINDOWS,
   killTree,
   log,
   ok,
@@ -26,6 +28,14 @@ import {
   spawnPrefixed,
   waitForMysql,
 } from './lib.mjs';
+
+if (IS_WINDOWS) {
+  try {
+    spawnSync('chcp', ['65001'], { stdio: 'ignore' });
+  } catch {
+    // ignore
+  }
+}
 
 const args = new Set(process.argv.slice(2));
 const useDocker = !args.has('--no-docker');

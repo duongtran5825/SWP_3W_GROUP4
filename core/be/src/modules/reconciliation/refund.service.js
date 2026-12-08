@@ -45,6 +45,7 @@ const refundNotice = (userId, amount, key) =>
 const refundableAmount = async (tx, kase) => {
   if (kase.reason === REASON.MEMBER_CLAIM)
     throw ApiError.businessRule('Phiếu báo đã chuyển chưa có tiền được xác nhận để hoàn');
+  if (!kase.invoiceId) return kase.excessAmount ?? kase.amount;
   if (kase.reason === REASON.OVERPAID) {
     // Chưa chấp nhận hoá đơn: hoàn toàn bộ và huỷ hoá đơn; đã chấp nhận: chỉ hoàn phần thừa.
     const invoice = await tx.invoice.findUnique({ where: { id: kase.invoiceId } });
@@ -65,7 +66,7 @@ const refundableAmount = async (tx, kase) => {
 
 /** Hoàn lại toàn bộ khi hoá đơn chưa PAID (thiếu, hoặc thừa chưa chấp nhận): huỷ hoá đơn (BR-3.2). */
 const failUnpaidInvoice = async (tx, kase, actor) => {
-  if (![REASON.UNDERPAID, REASON.OVERPAID].includes(kase.reason)) return;
+  if (![REASON.UNDERPAID, REASON.OVERPAID].includes(kase.reason) || !kase.invoiceId) return;
   const invoice = await lockInvoice(tx, { id: kase.invoiceId });
   if (invoice?.status !== Enums.InvoiceStatus.PENDING) return;
   await tx.invoice.update({
