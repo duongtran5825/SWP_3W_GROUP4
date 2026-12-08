@@ -5014,7 +5014,7 @@
     "/auth/password-resets": {
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
-        "summary": "Yêu cầu gửi link đặt lại mật khẩu tới email (Màn S19 - Task S2-31 - Dương)",
+        "summary": "Gửi link đặt lại mật khẩu tới email (Màn S19 - Task S2-17 / S2-31)",
         "description": "Nhập email để gửi token đặt lại mật khẩu về hòm thư người dùng.",
         "requestBody": {
           "required": true,

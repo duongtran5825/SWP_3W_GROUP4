@@ -27,6 +27,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | --- | --- | --- | --- |
 | `POST` | `/api/v1/auth/login` | Công khai (rate limit & khóa tạm) | Đăng nhập bằng email hoặc SĐT (Màn 1 – Task S1-01 / UC-UM-11) |
 | `POST` | `/api/v1/auth/register` | Công khai (rate limit) | Đăng ký tài khoản hội viên online (Màn 1 – Task S1-30) |
+| `POST` | `/api/v1/auth/password-resets` | Công khai (rate limit; không tiết lộ email có tài khoản hay không) | Gửi link đặt lại mật khẩu tới email (Màn S19 – Task S2-17) |
 
 ### 3. Members (Hội viên & Hồ sơ cá nhân)
 | Method | Path | Xác thực / Quyền | Mô tả |

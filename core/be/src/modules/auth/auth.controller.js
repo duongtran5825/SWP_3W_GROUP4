@@ -1,6 +1,7 @@
 import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
 import { getCodesByRoleId } from '../permission/permission.service.js';
 import * as authService from './auth.service.js';
+import * as passwordResetService from './password-reset.service.js';
 import * as emailVerificationService from './email-verification.service.js';
 import * as supportContactService from './support-contact.service.js';
 import { StatusCodes } from 'http-status-codes';
@@ -47,7 +48,7 @@ export const register = async (req, res) => {
 
 /** Gửi yêu cầu đặt lại mật khẩu với phản hồi không tiết lộ email có tồn tại. */
 export const requestPasswordReset = async (req, res) => {
-  await authService.requestPasswordReset(req.validated.body);
+  await passwordResetService.requestPasswordReset(req.validated.body);
   sendSuccess(res, {
     message: 'Nếu email có tài khoản, hướng dẫn đặt lại sẽ được gửi tới hộp thư đó.',
   });
@@ -55,13 +56,13 @@ export const requestPasswordReset = async (req, res) => {
 
 /** Kiểm tra token trước khi hiển thị biểu mẫu mật khẩu mới. */
 export const validatePasswordReset = async (req, res) => {
-  await authService.validatePasswordReset(req.validated.body.token);
+  await passwordResetService.validatePasswordReset(req.validated.body.token);
   sendSuccess(res, { data: { valid: true }, message: 'Liên kết còn hiệu lực' });
 };
 
 /** Đổi mật khẩu và đánh dấu token đã dùng trong một transaction. */
 export const confirmPasswordReset = async (req, res) => {
-  await authService.confirmPasswordReset(req.validated.body);
+  await passwordResetService.confirmPasswordReset(req.validated.body);
   sendSuccess(res, { message: 'Mật khẩu đã được cập nhật' });
 };
 

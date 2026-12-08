@@ -109,7 +109,7 @@
 | POST | `/auth/email-verifications/confirm` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/login` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/password-changes` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
-| POST | `/auth/password-resets` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
+| POST | `/auth/password-resets` | Public, auth rate limit | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/password-resets/confirm` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/password-resets/validate` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/register` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
