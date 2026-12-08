@@ -62,4 +62,21 @@ router.post(
   controller.confirmPasswordReset,
 );
 
+/** Task S2-35: Xác minh email */
+router.post(
+  '/email-verifications',
+  authLimiter,
+  validate(passwordResetRequestSchema),
+  controller.requestEmailVerification,
+);
+router.post(
+  '/email-verifications/confirm',
+  authLimiter,
+  validate(passwordResetTokenSchema),
+  controller.confirmEmailVerification,
+);
+
+/** Task S2-36: Liên hệ hỗ trợ */
+router.get('/support-contacts', controller.getSupportContacts);
+
 export default router;

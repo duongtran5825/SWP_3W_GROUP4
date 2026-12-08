@@ -1,5 +1,6 @@
 import { PERMISSIONS } from '@scms/shared';
-import { Card, Tabs, Typography } from 'antd';
+import { Card, Tabs } from 'antd';
+import { PageHeader } from '@/components/common/PageHeader';
 import { usePermission } from '@/hooks/usePermission';
 import { CATALOG_RESOURCES } from '@/services/catalog.service';
 import { ResourceCatalogPanel } from './ResourceCatalogPanel';
@@ -40,9 +41,10 @@ export default function ResourceCatalogPage() {
 
   return (
     <>
-      <header className="scms-page-header">
-        <Typography.Title level={2}>Bộ môn và phòng tập</Typography.Title>
-      </header>
+      <PageHeader
+        title="Bộ môn và phòng tập"
+        subtitle="Quản lý danh mục bộ môn, phòng tập và sức chứa phục vụ xếp lịch."
+      />
       <Card>
         <Tabs items={items} />
       </Card>

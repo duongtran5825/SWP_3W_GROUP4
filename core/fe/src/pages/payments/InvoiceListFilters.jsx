@@ -1,4 +1,5 @@
-import { Input, Select } from 'antd';
+import { Select } from 'antd';
+import { SearchInput } from '@/components/common/SearchInput';
 import { INVOICE_STATUS_META } from '@/constants';
 
 const SEARCH_MAX_LENGTH = 100;
@@ -11,9 +12,8 @@ const STATUS_OPTIONS = Object.entries(INVOICE_STATUS_META).map(([value, { label 
 export function InvoiceListFilters({ canReadAll, onSearch, onStatus }) {
   return (
     <div className="scms-invoice-filters">
-      <Input.Search
+      <SearchInput
         aria-label="Tìm hóa đơn"
-        allowClear
         maxLength={SEARCH_MAX_LENGTH}
         placeholder={canReadAll ? 'Tìm theo mã hoặc hội viên' : 'Tìm theo mã hóa đơn'}
         onSearch={(value) => onSearch(value.trim() || undefined)}

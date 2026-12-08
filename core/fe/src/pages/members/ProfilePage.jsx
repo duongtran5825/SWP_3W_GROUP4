@@ -1,83 +1,131 @@
+import { PERMISSIONS } from '@scms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, Card, Form, Input, Spin, Typography } from 'antd';
-import { QUERY_KEYS, VALIDATION } from '@/constants';
+import { Alert, App, Button, Card, Col, Empty, Form, Row, Space } from 'antd';
+import { useEffect } from 'react';
+import { Link } from 'react-router';
+import { PageHeader } from '@/components/common/PageHeader';
+import { QUERY_KEYS, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermission } from '@/hooks/usePermission';
+import { listClasses } from '@/services/class.service';
 import { getOwnProfile, updateOwnProfile } from '@/services/member.service';
 import { useAuthStore } from '@/stores/authStore';
+import { SPACING } from '@/theme/theme';
+import {
+  getApiAvailabilityNotice,
+  getApiOperationErrorMessage,
+  shouldRetryApiQuery,
+} from '@/utils/apiAvailability';
+import { ProfileEnrolledCourses, ProfileForm, ProfileSummary } from './ProfileSections';
+import { resolveProfileCourseSummary } from './profileSummary';
 
-/** Hồ sơ tài khoản hiện tại; email được hiển thị ở chế độ chỉ đọc. */
-export default function ProfilePage() {
+const MEMBER_CLASSES_QUERY = Object.freeze({ page: 1, pageSize: 50, scope: 'open' });
+
+function useProfilePageState(form) {
   const { message } = App.useApp();
-  const { permissions } = useAuth();
+  const { user, permissions } = useAuth();
+  const { can } = usePermission();
   const setProfile = useAuthStore((state) => state.setProfile);
   const client = useQueryClient();
-  const query = useQuery({ queryKey: [...QUERY_KEYS.MEMBERS, 'me'], queryFn: getOwnProfile });
+  const showCourses = can(PERMISSIONS.CLASS_READ) && !can(PERMISSIONS.CLASS_READ_ALL);
+  const queryKey = [...QUERY_KEYS.MEMBERS, 'me', user?.id];
+  const profileQuery = useQuery({
+    queryKey,
+    queryFn: getOwnProfile,
+    retry: shouldRetryApiQuery,
+  });
+  const classesQuery = useQuery({
+    queryKey: [...QUERY_KEYS.CLASSES, 'profile-summary', user?.id],
+    queryFn: () => listClasses(MEMBER_CLASSES_QUERY),
+    enabled: showCourses,
+    retry: shouldRetryApiQuery,
+  });
+  const profile = profileQuery.data?.data;
   const mutation = useMutation({
     mutationFn: updateOwnProfile,
-    onSuccess: async ({ data }) => {
+    onSuccess: async ({ data, message: resultMessage }) => {
       setProfile({ user: data, permissions });
-      client.setQueryData([...QUERY_KEYS.MEMBERS, 'me'], { success: true, data });
+      client.setQueryData(queryKey, { success: true, data });
       await client.invalidateQueries({ queryKey: QUERY_KEYS.ME });
-      void message.success('Đã cập nhật hồ sơ');
+      void message.success(resultMessage || 'Đã cập nhật hồ sơ');
+    },
+    onError: (error) => {
+      form.setFields(error.toFormFields());
+      void message.error(getApiOperationErrorMessage(error, 'cập nhật hồ sơ'));
     },
   });
+  useEffect(() => {
+    if (profile) form.setFieldsValue(profile);
+  }, [form, profile]);
+  const courseSummary = resolveProfileCourseSummary(profile, classesQuery.data?.data);
+  return { profileQuery, classesQuery, profile, mutation, showCourses, courseSummary };
+}
+
+/** Hồ sơ tài khoản hiện tại, cập nhật thông tin và số khóa học đã đăng ký (S1-45, S1-46). */
+export default function ProfilePage() {
+  const [form] = Form.useForm();
+  const { profileQuery, classesQuery, profile, mutation, showCourses, courseSummary } =
+    useProfilePageState(form);
+
+  const errorNotice = profileQuery.isError
+    ? getApiAvailabilityNotice(profileQuery.error, 'Hồ sơ cá nhân')
+    : null;
+
   return (
     <>
-      <header className="scms-page-header">
-        <Typography.Title level={2}>Hồ sơ cá nhân</Typography.Title>
-      </header>
-      <Card style={{ maxWidth: 720 }}>
-        {query.isPending && <Spin tip="Đang tải hồ sơ…" />}
-        {query.isError && (
-          <Alert
-            type="error"
-            showIcon
-            title="Không tải được hồ sơ"
-            description={query.error.message}
-            action={<Button onClick={() => query.refetch()}>Thử lại</Button>}
-          />
-        )}
-        {query.data?.data && (
-          <Form
-            layout="vertical"
-            initialValues={query.data.data}
-            disabled={mutation.isPending}
-            onFinish={({ fullName, phone }) =>
-              mutation.mutate({ fullName: fullName.trim(), phone: phone?.trim() || null })
-            }
-          >
-            <Form.Item
-              name="fullName"
-              label="Họ và tên"
-              rules={[
-                {
-                  required: true,
-                  whitespace: true,
-                  min: VALIDATION.NAME_MIN_LENGTH,
-                  max: VALIDATION.NAME_MAX_LENGTH,
-                  message: 'Nhập họ tên hợp lệ',
-                },
-              ]}
-            >
-              <Input autoComplete="name" />
-            </Form.Item>
-            <Form.Item name="email" label="Email">
-              <Input disabled />
-            </Form.Item>
-            <Form.Item
-              name="phone"
-              label="Số điện thoại"
-              rules={[{ pattern: VALIDATION.PHONE_PATTERN, message: 'Nhập số điện thoại hợp lệ' }]}
-            >
-              <Input autoComplete="tel" inputMode="tel" />
-            </Form.Item>
-            {mutation.error && <Alert type="error" showIcon title={mutation.error.message} />}
-            <Button type="primary" htmlType="submit" loading={mutation.isPending}>
-              Lưu thay đổi
-            </Button>
-          </Form>
-        )}
-      </Card>
+      <PageHeader
+        title="Hồ sơ cá nhân"
+        subtitle={
+          showCourses
+            ? 'Thông tin tài khoản và số khóa học bạn đã đăng ký'
+            : 'Thông tin tài khoản cá nhân'
+        }
+        extra={
+          <Link to={ROUTES.CHANGE_PASSWORD}>
+            <Button>Đổi mật khẩu</Button>
+          </Link>
+        }
+      />
+      {errorNotice ? (
+        <Alert
+          type={errorNotice.type}
+          showIcon
+          title={errorNotice.message}
+          description={errorNotice.description}
+          action={
+            errorNotice.retryable && <Button onClick={() => profileQuery.refetch()}>Thử lại</Button>
+          }
+        />
+      ) : (
+        <Row gutter={[SPACING.LG, SPACING.LG]}>
+          <Col xs={24} lg={8}>
+            {profileQuery.isPending ? (
+              <Card loading />
+            ) : profile ? (
+              <ProfileSummary
+                profile={profile}
+                courseSummary={courseSummary}
+                showCourses={showCourses}
+              />
+            ) : (
+              <Empty description="Không tìm thấy hồ sơ tài khoản." />
+            )}
+          </Col>
+          <Col xs={24} lg={16}>
+            {profile && (
+              <Space orientation="vertical" size={SPACING.LG} className="scms-full-width">
+                <ProfileForm form={form} profile={profile} mutation={mutation} />
+                {showCourses && (
+                  <ProfileEnrolledCourses
+                    courseSummary={courseSummary}
+                    loading={classesQuery.isPending}
+                  />
+                )}
+              </Space>
+            )}
+          </Col>
+        </Row>
+      )}
     </>
   );
 }

@@ -2,14 +2,22 @@ import { Router } from 'express';
 import { HEALTH_PATH } from './constants/index.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import classRoutes from './modules/class/class.routes.js';
+import courseOrderRoutes from './modules/course-order/course-order.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
 import memberRoutes from './modules/member/member.routes.js';
 import notificationRoutes from './modules/notification/notification.routes.js';
+import invoiceRoutes from './modules/payment/invoice.routes.js';
 import paymentRoutes from './modules/payment/payment.routes.js';
 import permissionRoutes from './modules/permission/permission.routes.js';
+import {
+  reconciliationRoutes,
+  refundRoutes,
+} from './modules/reconciliation/reconciliation.routes.js';
 import roleRoutes from './modules/role/role.routes.js';
 import roomRoutes from './modules/room/room.routes.js';
+import scheduleRoutes from './modules/schedule/schedule.routes.js';
 import settingRoutes from './modules/setting/setting.routes.js';
+import sprint3Routes from './modules/sprint3/sprint3.routes.js';
 import subjectRoutes from './modules/subject/subject.routes.js';
 import userRoutes from './modules/user/user.routes.js';
 
@@ -18,6 +26,7 @@ const router = Router();
 router.use(HEALTH_PATH, healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/classes', classRoutes);
+router.use('/invoices', invoiceRoutes);
 router.use('/members', memberRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/users', userRoutes);
@@ -27,5 +36,10 @@ router.use('/rooms', roomRoutes);
 router.use('/settings', settingRoutes);
 router.use('/subjects', subjectRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/reconciliations', reconciliationRoutes);
+router.use('/refunds', refundRoutes);
+router.use('/schedule', scheduleRoutes);
+router.use('/', courseOrderRoutes);
+router.use('/', sprint3Routes);
 
 export default router;

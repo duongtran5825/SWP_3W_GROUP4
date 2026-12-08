@@ -1,7 +1,9 @@
-import { ArrowLeftOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ClockCircleOutlined, DollarOutlined } from '@ant-design/icons';
+import { PERMISSIONS } from '@scms/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Descriptions, Empty, Flex, Typography } from 'antd';
-import { Link, useParams } from 'react-router';
+import { useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 import { PageLoading } from '@/components/common/PageLoading';
 import {
   INVOICE_CHANNEL,
@@ -14,6 +16,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { getInvoice } from '@/services/payment.service';
 import { formatCurrency, formatDateTime } from '@/utils/format';
+import { canCollectCash } from '@/utils/invoice';
+import { InvoiceCashModal } from './InvoiceCashModal';
 import { canIssueReceipt, invoiceDeadline, invoiceLabel } from './invoiceDetails';
 import InvoiceEnrollment from './InvoiceEnrollment';
 import InvoicePaymentHistory from './InvoicePaymentHistory';
@@ -79,8 +83,12 @@ function InvoiceAmount({ invoice }) {
   );
 }
 
-function InvoiceDetails({ invoice, viewerId }) {
+function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
   const { can } = usePermission();
+  const showCash = canCollectCash({
+    invoice,
+    canRecordCash: can(PERMISSIONS.PAYMENT_RECORD_CASH),
+  });
   return (
     <>
       <header className="scms-page-header">
@@ -91,11 +99,26 @@ function InvoiceDetails({ invoice, viewerId }) {
               <InvoiceStatusTag status={invoice.status} />
             </div>
           </Flex>
-          {canIssueReceipt({ invoice, viewerId, can }) && (
-            <InvoiceReceiptActions key={invoice.id} invoice={invoice} viewerId={viewerId} />
-          )}
+          <Flex gap="small" wrap>
+            {showCash && (
+              <Button type="primary" icon={<DollarOutlined />} onClick={onCollectCash}>
+                Thu tiền mặt
+              </Button>
+            )}
+            {canIssueReceipt({ invoice, viewerId, can }) && (
+              <InvoiceReceiptActions key={invoice.id} invoice={invoice} viewerId={viewerId} />
+            )}
+          </Flex>
         </Flex>
       </header>
+      {cashCollected && invoice.status === INVOICE_STATUS.PAID && (
+        <Alert
+          type="success"
+          showIcon
+          title="Đã thu tiền mặt và xác nhận đăng ký khóa học"
+          description="Trạng thái hóa đơn, lịch sử thanh toán và đăng ký khóa học liên quan đã được cập nhật."
+        />
+      )}
       <div className="scms-invoice-summary">
         <div className="scms-invoice-summary__payment">
           <InvoiceAmount invoice={invoice} />
@@ -109,7 +132,7 @@ function InvoiceDetails({ invoice, viewerId }) {
   );
 }
 
-function InvoiceContent({ query, viewerId }) {
+function InvoiceContent({ query, viewerId, cashCollected, onCollectCash }) {
   if (query.isPending) return <PageLoading />;
   if (query.isError) {
     return (
@@ -124,21 +147,32 @@ function InvoiceContent({ query, viewerId }) {
   }
   const invoice = query.data?.data;
   if (!invoice) return <Empty description="Không tìm thấy hóa đơn" />;
-  return <InvoiceDetails invoice={invoice} viewerId={viewerId} />;
+  return (
+    <InvoiceDetails
+      invoice={invoice}
+      viewerId={viewerId}
+      cashCollected={cashCollected}
+      onCollectCash={() => onCollectCash(invoice)}
+    />
+  );
 }
 
-/** Xem hóa đơn và hạn gốc do máy chủ cung cấp, cùng đăng ký và các lần thanh toán. */
+/** Xem hóa đơn, thu tiền mặt tại quầy và kiểm tra kết quả đăng ký khóa học (S1-55, S1-57). */
 export default function InvoiceDetailPage() {
   const { invoiceId } = useParams();
+  const location = useLocation();
   const id = Number(invoiceId);
   const validId = /^\d+$/.test(invoiceId) && Number.isSafeInteger(id) && id > 0;
   const { user } = useAuth();
+  const [cashInvoice, setCashInvoice] = useState(null);
+  const [cashCollected, setCashCollected] = useState(Boolean(location.state?.cashCollected));
   const query = useQuery({
     queryKey: [...QUERY_KEYS.INVOICES, 'detail', user?.id, id],
     queryFn: ({ signal }) => getInvoice(id, signal),
     enabled: validId,
     refetchInterval: ({ state }) => (canRefresh(state.data?.data) ? REFRESH_INTERVAL_MS : false),
   });
+
   return (
     <div className="scms-invoice-page">
       <div>
@@ -148,10 +182,25 @@ export default function InvoiceDetailPage() {
         </Link>
       </div>
       {validId ? (
-        <InvoiceContent query={query} viewerId={user?.id} />
+        <InvoiceContent
+          query={query}
+          viewerId={user?.id}
+          cashCollected={cashCollected}
+          onCollectCash={setCashInvoice}
+        />
       ) : (
         <Empty description="Mã hóa đơn không hợp lệ" />
       )}
+      <InvoiceCashModal
+        invoiceId={cashInvoice?.id}
+        initialInvoice={cashInvoice}
+        onClose={() => setCashInvoice(null)}
+        onPaid={() => {
+          setCashInvoice(null);
+          setCashCollected(true);
+          query.refetch();
+        }}
+      />
     </div>
   );
 }

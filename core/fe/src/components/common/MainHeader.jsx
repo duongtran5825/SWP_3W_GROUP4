@@ -10,6 +10,7 @@ import { Link } from 'react-router';
 import { env } from '@/config/env';
 import { ROUTES } from '@/constants';
 import { AccountMenu } from './AccountMenu';
+import { NotificationBell } from './NotificationBell';
 import { ThemeSelector } from './ThemeSelector';
 
 const getCurrentArea = (items, selectedKey) =>
@@ -123,6 +124,7 @@ export function MainHeader({
         </Flex>
         <Flex className="scms-header-actions" align="center" gap={8}>
           <ThemeSelector />
+          <NotificationBell />
           <AccountMenu user={user} onNavigate={onNavigate} onLogout={onLogout} />
         </Flex>
       </div>
