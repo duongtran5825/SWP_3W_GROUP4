@@ -10,6 +10,10 @@ export const getInvoice = (invoiceId, signal) => http.get(`/invoices/${invoiceId
 /** Thu tiền mặt tại quầy cho hóa đơn khóa học hoặc thu bù phần còn thiếu (S1-34, S1-55). */
 export const collectCash = (invoiceId) => http.post(`/payments/invoices/${invoiceId}/cash`);
 
+/** Gửi thông tin chuyển khoản để nhân viên đối soát. */
+export const claimInvoiceTransfer = (invoiceId, values) =>
+  http.post(`/invoices/${invoiceId}/claims`, values);
+
 /** Lịch sử các khoản nhận tiền theo quyền xem toàn trung tâm hoặc chính chủ. */
 export const listPayments = (params, { own = false, signal } = {}) =>
   http.get(own ? '/payments/me' : '/payments', { params, signal });
