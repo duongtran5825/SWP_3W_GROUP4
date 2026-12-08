@@ -85,3 +85,9 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/classes/:id` | `Bearer JWT` · `class.read` hoặc `class.read_all` | Chi tiết lớp, bộ môn/phòng/HLV, lịch buổi, đăng ký, chỗ còn lại và điều kiện của người xem (Màn S24 – Task S1-24) |
 | `DELETE` | `/api/v1/classes/:id` | `Bearer JWT` · `class.delete` | Hủy lớp, các buổi/lượt đăng ký liên quan, xử lý bồi hoàn và thông báo hội viên (Màn S25 – Task S1-23) |
+
+### 11. Course Enrollment Cancellation (Hủy đăng ký khóa học)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/enrollments/:id/cancel-preview` | `Bearer JWT` · `class.cancel_self` hoặc `class.enroll_for_member` | Xem số đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến hoàn (Task S2-15) |
+| `POST` | `/api/v1/enrollments/:id/cancel` | `Bearer JWT` · `class.cancel_self` hoặc `class.enroll_for_member` | Hủy đăng ký, ghi nhận giá trị/phí và tạo yêu cầu hoàn để nhân viên xử lý (Task S2-15) |

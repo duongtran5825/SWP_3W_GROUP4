@@ -41,7 +41,7 @@
 | GET | `/course-cancellations/me` | INVOICE_READ_OWN, SCHEDULE_VIEW_OWN, CLASS_CANCEL_SELF | `core/be/src/modules/cancellation-history/cancellation-history.routes.js` |
 | GET | `/course-ratings/coaches` | COURSE_RATING_MODERATE | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/course-summaries` | COURSE_SUMMARY_MANAGE_ASSIGNED, COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
-| GET | `/enrollments/:id/cancel-preview` | Xem middleware chung/service | `core/be/src/modules/cancellation/cancellation.routes.js` |
+| GET | `/enrollments/:id/cancel-preview` | CLASS_CANCEL_SELF, CLASS_ENROLL_FOR_MEMBER | `core/be/src/modules/cancellation/cancellation.routes.js` |
 | GET | `/enrollments/:id/change-preview` | Xem middleware chung/service | `core/be/src/modules/purchase-change/purchase-change.routes.js` |
 | GET | `/health` | Xem middleware chung/service | `core/be/src/modules/health/health.routes.js` |
 | GET | `/invoices` | INVOICE_READ_ALL | `core/be/src/modules/payment/invoice.routes.js` |
@@ -127,7 +127,7 @@
 | POST | `/classes/sessions/:id/cancellation` | CLASS_DELETE | `core/be/src/modules/sprint3/sprint3.routes.js` |
 | POST | `/classes/sessions/:id/excuse` | CLASS_CANCEL_SELF, CLASS_ENROLL_FOR_MEMBER | `core/be/src/modules/attendance/attendance-excuse.routes.js` |
 | POST | `/classes/sessions/:id/reschedule-preview` | CLASS_UPDATE | `core/be/src/modules/sprint3/sprint3.routes.js` |
-| POST | `/enrollments/:id/cancel` | Xem middleware chung/service | `core/be/src/modules/cancellation/cancellation.routes.js` |
+| POST | `/enrollments/:id/cancel` | CLASS_CANCEL_SELF, CLASS_ENROLL_FOR_MEMBER | `core/be/src/modules/cancellation/cancellation.routes.js` |
 | POST | `/enrollments/:id/change` | Xem middleware chung/service | `core/be/src/modules/purchase-change/purchase-change.routes.js` |
 | POST | `/invoices/:id/apply-credit` | PAYMENT_CHECKOUT, PAYMENT_RECORD_CASH | `core/be/src/modules/credit/credit.routes.js` |
 | POST | `/invoices/:id/claims` | PAYMENT_CHECKOUT | `core/be/src/modules/payment/invoice.routes.js` |

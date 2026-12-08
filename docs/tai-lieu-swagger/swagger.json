@@ -1310,6 +1310,176 @@
     }
   ],
   "paths": {
+    "/enrollments/{id}/cancel-preview": {
+      "get": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Xem trước hủy khóa đã thanh toán (Task S2-15)",
+        "description": "Tính số tiền đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến yêu cầu hoàn. Chỉ áp dụng cho đăng ký khóa đã thanh toán còn buổi chưa diễn ra. Hội viên thao tác trên đăng ký của mình; nhân viên cần quyền xử lý đăng ký hộ.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Số tiền dự kiến khi hủy khóa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "paidAmount": { "type": "integer", "example": 1200000 },
+                        "remainingValue": { "type": "integer", "example": 800000 },
+                        "fee": { "type": "integer", "example": 80000 },
+                        "refundAmount": { "type": "integer", "example": 720000 },
+                        "beforeStart": { "type": "boolean", "example": false }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đăng ký không hợp lệ hoặc không còn buổi chưa diễn ra",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Không có quyền hủy đăng ký này",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đăng ký",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Đăng ký không còn hợp lệ để hủy hoặc đang có thay đổi chờ xử lý",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/enrollments/{id}/cancel": {
+      "post": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Hủy khóa đã thanh toán và tạo yêu cầu hoàn (Task S2-15)",
+        "description": "Hủy đăng ký khóa học, ghi nhận giá trị còn lại và phí hủy, tạo yêu cầu hoàn tiền cho phần được hoàn, lưu lịch sử và nhả chỗ cho danh sách chờ. Phí hủy lấy từ cấu hình hệ thống; hủy trước buổi đầu tiên không tính phí. Không hỗ trợ ghi số tiền hoàn vào số dư.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "settlement": { "type": "string", "enum": ["REFUND"], "default": "REFUND" },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Lý do yêu cầu hoàn (không bắt buộc)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã hủy đăng ký và tạo yêu cầu hoàn nếu số tiền hoàn lớn hơn 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Đã hủy khóa học" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer" },
+                        "kind": { "type": "string", "example": "CANCEL_COURSE" },
+                        "paidAmount": { "type": "integer" },
+                        "remainingValue": { "type": "integer" },
+                        "fee": { "type": "integer" },
+                        "difference": {
+                          "type": "integer",
+                          "description": "Giá trị âm của khoản hoàn"
+                        },
+                        "settlement": { "type": "string", "enum": ["NONE", "REFUND"] },
+                        "refundId": { "type": "integer", "nullable": true },
+                        "refundCode": { "type": "string", "nullable": true }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ hoặc đăng ký không thể hủy",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Không có quyền hủy đăng ký này",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đăng ký",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Đăng ký không còn hợp lệ để hủy hoặc đang có thay đổi chờ xử lý",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/classes/{id}": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
