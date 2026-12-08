@@ -97,3 +97,9 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/schedule/me` | `Bearer JWT` · `schedule.view_own` | Lịch tập tuần của hội viên đang đăng nhập, kèm trạng thái điểm danh và điều kiện báo nghỉ (Màn 10 – Task S2-16) |
+
+### 13. Session Rescheduling (Đổi giờ buổi học)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/classes/sessions/:id/reschedule-preview` | `Bearer JWT` · `class.update` | Kiểm tra khung giờ, tài nguyên và lịch trùng trước khi đổi (Task S2-18) |
+| `PATCH` | `/api/v1/classes/sessions/:id` | `Bearer JWT` · `class.update` | Đổi giờ buổi học tương lai, ghi lịch sử và gửi thông báo hội viên (Màn S26 – Task S2-18) |

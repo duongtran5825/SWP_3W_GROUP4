@@ -5076,6 +5076,186 @@
         }
       }
     },
+    "/classes/sessions/{id}": {
+      "patch": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Đổi giờ một buổi học (Màn S26 - Task S2-18)",
+        "description": "Đổi giờ buổi học sắp diễn ra sau khi kiểm tra thời gian báo trước, khung vận hành, phòng/HLV và lịch trùng của hội viên. Thành công sẽ ghi lịch sử và thông báo hội viên.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 },
+            "description": "Mã buổi học"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["startAt", "endAt"],
+                "additionalProperties": false,
+                "properties": {
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Giờ bắt đầu ISO 8601 có timezone",
+                    "example": "2026-12-10T09:00:00+07:00"
+                  },
+                  "endAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Giờ kết thúc ISO 8601 có timezone, phải sau startAt",
+                    "example": "2026-12-10T10:00:00+07:00"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Đã đổi giờ buổi học và thông báo hội viên" },
+          "400": {
+            "description": "Thời gian không hợp lệ hoặc vi phạm thời gian báo trước",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền cập nhật lớp (`CLASS_UPDATE`)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy buổi học",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Xung đột lịch với hội viên hoặc tài nguyên",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/classes/sessions/{id}/reschedule-preview": {
+      "post": {
+        "tags": ["Classes (Khóa/Lớp học)"],
+        "summary": "Xem trước đổi giờ một buổi học (Task S2-18)",
+        "description": "Kiểm tra thời gian báo trước, khung vận hành, phòng/HLV và hội viên bị trùng lịch mà chưa thay đổi dữ liệu.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 },
+            "description": "Mã buổi học"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["startAt", "endAt"],
+                "additionalProperties": false,
+                "properties": {
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-10T09:00:00+07:00"
+                  },
+                  "endAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-10T10:00:00+07:00"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả kiểm tra lịch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "enrolledCount": { "type": "integer", "example": 8 },
+                        "conflicts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "memberId": { "type": "integer" },
+                              "fullName": { "type": "string" },
+                              "className": { "type": "string" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Thời gian không hợp lệ hoặc vi phạm thời gian báo trước",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền cập nhật lớp (`CLASS_UPDATE`)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy buổi học",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "409": {
+            "description": "Xung đột lịch với hội viên hoặc tài nguyên",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/classes/sessions/{id}/cancellation": {
       "post": {
         "tags": ["Classes (Khóa/Lớp học)"],
