@@ -633,6 +633,34 @@
           }
         }
       },
+      "PaymentHistoryItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 75 },
+          "invoiceId": { "type": "integer", "example": 42 },
+          "provider": { "type": "string", "example": "SEPAY" },
+          "requestedAmount": { "type": "integer", "example": 500000 },
+          "receivedAmount": { "type": "integer", "example": 500000 },
+          "reference": { "type": "string", "nullable": true },
+          "paidAt": { "type": "string", "format": "date-time" },
+          "actorId": { "type": "integer", "nullable": true },
+          "invoice": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer" },
+              "code": { "type": "string" },
+              "status": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+              "user": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "integer" },
+                  "fullName": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      },
       "UserListResponse": {
         "type": "object",
         "properties": {
@@ -4606,15 +4634,91 @@
     "/payments": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Lịch sử giao dịch nhận tiền toàn trung tâm (Task S1-34 - Dương)",
+        "summary": "Lịch sử giao dịch nhận tiền toàn trung tâm (Task S2-20 - Kiệt / S1-34 - Dương)",
+        "description": "Chỉ tài khoản có `PAYMENT_READ_ALL` được truy vấn. Có thể lọc theo hội viên, trạng thái/kênh hóa đơn, mã hóa đơn và thời gian nhận tiền.",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 20 }
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1 },
+            "description": "Lọc hội viên; chỉ áp dụng với quyền PAYMENT_READ_ALL"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+            "description": "Trạng thái hóa đơn"
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ONLINE", "COUNTER"] }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Tìm theo mã hóa đơn"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Thời điểm nhận tiền từ"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Thời điểm nhận tiền đến"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Lịch sử giao dịch phân trang, mới nhất trước",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/PaymentHistoryItem" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền PAYMENT_READ_ALL",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         }
       }
@@ -4622,15 +4726,85 @@
     "/payments/me": {
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Lịch sử giao dịch nhận tiền cá nhân (Task S1-34 - Dương)",
+        "summary": "Lịch sử giao dịch nhận tiền cá nhân (Màn 18 - Task S2-20 - Kiệt / S1-34 - Dương)",
+        "description": "Luôn giới hạn theo tài khoản đang đăng nhập, kể cả khi người gọi có PAYMENT_READ_ALL. Hỗ trợ lọc theo trạng thái/kênh hóa đơn, mã hóa đơn và thời gian nhận tiền.",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 20 }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+            "description": "Trạng thái hóa đơn"
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ONLINE", "COUNTER"] }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Tìm theo mã hóa đơn"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Thời điểm nhận tiền từ"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Thời điểm nhận tiền đến"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Lịch sử giao dịch của tài khoản đang đăng nhập, phân trang mới nhất trước",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/PaymentHistoryItem" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền PAYMENT_READ_OWN hoặc PAYMENT_READ_ALL",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
           }
         }
       }
