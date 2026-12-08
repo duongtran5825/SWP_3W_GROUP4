@@ -3063,6 +3063,61 @@
         }
       }
     },
+    "/reports/export": {
+      "get": {
+        "tags": ["Reports (Báo cáo)"],
+        "summary": "Xuất tệp báo cáo doanh thu (UC-RPT-01 - S2-21)",
+        "description": "Tạo CSV, XLSX hoặc PDF phía máy chủ từ bộ lọc đã chọn. Yêu cầu quyền REPORT_VIEW; tuần bắt đầu thứ Hai theo múi giờ Việt Nam. Báo cáo tổng kết khoá dùng endpoint và quyền riêng.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "quarter", "year"],
+              "default": "day"
+            }
+          },
+          {
+            "name": "compare",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["previous"] },
+            "description": "So với khoảng liền trước có cùng số ngày"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["csv", "xlsx", "pdf"], "default": "xlsx" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tệp báo cáo; tên và MIME type phụ thuộc format",
+            "content": {
+              "text/csv": {},
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            }
+          },
+          "400": { "description": "Bộ lọc không hợp lệ hoặc vượt giới hạn cấu hình" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền REPORT_VIEW" }
+        }
+      }
+    },
     "/roles": {
       "get": {
         "tags": ["Roles & Permissions (Vai trò & Phân quyền)"],

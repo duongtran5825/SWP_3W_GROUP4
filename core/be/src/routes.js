@@ -10,6 +10,7 @@ import notificationRoutes from './modules/notification/notification.routes.js';
 import invoiceRoutes from './modules/payment/invoice.routes.js';
 import paymentRoutes from './modules/payment/payment.routes.js';
 import permissionRoutes from './modules/permission/permission.routes.js';
+import reportRoutes from './modules/report/report.routes.js';
 import {
   reconciliationRoutes,
   refundRoutes,
@@ -34,6 +35,7 @@ router.use('/notifications', notificationRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
 router.use('/permissions', permissionRoutes);
+router.use('/reports', reportRoutes);
 router.use('/rooms', roomRoutes);
 router.use('/settings', settingRoutes);
 router.use('/subjects', subjectRoutes);

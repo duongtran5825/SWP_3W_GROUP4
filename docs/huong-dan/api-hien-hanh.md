@@ -78,7 +78,7 @@
 | GET | `/reports/course-summaries/export` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/reports/course-summaries/filters` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/reports/dashboard` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
-| GET | `/reports/export` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
+| GET | `/reports/export` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/members` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/members/export` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/revenue` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
