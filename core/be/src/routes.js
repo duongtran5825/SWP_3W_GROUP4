@@ -9,6 +9,10 @@ import notificationRoutes from './modules/notification/notification.routes.js';
 import invoiceRoutes from './modules/payment/invoice.routes.js';
 import paymentRoutes from './modules/payment/payment.routes.js';
 import permissionRoutes from './modules/permission/permission.routes.js';
+import {
+  reconciliationRoutes,
+  refundRoutes,
+} from './modules/reconciliation/reconciliation.routes.js';
 import roleRoutes from './modules/role/role.routes.js';
 import roomRoutes from './modules/room/room.routes.js';
 import scheduleRoutes from './modules/schedule/schedule.routes.js';
@@ -32,6 +36,8 @@ router.use('/rooms', roomRoutes);
 router.use('/settings', settingRoutes);
 router.use('/subjects', subjectRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/reconciliations', reconciliationRoutes);
+router.use('/refunds', refundRoutes);
 router.use('/schedule', scheduleRoutes);
 router.use('/', courseOrderRoutes);
 router.use('/', sprint3Routes);

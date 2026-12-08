@@ -1,6 +1,9 @@
 import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
 import { getCodesByRoleId } from '../permission/permission.service.js';
 import * as authService from './auth.service.js';
+import * as emailVerificationService from './email-verification.service.js';
+import * as supportContactService from './support-contact.service.js';
+import { StatusCodes } from 'http-status-codes';
 
 /** Trả hồ sơ và danh sách quyền mới nhất từ database cho phiên hiện tại. */
 export const me = async (req, res) => {
@@ -61,3 +64,22 @@ export const confirmPasswordReset = async (req, res) => {
   await authService.confirmPasswordReset(req.validated.body);
   sendSuccess(res, { message: 'Mật khẩu đã được cập nhật' });
 };
+
+/** POST /auth/email-verifications */
+export const requestEmailVerification = async (req, res) => {
+  await emailVerificationService.requestVerification(req.validated.body);
+  sendSuccess(res, {
+    message: 'Nếu email tồn tại và chưa xác minh, chúng tôi đã gửi liên kết xác minh.',
+    status: StatusCodes.ACCEPTED,
+  });
+};
+
+/** POST /auth/email-verifications/confirm */
+export const confirmEmailVerification = async (req, res) => {
+  const data = await emailVerificationService.confirmVerification(req.validated.body);
+  sendSuccess(res, { data, message: 'Xác minh email thành công' });
+};
+
+/** GET /auth/support-contacts */
+export const getSupportContacts = async (_req, res) =>
+  sendSuccess(res, { data: await supportContactService.getSupportContacts() });

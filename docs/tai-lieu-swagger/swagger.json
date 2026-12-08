@@ -4430,6 +4430,188 @@
           }
         }
       }
+    },
+    "/payments/invoices/expiry": {
+      "post": {
+        "tags": ["Invoices (Hóa đơn)"],
+        "summary": "Xử lý hết hạn hóa đơn, nhả chỗ và chuyển tiền đã nhận sang đối soát (Task S2-33 - Dương)",
+        "description": "Chạy kiểm tra và xử lý các hóa đơn PENDING đã quá hạn thanh toán (`expiresAt`). Hệ thống sẽ nhả chỗ giữ của khóa học và chuyển khoản tiền đã nhận (nếu có) sang phiếu đối soát hoàn tiền.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đã quét và xử lý thành công số hóa đơn hết hạn"
+          }
+        }
+      }
+    },
+    "/reconciliations/{id}/refund": {
+      "post": {
+        "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
+        "summary": "Yêu cầu hoàn tiền cho phiếu đối soát (Màn S30 - Task S2-34 - Dương)",
+        "description": "Tạo yêu cầu hoàn tiền cho phiếu đối soát (chuyển thừa, chuyển lặp, quá hạn chuyển bù). Yêu cầu chuyển trạng thái sang REFUND_PENDING chờ kế toán chuyển tiền.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Mã phiếu đối soát chưa hoàn tiền (nhập case ID = 4 với số tiền đúng 500000)",
+            "example": 4
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "example": 500000
+                  },
+                  "reason": {
+                    "type": "string",
+                    "example": "Hoàn tiền chuyển thừa"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã tạo yêu cầu hoàn tiền thành công"
+          }
+        }
+      }
+    },
+    "/refunds/{id}/complete": {
+      "post": {
+        "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
+        "summary": "Xác nhận đã chuyển tiền hoàn hoàn tất (Màn S30 - Task S2-34 - Dương)",
+        "description": "Nhập mã giao dịch ngân hàng reference để xác nhận đã chuyển trả tiền hoàn cho khách hàng.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Mã yêu cầu hoàn tiền (refund ID)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reference"],
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "example": "FT261207998811"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Xác nhận hoàn tiền hoàn tất thành công"
+          }
+        }
+      }
+    },
+    "/auth/email-verifications": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Yêu cầu gửi lại email xác minh tài khoản (Màn 1, S19 - Task S2-35 - Dương)",
+        "description": "Gửi lại email có chứa link xác minh tài khoản cho người dùng vừa đăng ký.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "member20@scms.local"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã gửi yêu cầu email xác minh"
+          }
+        }
+      }
+    },
+    "/auth/email-verifications/confirm": {
+      "post": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Xác nhận token email thành công (Màn 1, S19 - Task S2-35 - Dương)",
+        "description": "Xác nhận token gửi qua link email để kích hoạt cờ `emailVerifiedAt` cho tài khoản.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "example": "token_xac_minh_abc123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Xác minh email thành công"
+          }
+        }
+      }
+    },
+    "/auth/support-contacts": {
+      "get": {
+        "tags": ["Auth (Xác thực & Đăng ký)"],
+        "summary": "Xem thông tin liên hệ hỗ trợ khi không nhận được email (Màn S19 - Task S2-36 - Dương)",
+        "description": "Trả về hotline, email hỗ trợ và địa chỉ trung tâm khi người dùng cần hỗ trợ thủ công.",
+        "responses": {
+          "200": {
+            "description": "Trả về thông tin liên hệ hỗ trợ"
+          }
+        }
+      }
     }
   }
 }
