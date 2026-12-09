@@ -50,8 +50,8 @@ const loadRows = async ({ start, end }, groupBy) => {
   return groupReportRows(payments, refunds, groupBy);
 };
 
-/** Cùng builder cho dữ liệu doanh thu dùng trong tệp xuất, không tính số liệu ở client. */
-export const buildReportExport = async (query) => {
+/** Dữ liệu doanh thu theo kỳ; API xem trước và mọi định dạng xuất dùng chung phép tính. */
+export const buildRevenueReport = async (query) => {
   const range = await assertRange(query);
   const current = await loadRows(range, query.groupBy);
   if (!query.compare) return current;
@@ -62,6 +62,9 @@ export const buildReportExport = async (query) => {
   const previous = await loadRows({ start: previousStart, end: previousEnd }, query.groupBy);
   return current.map((row, index) => ({ ...row, previousNet: previous[index]?.net ?? 0 }));
 };
+
+/** @deprecated Dùng buildRevenueReport để tên builder phản ánh cả API và tệp xuất. */
+export const buildReportExport = buildRevenueReport;
 
 const columns = [
   { header: 'Kỳ', key: 'period' },
@@ -74,7 +77,7 @@ const csvCell = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
 
 /** Tạo nội dung file theo định dạng đã xác thực. */
 export const createReportFile = async (query) => {
-  const rows = await buildReportExport(query);
+  const rows = await buildRevenueReport(query);
   if (query.format === 'csv') {
     return {
       mime: 'text/csv; charset=utf-8',

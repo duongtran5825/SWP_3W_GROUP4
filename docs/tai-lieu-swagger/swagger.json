@@ -3095,11 +3095,54 @@
         }
       }
     },
+    "/reports/revenue": {
+      "get": {
+        "tags": ["Reports (Báo cáo)"],
+        "summary": "Doanh thu theo thời gian (UC-RPT-02 - S3-22)",
+        "description": "Trả tiền thu, tiền hoàn và doanh thu thuần theo ngày, tuần, tháng, quý hoặc năm. Tuần bắt đầu thứ Hai theo múi giờ Việt Nam.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "quarter", "year"],
+              "default": "day"
+            }
+          },
+          {
+            "name": "compare",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["previous"] },
+            "description": "So với khoảng liền trước có cùng số ngày"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Các kỳ doanh thu với tiền thu, tiền hoàn và doanh thu thuần" },
+          "400": { "description": "Bộ lọc không hợp lệ hoặc vượt giới hạn cấu hình" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền REPORT_VIEW" }
+        }
+      }
+    },
     "/reports/export": {
       "get": {
         "tags": ["Reports (Báo cáo)"],
         "summary": "Xuất tệp báo cáo doanh thu (UC-RPT-01 - S2-21)",
-        "description": "Tạo CSV, XLSX hoặc PDF phía máy chủ từ bộ lọc đã chọn. Yêu cầu quyền REPORT_VIEW; tuần bắt đầu thứ Hai theo múi giờ Việt Nam. Báo cáo tổng kết khoá dùng endpoint và quyền riêng.",
+        "description": "Xuất dữ liệu theo nhóm ngày, tuần, tháng, quý hoặc năm thành CSV, XLSX hoặc PDF. Dùng cùng cách tính với GET /reports/revenue. Yêu cầu quyền REPORT_VIEW; tuần bắt đầu thứ Hai theo múi giờ Việt Nam. Báo cáo tổng kết khoá dùng endpoint và quyền riêng.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -6136,6 +6179,116 @@
           "200": {
             "description": "Chấp nhận tiền thừa thành công"
           }
+        }
+      }
+    },
+    "/me/course-results": {
+      "get": {
+        "tags": ["Course summaries (Tổng kết khóa học)"],
+        "summary": "Hội viên xem kết quả khóa đã công bố (màn S38 - S3-21)",
+        "description": "Chỉ trả các kết quả thuộc hội viên đang đăng nhập; tổng kết nháp hoặc đã mở lại không xuất hiện.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách kết quả khóa học đã công bố" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền course_summary.read_own" }
+        }
+      }
+    },
+    "/me/course-results/{id}/pdf": {
+      "get": {
+        "tags": ["Course summaries (Tổng kết khóa học)"],
+        "summary": "Tải phiếu kết quả khóa học PDF của hội viên (S3-21)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phiếu PDF dựa trên snapshot đã công bố",
+            "content": { "application/pdf": {} }
+          },
+          "404": { "description": "Không có kết quả này trong hồ sơ hội viên" }
+        }
+      }
+    },
+    "/coaches": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Danh sách và tìm HLV công khai (UC-UM-23 - S3-19)",
+        "description": "Trả danh sách HLV đang hoạt động theo bộ môn, phân trang. Thông tin liên hệ chỉ xuất hiện khi HLV cho phép công khai.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "subjectId", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách HLV và hồ sơ công khai" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền coach_profile.read" }
+        }
+      }
+    },
+    "/coaches/subjects": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Danh sách bộ môn HLV đang dạy (S3-19)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Danh sách bộ môn đang hoạt động có HLV" }
+        }
+      }
+    },
+    "/coaches/{id}": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Xem hồ sơ HLV (màn S35, UC-UM-23 - S3-19)",
+        "description": "Trả chuyên môn, kinh nghiệm và chứng chỉ. Email, điện thoại, Zalo chỉ trả khi HLV bật công khai liên hệ.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Hồ sơ HLV công khai" },
+          "404": { "description": "Không tìm thấy HLV đang hoạt động" }
+        }
+      }
+    },
+    "/coaches/{id}/avatar": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Tải ảnh đại diện HLV (S3-19)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ảnh JPEG hoặc PNG",
+            "content": { "image/jpeg": {}, "image/png": {} }
+          },
+          "404": { "description": "Không có ảnh đại diện" }
         }
       }
     }

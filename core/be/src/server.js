@@ -6,12 +6,14 @@ import { prisma } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { startClassEventWorker } from './modules/class/class-event.service.js';
+import { startCourseCompletionWorker } from './modules/course-summary/course-completion.job.js';
 
 const server = app.listen(env.PORT, () => {
   logger.info(`API san sang tai http://localhost:${env.PORT}${env.API_PREFIX} (${env.NODE_ENV})`);
   logger.info(`Swagger UI san sang tai http://localhost:${env.PORT}/docs (${env.NODE_ENV})`);
 });
 const stopClassEventWorker = startClassEventWorker();
+const stopCourseCompletionWorker = startCourseCompletionWorker();
 
 /**
  * Tat server nhe nhang: ngung nhan request moi, dong ket noi DB.
@@ -20,6 +22,7 @@ const stopClassEventWorker = startClassEventWorker();
 const shutdown = async (signal) => {
   logger.info({ signal }, 'Dang tat server...');
   stopClassEventWorker();
+  stopCourseCompletionWorker();
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);
