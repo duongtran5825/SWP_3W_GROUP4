@@ -86,9 +86,39 @@
   break-inside: avoid;
 }
 
+.scms-qr-panel {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.scms-qr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.scms-qr-hint {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.scms-qr-countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
 @media (max-width: 767px) {
   .scms-invoice-summary,
-  .scms-invoice-filters {
+  .scms-invoice-filters,
+  .scms-qr-panel {
     grid-template-columns: minmax(0, 1fr);
   }
 }

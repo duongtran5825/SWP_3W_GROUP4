@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { ArrowLeftOutlined, ClockCircleOutlined, DollarOutlined } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -84,7 +85,14 @@ function InvoiceAmount({ invoice }) {
   );
 }
 
-function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
+function InvoiceDetails({
+  invoice,
+  viewerId,
+  cashCollected,
+  isChecking,
+  onRefresh,
+  onCollectCash,
+}) {
   const { can } = usePermission();
   const showCash = canCollectCash({
     invoice,
@@ -128,7 +136,14 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
         </div>
         <InvoiceSummary invoice={invoice} />
       </div>
-      {invoice.userId === viewerId && <InvoicePaymentInfo key={invoice.id} invoice={invoice} />}
+      {invoice.userId === viewerId && (
+        <InvoicePaymentInfo
+          key={invoice.id}
+          invoice={invoice}
+          isChecking={isChecking}
+          onRefresh={onRefresh}
+        />
+      )}
       <InvoicePaymentHistory payments={invoice.payments ?? []} currency={invoice.currency} />
     </>
   );
@@ -154,6 +169,8 @@ function InvoiceContent({ query, viewerId, cashCollected, onCollectCash }) {
       invoice={invoice}
       viewerId={viewerId}
       cashCollected={cashCollected}
+      isChecking={query.isFetching}
+      onRefresh={() => query.refetch()}
       onCollectCash={() => onCollectCash(invoice)}
     />
   );

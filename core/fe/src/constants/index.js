@@ -59,6 +59,8 @@ export const QUERY_KEYS = Object.freeze({
   MEMBERSHIP_PLANS: ['membership-plans'],
   SCHEDULE: ['schedule'],
   AUDIT_LOGS: ['audit-logs'],
+  RECONCILIATIONS: ['reconciliations'],
+  RECONCILIATION_SUMMARY: ['reconciliation-summary'],
 });
 
 export const HTTP_STATUS = Object.freeze({
@@ -89,6 +91,7 @@ export const VALIDATION = Object.freeze({
   NAME_MIN_LENGTH: 2,
   NAME_MAX_LENGTH: 100,
   DESCRIPTION_MAX_LENGTH: 500,
+  PAYMENT_REFERENCE_MAX_LENGTH: 100,
   PHONE_PATTERN: /^(0|\+84)\d{9}$/,
 });
 

@@ -10,6 +10,7 @@ import {
   CalendarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
+  ReconciliationOutlined,
   SafetyOutlined,
   ScheduleOutlined,
   SettingOutlined,
@@ -29,6 +30,7 @@ const ClassEditorPage = lazy(() => import('@/pages/courses/ClassEditorPage'));
 const ResourceCatalogPage = lazy(() => import('@/pages/courses/ResourceCatalogPage'));
 const InvoiceListPage = lazy(() => import('@/pages/payments/InvoiceListPage'));
 const InvoiceDetailPage = lazy(() => import('@/pages/payments/InvoiceDetailPage'));
+const ReconciliationPage = lazy(() => import('@/pages/reconciliation/ReconciliationPage'));
 const MemberListPage = lazy(() => import('@/pages/members/MemberListPage'));
 const UsersPage = lazy(() => import('@/pages/system/users/UsersPage'));
 const RolesPage = lazy(() => import('@/pages/system/roles/RolesPage'));
@@ -115,6 +117,12 @@ export const routeRegistry = [
     path: ROUTES.INVOICE_DETAIL,
     element: <InvoiceDetailPage />,
     permission: invoiceRead,
+  },
+  {
+    path: ROUTES.RECONCILIATION,
+    element: <ReconciliationPage />,
+    permission: P.PAYMENT_RECONCILE,
+    menu: { label: 'Đối soát thanh toán', icon: <ReconciliationOutlined />, group: GROUP_FINANCE },
   },
   {
     path: ROUTES.SYSTEM_USERS,
