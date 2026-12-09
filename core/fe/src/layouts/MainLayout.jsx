@@ -1,6 +1,7 @@
 import { Layout } from 'antd';
 import { Suspense, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
+import { EmailVerificationBanner } from '@/components/common/EmailVerificationBanner';
 import { MainHeader, MainSidebar } from '@/components/common/MainHeader';
 import { PageLoading } from '@/components/common/PageLoading';
 import { env } from '@/config/env';
@@ -55,6 +56,7 @@ export function MainLayout() {
           <main
             className={`scms-app-content__inner ${isDashboard ? 'scms-dashboard-workspace' : ''}`}
           >
+            <EmailVerificationBanner user={user} />
             <Suspense fallback={<PageLoading />}>
               <Outlet />
             </Suspense>

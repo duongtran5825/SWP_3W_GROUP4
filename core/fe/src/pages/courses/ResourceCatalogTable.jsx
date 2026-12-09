@@ -62,6 +62,7 @@ export function ResourceCatalogTable({
     <>
       <div className="scms-responsive-table__desktop">
         <Table
+          className="scms-data-table"
           rowKey="id"
           columns={columns}
           dataSource={items}

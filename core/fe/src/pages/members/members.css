@@ -92,3 +92,16 @@
     width: 100%;
   }
 }
+
+.scms-profile-course-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--scms-border-soft);
+}
+
+.scms-profile-course-item:last-child {
+  border-bottom: 0;
+}

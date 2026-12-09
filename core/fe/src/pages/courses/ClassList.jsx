@@ -61,26 +61,30 @@ export function ClassList({ management = false }) {
           )
         }
       />
-      <div className="scms-sprint-toolbar">
-        <ClassListFilters management={management} query={filters} onFilter={onFilter} />
-        {query.data?.meta && (
-          <Typography.Text type="secondary">{query.data.meta.total} lớp</Typography.Text>
+      <div className="scms-class-list-panel">
+        <div className="scms-class-list-toolbar">
+          <ClassListFilters management={management} query={filters} onFilter={onFilter} />
+          {query.data?.meta && (
+            <Typography.Text className="scms-class-results">
+              {query.data.meta.total} lớp học phù hợp
+            </Typography.Text>
+          )}
+        </div>
+        {filters.isError && !query.isError && (
+          <Alert
+            type="warning"
+            title="Không tải được bộ môn"
+            action={<Button onClick={() => filters.refetch()}>Thử lại</Button>}
+          />
         )}
+        <ClassQueryState query={query}>
+          {management ? (
+            <ManageClassTable {...listProps} loading={query.isFetching} />
+          ) : (
+            <OpenClassCards {...listProps} />
+          )}
+        </ClassQueryState>
       </div>
-      {filters.isError && !query.isError && (
-        <Alert
-          type="warning"
-          title="Không tải được bộ môn"
-          action={<Button onClick={() => filters.refetch()}>Thử lại</Button>}
-        />
-      )}
-      <ClassQueryState query={query}>
-        {management ? (
-          <ManageClassTable {...listProps} loading={query.isFetching} />
-        ) : (
-          <OpenClassCards {...listProps} />
-        )}
-      </ClassQueryState>
     </Space>
   );
 }

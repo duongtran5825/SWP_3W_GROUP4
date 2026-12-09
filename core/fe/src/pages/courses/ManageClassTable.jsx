@@ -35,8 +35,9 @@ const columns = [
 export function ManageClassTable({ items, meta, params, onPage, loading }) {
   return (
     <>
-      <div className="scms-responsive-table__desktop">
+      <Card className="scms-data-card scms-responsive-table__desktop">
         <Table
+          className="scms-data-table"
           rowKey="id"
           size="middle"
           columns={columns}
@@ -53,7 +54,7 @@ export function ManageClassTable({ items, meta, params, onPage, loading }) {
             onChange: onPage,
           }}
         />
-      </div>
+      </Card>
       <div className="scms-mobile-records">
         {items.length
           ? items.map((item) => (

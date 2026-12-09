@@ -1,8 +1,8 @@
 :root {
-  font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+  font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
   --scms-control-height: 44px;
-  --scms-control-radius: 8px;
-  --scms-card-radius: 12px;
+  --scms-control-radius: 10px;
+  --scms-card-radius: 16px;
   --scms-page-width: 1440px;
 }
 
@@ -14,10 +14,10 @@ body,
 }
 
 .ant-layout-header.scms-main-header {
-  height: 64px;
+  height: 76px;
   color: var(--scms-text);
   background: var(--scms-surface);
-  border-bottom: 1px solid var(--scms-border);
+  border-bottom: 1px solid var(--scms-border-soft);
   box-shadow: none;
 }
 
@@ -30,8 +30,14 @@ body,
   margin-inline: auto;
 }
 
-.scms-page-header {
-  margin-bottom: 20px;
+.scms-page-header:not(.scms-plans-heading .scms-page-header) {
+  min-height: 144px;
+  margin-bottom: 24px;
+  padding: clamp(24px, 2.8vw, 36px);
+  background: linear-gradient(110deg, var(--scms-surface) 65%, var(--scms-surface-soft));
+  border: 1px solid var(--scms-border);
+  border-radius: 26px;
+  box-shadow: var(--scms-panel-shadow);
 }
 
 .scms-page-header .ant-typography,
@@ -42,6 +48,36 @@ body,
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -0.02em;
+}
+
+.scms-page-header h2.ant-typography {
+  margin-bottom: 6px;
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font-size: clamp(27px, 2.7vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.scms-page-header__copy {
+  max-width: 800px;
+}
+
+.scms-page-header__eyebrow {
+  padding: 5px 10px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border: 1px solid var(--scms-blue-border);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+
+.scms-page-header .ant-typography-secondary {
+  max-width: 700px;
+  color: var(--scms-muted);
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .ant-card {
@@ -99,10 +135,24 @@ body,
 }
 
 .ant-btn {
-  min-height: 40px;
+  min-height: var(--scms-control-height);
   border-radius: var(--scms-control-radius);
-  font-weight: 550;
+  font-weight: 600;
   box-shadow: none;
+}
+
+.ant-btn-primary:not(:disabled) {
+  background: var(--scms-action);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.ant-btn-primary:not(:disabled):hover {
+  background: var(--scms-action-hover);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--scms-action) 17%, transparent);
+  transform: translateY(-1px);
 }
 
 .ant-input,
@@ -124,4 +174,28 @@ body,
   color: var(--scms-muted);
   background: transparent;
   border-top: 1px solid var(--scms-border-soft);
+}
+
+:where(a, button, input, [role='button']):focus-visible {
+  outline: 3px solid var(--scms-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .scms-page-header:not(.scms-plans-heading .scms-page-header) {
+    min-height: 0;
+    margin-bottom: 16px !important;
+    padding: 22px;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-btn-primary:not(:disabled) {
+    transition: none;
+  }
+
+  .ant-btn-primary:not(:disabled):hover {
+    transform: none;
+  }
 }
