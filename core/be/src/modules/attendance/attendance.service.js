@@ -10,22 +10,26 @@ import {
   writeScheduleAudit,
 } from '../../common/utils/schedule-transaction.js';
 import { Enums, prisma } from '../../config/db.js';
-import { AUDIT_ACTIONS, TIME } from '../../constants/index.js';
+import { AUDIT_ACTIONS, ENTITIES, TIME } from '../../constants/index.js';
 import * as settings from '../setting/setting.service.js';
 import { refreshNoShowBlock } from './no-show.service.js';
 
-/** Check-in ghi nhận hội viên đến trung tâm; quyền học vẫn theo đăng ký khóa đã thanh toán. */
+/** UC-AT-01: ghi nhận hội viên ACTIVE đến quầy và lưu cảnh báo theo BR-23. */
 export const checkIn = (memberId, actor) =>
   withScheduleTransaction(async (db) => {
-    const member = await db.user.findUnique({ where: { id: memberId } });
+    const member = await db.user.findFirst({
+      where: { id: memberId, role: { isDefault: true } },
+      select: { status: true },
+    });
     if (!member) throw ApiError.notFound('Không tìm thấy hội viên');
     if (member.status !== Enums.UserStatus.ACTIVE) throw ApiError.businessRule('Tài khoản bị khóa');
-    const courses = await db.classEnrollment.count({
+    const booking = await db.classEnrollment.findFirst({
       where: {
         memberId,
         status: Enums.EnrollmentStatus.BOOKED,
         gymClass: { status: { in: [Enums.ClassStatus.OPEN, Enums.ClassStatus.CLOSED] } },
       },
+      select: { id: true },
     });
     const result = await db.checkIn.create({
       data: {
@@ -33,12 +37,12 @@ export const checkIn = (memberId, actor) =>
         actorId: actor.id,
         kind: Enums.CheckInKind.GENERAL,
         code: randomUUID(),
-        warning: courses ? null : 'Hội viên chưa có khóa học đang đăng ký',
+        warning: booking ? null : 'Hội viên chưa có khóa học đang đăng ký',
       },
     });
     await writeScheduleAudit(db, actor, {
       action: AUDIT_ACTIONS.CREATE,
-      entity: 'CheckIn',
+      entity: ENTITIES.CHECK_IN,
       entityId: result.id,
       meta: { memberId, warning: result.warning },
     });
