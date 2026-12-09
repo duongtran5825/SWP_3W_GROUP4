@@ -1,27 +1,22 @@
 import { ERROR_CODES } from '@scms/shared';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
+import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { env } from '../../config/env.js';
 import { TIME } from '../../constants/index.js';
-import { sendSuccess } from '../../common/utils/api-response.js';
-import { findUsableToken } from './email-token.service.js';
-import { Enums } from '../../config/db.js';
 import * as controller from './auth.controller.js';
 import {
-  loginSchema,
-  registerSchema,
   changePasswordSchema,
-  requestEmailVerificationSchema,
-  confirmEmailVerificationSchema,
-  requestPasswordResetSchema,
-  confirmPasswordResetSchema,
+  loginSchema,
+  passwordResetConfirmSchema,
+  passwordResetRequestSchema,
+  passwordResetTokenSchema,
+  registerSchema,
 } from './auth.validation.js';
 
 const router = Router();
 
-// Chong brute-force: gioi han rieng cho login/register
 const authLimiter = rateLimit({
   windowMs: env.RATE_LIMIT_WINDOW_MINUTES * TIME.MS_PER_MINUTE,
   limit: env.AUTH_RATE_LIMIT_MAX,
@@ -34,51 +29,54 @@ const authLimiter = rateLimit({
   },
 });
 
+/** POST /auth/login - Đăng nhập (Màn 1 - Task S1-01) */
 router.post('/login', authLimiter, validate(loginSchema), controller.login);
-router.post('/register', authLimiter, validate(registerSchema), controller.register);
 router.get('/me', authenticate, controller.me);
+router.post('/logout', authenticate, controller.logout);
 router.post(
   '/password-changes',
-  authenticate,
   authLimiter,
+  authenticate,
   validate(changePasswordSchema),
   controller.changePassword,
 );
 
+/** POST /auth/register - Đăng ký tài khoản (Màn 1 - Task S1-30) */
+router.post('/register', authLimiter, validate(registerSchema), controller.register);
+router.post(
+  '/password-resets',
+  authLimiter,
+  validate(passwordResetRequestSchema),
+  controller.requestPasswordReset,
+);
+router.post(
+  '/password-resets/validate',
+  authLimiter,
+  validate(passwordResetTokenSchema),
+  controller.validatePasswordReset,
+);
+router.post(
+  '/password-resets/confirm',
+  authLimiter,
+  validate(passwordResetConfirmSchema),
+  controller.confirmPasswordReset,
+);
+
+/** Task S2-35: Xác minh email */
 router.post(
   '/email-verifications',
   authLimiter,
-  validate(requestEmailVerificationSchema),
+  validate(passwordResetRequestSchema),
   controller.requestEmailVerification,
 );
 router.post(
   '/email-verifications/confirm',
   authLimiter,
-  validate(confirmEmailVerificationSchema),
+  validate(passwordResetTokenSchema),
   controller.confirmEmailVerification,
 );
 
-router.post(
-  '/password-resets',
-  authLimiter,
-  validate(requestPasswordResetSchema),
-  controller.requestPasswordReset,
-);
-router.post(
-  '/password-resets/confirm',
-  authLimiter,
-  validate(confirmPasswordResetSchema),
-  controller.confirmPasswordReset,
-);
-router.post(
-  '/password-resets/validate',
-  authLimiter,
-  validate(confirmEmailVerificationSchema),
-  async (req, res) => {
-    await findUsableToken(req.validated.body.token, [Enums.EmailTokenPurpose.RESET_PASSWORD]);
-    sendSuccess(res, { data: { valid: true } });
-  },
-);
+/** Task S2-36: Liên hệ hỗ trợ */
 router.get('/support-contacts', controller.getSupportContacts);
 
 export default router;

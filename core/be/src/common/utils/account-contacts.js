@@ -6,12 +6,17 @@ const getContactConditions = ({ email, phone }) => [
   ...(phone ? [{ phone: { in: [phone, phone.replace(/^0/, '+84')] } }] : []),
 ];
 
-/** BR-1.1/1.10: báo lỗi đúng trường, bao gồm số +84 còn lưu từ phiên bản cũ. */
+/**
+ * Kiểm tra email và số điện thoại chưa bị tài khoản khác sử dụng (bao gồm định dạng +84 cũ).
+ * @param {{ email?: string, phone?: string|null }} contacts
+ * @param {number} [excludeId]
+ * @param {import('@prisma/client').PrismaClient} [db]
+ */
 export const ensureUniqueContacts = async ({ email, phone }, excludeId, db = prisma) => {
-  const contacts = getContactConditions({ email, phone });
-  if (!contacts.length) return;
+  const conditions = getContactConditions({ email, phone });
+  if (!conditions.length) return;
   const duplicate = await db.user.findFirst({
-    where: { OR: contacts, ...(excludeId && { id: { not: excludeId } }) },
+    where: { OR: conditions, ...(excludeId && { id: { not: excludeId } }) },
     select: { email: true, phone: true },
   });
   if (!duplicate) return;

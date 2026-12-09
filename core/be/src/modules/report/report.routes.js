@@ -1,15 +1,17 @@
-import { PERMISSIONS as P } from '@scms/shared';
 import { Router } from 'express';
+import { PERMISSIONS } from '@scms/shared';
 import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { authorize } from '../../common/middlewares/authorize.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
-import * as c from './report.controller.js';
-import { reportSchema, exportSchema } from './report.validation.js';
+import * as controller from './report.controller.js';
+import { exportReportSchema } from './report.validation.js';
+
 const router = Router();
-router.use(authenticate, authorize(P.REPORT_VIEW));
-router.get('/members', validate(reportSchema), c.members);
-router.get('/members/export', validate(exportSchema), c.downloadMembers);
-router.get('/dashboard', validate(reportSchema), c.getDashboard);
-router.get('/revenue', validate(reportSchema), c.getDashboard);
-router.get('/export', validate(exportSchema), c.download);
+router.use(authenticate);
+router.get(
+  '/export',
+  authorize(PERMISSIONS.REPORT_VIEW),
+  validate(exportReportSchema),
+  controller.exportReport,
+);
 export default router;

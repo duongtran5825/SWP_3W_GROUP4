@@ -3,7 +3,10 @@ import { VALIDATION } from '../../constants/index.js';
 
 const VIETNAM_COUNTRY_CODE_LENGTH = 3;
 
-/** Chuẩn hoá số điện thoại Việt Nam về đầu 0 để kiểm tra duy nhất nhất quán. */
+/**
+ * Chuẩn hoá số điện thoại Việt Nam về đầu 0 để kiểm tra duy nhất nhất quán.
+ * @param {string} value
+ */
 export const normalizePhone = (value) => {
   const compact = value.replace(/[\s.-]/g, '');
   return compact.startsWith('+84') ? `0${compact.slice(VIETNAM_COUNTRY_CODE_LENGTH)}` : compact;

@@ -20,17 +20,17 @@ export class ApiError extends Error {
     this.details = details;
   }
 
-  /** @param {string} message @param {unknown} [details] */
+  /** @param {string} [message] @param {unknown} [details] */
   static badRequest(message = 'Dữ liệu không hợp lệ', details) {
     return new ApiError(StatusCodes.BAD_REQUEST, ERROR_CODES.VALIDATION_ERROR, message, details);
   }
 
-  /** @param {string} message @param {string} [code] */
+  /** @param {string} [message] @param {string} [code] */
   static unauthorized(message = 'Vui lòng đăng nhập', code = ERROR_CODES.UNAUTHORIZED) {
     return new ApiError(StatusCodes.UNAUTHORIZED, code, message);
   }
 
-  /** @param {string} message @param {string} [code] */
+  /** @param {string} [message] @param {string} [code] */
   static forbidden(
     message = 'Bạn không có quyền thực hiện thao tác này',
     code = ERROR_CODES.FORBIDDEN,
@@ -38,12 +38,12 @@ export class ApiError extends Error {
     return new ApiError(StatusCodes.FORBIDDEN, code, message);
   }
 
-  /** @param {string} message */
+  /** @param {string} [message] */
   static notFound(message = 'Không tìm thấy dữ liệu') {
     return new ApiError(StatusCodes.NOT_FOUND, ERROR_CODES.NOT_FOUND, message);
   }
 
-  /** @param {string} message @param {unknown} [details] */
+  /** @param {string} [message] @param {unknown} [details] */
   static conflict(message = 'Dữ liệu đã tồn tại', details) {
     return new ApiError(StatusCodes.CONFLICT, ERROR_CODES.CONFLICT, message, details);
   }

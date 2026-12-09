@@ -1,7 +1,7 @@
 import { sendCreated, sendNoContent, sendSuccess } from '../../common/utils/api-response.js';
 import * as roleService from './role.service.js';
 
-/** GET /roles */
+/** GET /roles - Danh sách vai trò (Màn 8 - Task S1-29) */
 export const list = async (_req, res) => {
   const data = await roleService.list();
   sendSuccess(res, { data });

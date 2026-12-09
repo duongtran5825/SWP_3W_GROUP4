@@ -36,7 +36,7 @@ const resolvePermissionIds = async (codes) => {
   return found.map((p) => p.id);
 };
 
-/** Danh sach role kem so user va permission codes. */
+/** Danh sach role kem so user va permission codes (Màn 8 - Task S1-29). */
 export const list = async () => {
   const roles = await prisma.role.findMany({ include: ROLE_INCLUDE, orderBy: { id: 'asc' } });
   return roles.map(toRoleDto);

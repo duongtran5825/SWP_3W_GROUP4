@@ -29,7 +29,7 @@ const extractToken = (req) => {
 
 /**
  * @param {string} token
- * @returns {{ sub: number }}
+ * @returns {{ sub: number, version?: number }}
  */
 const decodeOrThrow = (token) => {
   try {
@@ -43,7 +43,7 @@ const decodeOrThrow = (token) => {
 };
 
 /**
- * Middleware xac thuc: gan req.user = { id, email, fullName, status, roleId }.
+ * Middleware xac thuc: gan req.user = { id, email, fullName, status, roleId, tokenVersion }.
  * Dung cho MOI route can dang nhap. Express 5 tu bat loi async.
  * @type {import('express').RequestHandler}
  */

@@ -1,9 +1,10 @@
 import { ApiError } from '../../common/errors/api-error.js';
+import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { recordAudit } from '../../common/utils/audit.js';
+import { hashPassword } from '../../common/utils/password.js';
 import { prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
-import * as userService from '../user/user.service.js';
 
 /**
  * Lấy role mặc định dành cho hội viên.
@@ -22,68 +23,42 @@ const getDefaultMemberRole = async () => {
 };
 
 /**
- * Kiểm tra email và số điện thoại chưa được sử dụng.
- * @param {{ email?: string, phone?: string }} data
- * @param {number} [excludeId]
- * @returns {Promise<void>}
- */
-const ensureUniqueIdentity = async ({ email, phone }, excludeId) => {
-  if (email) {
-    const emailOwner = await prisma.user.findFirst({
-      where: {
-        email,
-        ...(excludeId && { id: { not: excludeId } }),
-      },
-    });
-
-    if (emailOwner) {
-      throw ApiError.conflict('Email đã được sử dụng');
-    }
-  }
-
-  if (phone) {
-    const phoneOwner = await prisma.user.findFirst({
-      where: {
-        phone,
-        ...(excludeId && { id: { not: excludeId } }),
-      },
-    });
-
-    if (phoneOwner) {
-      throw ApiError.conflict('Số điện thoại đã được sử dụng');
-    }
-  }
-};
-
-/**
- * Đăng ký hội viên tại quầy bằng vai trò mặc định của hệ thống.
+ * Đăng ký hội viên tại quầy bằng vai trò mặc định của hệ thống (Task S1-05).
  * @param {{ email?: string, password: string, fullName: string, phone: string }} data
  * @param {{ id: number }} actor
  * @returns {Promise<object>}
  */
-export const create = async (data, actor) => {
-  await ensureUniqueIdentity(data);
-
+export const create = async ({ password, ...data }, actor) => {
+  await ensureUniqueContacts(data);
   const defaultRole = await getDefaultMemberRole();
 
-  return userService.create(
-    {
+  const user = await prisma.user.create({
+    data: {
       ...data,
+      passwordHash: await hashPassword(password),
       roleId: defaultRole.id,
+      ...(data.email && { emailVerifiedAt: new Date() }),
     },
-    actor,
-  );
+    include: USER_WITH_ROLE,
+  });
+
+  recordAudit({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.CREATE,
+    entity: ENTITIES.USER,
+    entityId: user.id,
+  });
+
+  return toPublicUser(user);
 };
 
 /**
- * Tìm kiếm danh sách hội viên có phân trang và membership gần nhất.
- * @param {{ page: number, pageSize: number, search?: string }} query
- * @returns {Promise<{ items: object[], meta: object }>}
+ * Tìm kiếm danh sách hội viên có phân trang và đăng ký khóa học gần nhất.
  */
 export { list } from './member-list.service.js';
 
 /**
- * Lấy chi tiết hội viên, membership gần nhất và lịch sử membership.
+ * Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 - Task S1-32).
  * @param {number} id
  * @returns {Promise<object>}
  */
@@ -107,11 +82,12 @@ export const getById = async (id) => {
     include: { gymClass: { select: { id: true, name: true, description: true } } },
     orderBy: { enrolledAt: 'desc' },
   });
+
   return { ...toPublicUser(member), courseEnrollments: enrollments };
 };
 
 /**
- * Cập nhật thông tin hội viên.
+ * Cập nhật thông tin hội viên (nhân viên thực hiện).
  * @param {number} id
  * @param {{ fullName?: string, email?: string, phone?: string }} data
  * @param {{ id: number }} actor
@@ -120,12 +96,11 @@ export const getById = async (id) => {
 export const update = async (id, data, actor) => {
   const oldMember = await getById(id);
 
-  await ensureUniqueIdentity(data, id);
+  await ensureUniqueContacts(data, id);
 
   const emailChanged = data.email !== undefined && data.email !== oldMember.email;
   const member = await prisma.user.update({
     where: { id },
-    // Lễ tân sửa hộ tại quầy và chịu trách nhiệm về email nên không khoá hội viên chờ xác minh.
     data: { ...data, ...(emailChanged && { emailVerifiedAt: data.email ? new Date() : null }) },
     include: USER_WITH_ROLE,
   });

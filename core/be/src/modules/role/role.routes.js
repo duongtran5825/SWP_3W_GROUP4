@@ -10,6 +10,7 @@ const router = Router();
 
 router.use(authenticate);
 
+/** GET /roles - Danh sách vai trò (Màn 8 - Task S1-29) */
 router.get('/', authorize(PERMISSIONS.ROLE_READ), controller.list);
 router.post('/', authorize(PERMISSIONS.ROLE_CREATE), validate(createRoleSchema), controller.create);
 router.get('/:id', authorize(PERMISSIONS.ROLE_READ), validate(roleIdSchema), controller.getById);

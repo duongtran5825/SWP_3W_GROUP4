@@ -24,6 +24,15 @@ const csvToArray = (value) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const emptyToUndefined = (schemaType) =>
+  z.preprocess((value) => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed === '' ? undefined : trimmed;
+    }
+    return value;
+  }, schemaType.optional());
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(DEFAULT_PORT),
@@ -50,30 +59,25 @@ const schema = z.object({
   SETTING_CACHE_TTL_SECONDS: z.coerce.number().min(0).default(DEFAULT_SETTING_CACHE_TTL),
 
   // Mail SMTP (Mailtrap Sandbox khi dev, Brevo/Gmail SMTP khi demo). Bo trong MAIL_HOST => chi ghi log.
-  MAIL_HOST: z.string().optional(),
+  MAIL_HOST: emptyToUndefined(z.string()),
   MAIL_PORT: z.coerce.number().int().positive().default(DEFAULT_MAIL_PORT),
   MAIL_SECURE: z.stringbool().default(false),
-  MAIL_USER: z.string().optional(),
-  MAIL_PASS: z.string().optional(),
+  MAIL_USER: emptyToUndefined(z.string()),
+  MAIL_PASS: emptyToUndefined(z.string()),
   MAIL_FROM: z.string().default('Sports Center <no-reply@scms.local>'),
   /** URL goc cua FE de dung trong link trong email */
   APP_BASE_URL: z.url().default('http://localhost:5173'),
 
   // SePay (Test mode khi dev). Bo trong SEPAY_WEBHOOK_API_KEY => webhook tra 503, khong nhan tien online.
-  // Tai khoan nhan tien KHONG nam o day: cau hinh qua UI Cai dat (system_settings PAYMENT_*).
-  SEPAY_WEBHOOK_API_KEY: z.string().min(MIN_SEPAY_KEY_LENGTH).optional(),
+  SEPAY_WEBHOOK_API_KEY: emptyToUndefined(z.string().min(MIN_SEPAY_KEY_LENGTH)),
   SEPAY_QR_BASE_URL: z.url().default('https://qr.sepay.vn/img'),
-  // Token API SePay (my.sepay.vn > Cấu hình công ty > API Access) chỉ dùng cho nút "Đồng bộ từ SePay"; bỏ trống => tắt.
-  SEPAY_API_TOKEN: z
-    .string()
-    .optional()
-    .transform((value) => value || undefined),
+  SEPAY_API_TOKEN: emptyToUndefined(z.string()),
   SEPAY_API_BASE_URL: z.url().default('https://my.sepay.vn/userapi'),
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 
-  SEED_ADMIN_EMAIL: z.email().optional(),
-  SEED_ADMIN_PASSWORD: z.string().min(MIN_PASSWORD_LENGTH).optional(),
+  SEED_ADMIN_EMAIL: emptyToUndefined(z.email()),
+  SEED_ADMIN_PASSWORD: emptyToUndefined(z.string().min(MIN_PASSWORD_LENGTH)),
   SEED_ADMIN_NAME: z.string().default('Center Manager'),
   SEED_MOCK_DATA: z.stringbool().default(false),
   SEED_MOCK_PASSWORD: z.string().min(MIN_PASSWORD_LENGTH).default('Member@123'),

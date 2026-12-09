@@ -43,8 +43,6 @@ export const isInCooldown = async (userId, purpose) => {
 export const issueToken = async ({ userId, email, purpose, ttlSettingKey }) => {
   const ttlMinutes = await settingService.getValue(ttlSettingKey);
   const token = randomBytes(EMAIL_VERIFICATION.TOKEN_BYTES).toString('hex');
-  // InnoDB có thể deadlock khi nhiều test/luồng ghi token đồng thời.
-  // Prisma P2034 là lỗi transaction có thể thử lại, không phải lỗi token.
   const MAX_ATTEMPTS = 3;
   const RETRY_DELAY_MS = 40;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {

@@ -1,86 +1,112 @@
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
-import { fileURLToPath } from 'node:url';
-import { SPRINT3 } from '../../constants/index.js';
-import { dashboard } from './report.service.js';
+import { SETTING_KEYS } from '@scms/shared';
+import { prisma, Enums } from '../../config/db.js';
+import { ApiError } from '../../common/errors/api-error.js';
+import { TIME } from '../../constants/index.js';
+import { settingService } from '../setting/setting.service.js';
+import { groupReportRows, reportRange } from './report-periods.js';
 
-const HEADERS = ['Kỳ', 'Doanh thu', 'Hoàn tiền', 'Thực thu', 'Hoá đơn đã trả', 'Lượt hoàn'];
-const font = fileURLToPath(new URL('../../../assets/fonts/DejaVuSans.ttf', import.meta.url));
-const values = (row) => [
-  row.date,
-  row.revenue,
-  row.refunded,
-  row.net,
-  row.paidCount,
-  row.refundCount,
-];
-// Cột tiền trong bảng theo ngày: Doanh thu, Hoàn tiền, Thực thu (khớp HEADERS).
-const MONEY_COLUMNS = new Set(
-  ['Doanh thu', 'Hoàn tiền', 'Thực thu'].map((title) => HEADERS.indexOf(title)),
-);
-const vnd = new Intl.NumberFormat('vi-VN');
-/** PDF để đọc: tiền có dấu chấm nghìn và "đ"; CSV/Excel giữ số thô để tính toán tiếp. */
-const readable = ([label, value, money]) => [label, money ? `${vnd.format(value)} đ` : value];
-import { revenueSummaryRows as summaryRows } from './report-export-rows.js';
-const escapeCsv = (value) => `"${String(value).replaceAll('"', '""')}"`;
+const sumDays = (start, end) => Math.ceil((end - start) / TIME.MS_PER_DAY);
+const PDF_TITLE_SIZE = 16;
+const PDF_BODY_SIZE = 10;
+const assertRange = async (query) => {
+  const range = reportRange(query.from, query.to);
+  if (range.start >= range.end) throw ApiError.badRequest('Khoảng báo cáo không hợp lệ');
+  const limits = await settingService.getValue(SETTING_KEYS.REPORT_MAX_DAYS_BY_GROUP);
+  if (sumDays(range.start, range.end) > limits[query.groupBy])
+    throw ApiError.badRequest('Khoảng báo cáo vượt giới hạn cấu hình');
+  return range;
+};
 
-async function xlsx(report) {
-  const workbook = new ExcelJS.Workbook();
-  const summary = workbook.addWorksheet('Tổng hợp');
-  summary.addRows(summaryRows(report).map(([label, value]) => [label, value]));
-  const sheet = workbook.addWorksheet('Doanh thu theo kỳ');
-  sheet.addRow(HEADERS);
-  sheet.addRows(report.rows.map(values));
-  return Buffer.from(await workbook.xlsx.writeBuffer());
-}
-
-function pdf(report) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ margin: SPRINT3.PDF_MARGIN });
-    const parts = [];
-    doc.on('data', (part) => parts.push(part));
-    doc.on('end', () => resolve(Buffer.concat(parts)));
-    doc.on('error', reject);
-    doc.font(font).fontSize(SPRINT3.PDF_FONT_SIZE).text('Báo cáo trung tâm thể thao').moveDown();
-    for (const row of summaryRows(report)) doc.text(readable(row).join(': '));
-    doc.moveDown().text(HEADERS.join(' | '));
-    for (const row of report.rows)
-      doc.text(
-        values(row)
-          .map((value, index) => (MONEY_COLUMNS.has(index) ? `${vnd.format(value)} đ` : value))
-          .join(' | '),
-      );
-    doc.end();
+const loadRows = async ({ start, end }, groupBy) => {
+  const payments = await prisma.payment.findMany({
+    where: {
+      paidAt: { gte: start, lt: end },
+      invoice: { status: { in: [Enums.InvoiceStatus.PAID, Enums.InvoiceStatus.REFUNDED] } },
+    },
+    select: { invoiceId: true, provider: true, receivedAmount: true, paidAt: true },
+    orderBy: { paidAt: 'asc' },
   });
-}
+  const invoiceIds = [
+    ...new Set(
+      payments
+        .filter((item) => item.provider !== Enums.PaymentProvider.CREDIT)
+        .map((item) => item.invoiceId),
+    ),
+  ];
+  const refunds = invoiceIds.length
+    ? await prisma.refund.findMany({
+        where: {
+          invoiceId: { in: invoiceIds },
+          caseId: null,
+          status: Enums.RefundStatus.DONE,
+          invoice: { paidAt: { gte: start, lt: end } },
+        },
+        select: { invoiceId: true, amount: true, invoice: { select: { paidAt: true } } },
+        orderBy: [{ completedAt: 'asc' }, { id: 'asc' }],
+      })
+    : [];
+  return groupReportRows(payments, refunds, groupBy);
+};
 
-/** UC-RPT-01: không nhận số tiền từ client; mỗi định dạng lấy cùng snapshot dashboard. */
-export const exportReport = async (query) => {
-  const report = await dashboard(query);
-  const builders = {
-    csv: () =>
-      Buffer.from(
-        '\uFEFF' +
-          [
-            ...summaryRows(report).map(([label, value]) => [label, value]),
-            [],
-            HEADERS,
-            ...report.rows.map(values),
-          ]
-            .map((row) => row.map(escapeCsv).join(','))
-            .join('\r\n'),
-      ),
-    xlsx: () => xlsx(report),
-    pdf: () => pdf(report),
-  };
-  const types = {
-    csv: 'text/csv; charset=utf-8',
-    pdf: 'application/pdf',
-    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  };
-  return {
-    buffer: await builders[query.format](),
-    type: types[query.format],
-    filename: `report-${query.from}-${query.to}.${query.format}`,
-  };
+/** Cùng builder cho dữ liệu doanh thu dùng trong tệp xuất, không tính số liệu ở client. */
+export const buildReportExport = async (query) => {
+  const range = await assertRange(query);
+  const current = await loadRows(range, query.groupBy);
+  if (!query.compare) return current;
+  const previousEnd = range.start;
+  const previousStart = new Date(
+    previousEnd.getTime() - sumDays(range.start, range.end) * TIME.MS_PER_DAY,
+  );
+  const previous = await loadRows({ start: previousStart, end: previousEnd }, query.groupBy);
+  return current.map((row, index) => ({ ...row, previousNet: previous[index]?.net ?? 0 }));
+};
+
+const columns = [
+  { header: 'Kỳ', key: 'period' },
+  { header: 'Tiền thu', key: 'received' },
+  { header: 'Tiền hoàn', key: 'refunded' },
+  { header: 'Doanh thu thuần', key: 'net' },
+  { header: 'Kỳ trước', key: 'previousNet' },
+];
+const csvCell = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+
+/** Tạo nội dung file theo định dạng đã xác thực. */
+export const createReportFile = async (query) => {
+  const rows = await buildReportExport(query);
+  if (query.format === 'csv') {
+    return {
+      mime: 'text/csv; charset=utf-8',
+      extension: 'csv',
+      body: `\uFEFF${[
+        columns.map((column) => csvCell(column.header)).join(','),
+        ...rows.map((row) => columns.map(({ key }) => csvCell(row[key])).join(',')),
+      ].join('\r\n')}`,
+    };
+  }
+  if (query.format === 'xlsx') {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Doanh thu');
+    sheet.columns = columns;
+    sheet.addRows(rows);
+    return {
+      mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      extension: 'xlsx',
+      body: await workbook.xlsx.writeBuffer(),
+    };
+  }
+  const doc = new PDFDocument({ margin: 40 });
+  const chunks = [];
+  doc.on('data', (chunk) => chunks.push(chunk));
+  const finished = new Promise((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+  const pdfColumns = ['Period', 'Received', 'Refunds', 'Net revenue', 'Previous period'];
+  doc.fontSize(PDF_TITLE_SIZE).text('Revenue report', { align: 'center' }).moveDown();
+  doc.fontSize(PDF_BODY_SIZE).text(pdfColumns.join(' | '));
+  for (const row of rows) doc.text(columns.map(({ key }) => row[key] ?? '').join(' | '));
+  doc.end();
+  return { mime: 'application/pdf', extension: 'pdf', body: await finished };
 };

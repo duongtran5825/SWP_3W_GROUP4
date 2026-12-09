@@ -1,5 +1,6 @@
-import { prisma, Enums } from '../../config/db.js';
-/** Tổng quan dựa trên tài khoản, đăng ký khoá và hàng chờ, không dựa vào kỳ gói. */
+import { Enums, prisma } from '../../config/db.js';
+
+/** Tổng quan dựa trên tài khoản, đăng ký khoá và hàng chờ. */
 export const summary = async () => {
   const [active, enrolled, waiting] = await prisma.$transaction([
     prisma.user.count({ where: { status: Enums.UserStatus.ACTIVE, role: { isDefault: true } } }),

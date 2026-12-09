@@ -8,6 +8,7 @@ const router = Router();
 
 router.use(authenticate);
 
+/** GET /permissions - Ma trận nhóm quyền */
 router.get('/', authorize(PERMISSIONS.ROLE_READ), controller.list);
 
 export default router;

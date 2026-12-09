@@ -1,98 +1,89 @@
-import { ApiError } from '../../common/errors/api-error.js';
-import { SETTING_KEYS as K } from '@scms/shared';
-import { getValue } from '../setting/setting.service.js';
+import { Enums } from '../../config/db.js';
 import { TIME } from '../../constants/index.js';
-import { vietnamDate } from '../../common/utils/vietnam-date.js';
-const WEEK_DAYS = 7;
-const MONTHS_IN_QUARTER = 3;
-const MONTHS_IN_YEAR = 12;
-const PAD_LENGTH = 2;
-const DATE_LENGTH = 10;
-const YEAR_LENGTH = 4;
-const pad = (n) => String(n).padStart(PAD_LENGTH, '0');
-const day = (value) => new Date(`${value}T00:00:00Z`);
 
-/** Khoá kỳ theo ngày Việt Nam; thứ Hai đầu tuần có thể thuộc năm trước. */
-export const periodKey = (value, group = 'day') => {
-  const date =
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : vietnamDate(value);
-  const d = day(date);
-  const year = d.getUTCFullYear();
-  const month = d.getUTCMonth();
-  const monday = new Date(
-    d.getTime() - ((d.getUTCDay() + WEEK_DAYS - 1) % WEEK_DAYS) * TIME.MS_PER_DAY,
-  );
+const dayFrom = (value) => new Date(`${value}T00:00:00+07:00`);
+const DAYS_PER_WEEK = 7;
+const FIRST_WEEKDAY_INDEX = 1;
+const ISO_DATE_LENGTH = 10;
+const MONTHS_PER_QUARTER = 3;
+const keyForWeek = (day) => {
+  const local = new Date(`${day}T00:00:00Z`);
+  const mondayOffset = (local.getUTCDay() + DAYS_PER_WEEK - FIRST_WEEKDAY_INDEX) % DAYS_PER_WEEK;
+  local.setUTCDate(local.getUTCDate() - mondayOffset);
+  return local.toISOString().slice(0, ISO_DATE_LENGTH);
+};
+const keyFor = (date, groupBy) => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME.VIETNAM_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const day = `${values.year}-${values.month}-${values.day}`;
   const keys = {
-    day: date,
-    week: monday.toISOString().slice(0, DATE_LENGTH),
-    month: `${year}-${pad(month + 1)}`,
-    quarter: `${year}-Q${Math.floor(month / MONTHS_IN_QUARTER) + 1}`,
-    year: String(year),
+    day,
+    year: values.year,
+    month: `${values.year}-${values.month}`,
+    quarter: `${values.year}-Q${Math.ceil(Number(values.month) / MONTHS_PER_QUARTER)}`,
+    week: keyForWeek(day),
   };
-  return keys[group];
+  return keys[groupBy];
 };
 
-/** Biên truy vấn luôn UTC của ngày lịch Việt Nam; to là ngày bao gồm. */
-export const reportRange = (query) => ({
-  gte: new Date(`${query.from}T00:00:00+07:00`),
-  lt: new Date(new Date(`${query.to}T00:00:00+07:00`).getTime() + TIME.MS_PER_DAY),
-});
-
-/** Giới hạn động theo nhóm, kiểm tra ở service cho cả dashboard và xuất. */
-export const assertReportRange = async (query) => {
-  const limits = await getValue(K.REPORT_MAX_DAYS_BY_GROUP);
-  const length = (day(query.to) - day(query.from)) / TIME.MS_PER_DAY + 1;
-  const max = limits[query.groupBy ?? 'day'];
-  if (!Number.isInteger(max) || max <= 0)
-    throw ApiError.businessRule('Cấu hình khoảng báo cáo không hợp lệ');
-  if (length > max) throw ApiError.badRequest(`Khoảng báo cáo tối đa ${max} ngày cho nhóm đã chọn`);
+/** Tạo khóa kỳ theo timezone Việt Nam, tuần bắt đầu thứ Hai. */
+const getRow = (rows, key) => {
+  const row = rows.get(key) ?? { period: key, received: 0, refunded: 0 };
+  rows.set(key, row);
+  return row;
 };
 
-/** Kỳ so sánh liền trước có cùng số ngày, kể cả khoảng qua tháng/năm nhuận. */
-export const previousRange = (query) => {
-  const length = day(query.to) - day(query.from) + TIME.MS_PER_DAY;
-  return {
-    ...query,
-    from: new Date(day(query.from).getTime() - length).toISOString().slice(0, DATE_LENGTH),
-    to: new Date(day(query.from).getTime() - TIME.MS_PER_DAY).toISOString().slice(0, DATE_LENGTH),
-    compare: undefined,
-  };
+const addPayments = (payments, groupBy, rows) => {
+  const receivedByInvoice = new Map();
+  for (const payment of payments) {
+    if (payment.provider === Enums.PaymentProvider.CREDIT) continue;
+    const key = keyFor(payment.paidAt, groupBy);
+    const row = getRow(rows, key);
+    row.received += payment.receivedAmount;
+    receivedByInvoice.set(
+      payment.invoiceId,
+      (receivedByInvoice.get(payment.invoiceId) ?? 0) + payment.receivedAmount,
+    );
+  }
+  return receivedByInvoice;
 };
 
-/** Các kỳ được lấp 0 để biểu đồ không giấu kỳ không có giao dịch. */
-export const periodKeys = (query) => {
-  const keys = new Set();
-  for (let d = day(query.from); d <= day(query.to); d = new Date(d.getTime() + TIME.MS_PER_DAY))
-    keys.add(periodKey(d.toISOString().slice(0, DATE_LENGTH), query.groupBy));
-  return [...keys];
+const addRefunds = (refunds, receivedByInvoice, groupBy, rows) => {
+  const refundByInvoice = new Map();
+  for (const refund of refunds) {
+    const invoiceId = refund.invoiceId;
+    const received = receivedByInvoice.get(invoiceId) ?? 0;
+    const alreadyRefunded = refundByInvoice.get(invoiceId) ?? 0;
+    const amount = Math.min(refund.amount, Math.max(0, received - alreadyRefunded));
+    if (!amount) continue;
+    refundByInvoice.set(invoiceId, alreadyRefunded + amount);
+    const key = keyFor(refund.invoice.paidAt, groupBy);
+    const row = getRow(rows, key);
+    row.refunded += amount;
+  }
 };
 
-/** Biên kỳ dùng cho đếm membership hiệu lực, cắt theo khoảng lọc. */
-export const bucketRanges = (query) =>
-  periodKeys(query).map((key) => {
-    const group = query.groupBy ?? 'day';
-    const makeStart = {
-      day: () => key,
-      week: () => key,
-      month: () => `${key}-01`,
-      quarter: () =>
-        `${key.slice(0, YEAR_LENGTH)}-${pad((Number(key.at(-1)) - 1) * MONTHS_IN_QUARTER + 1)}-01`,
-      year: () => `${key}-01-01`,
-    };
-    const natural = new Date(`${makeStart[group]()}T00:00:00+07:00`);
-    const end = nextPeriod(natural, group);
-    const range = reportRange(query);
-    return {
-      key,
-      start: new Date(Math.max(natural.getTime(), range.gte.getTime())),
-      end: new Date(Math.min(end.getTime(), range.lt.getTime())),
-    };
-  });
-function nextPeriod(start, group) {
-  if (group === 'day' || group === 'week')
-    return new Date(start.getTime() + (group === 'week' ? WEEK_DAYS : 1) * TIME.MS_PER_DAY);
-  const d = day(vietnamDate(start));
-  const months = { month: 1, quarter: MONTHS_IN_QUARTER, year: MONTHS_IN_YEAR };
-  d.setUTCMonth(d.getUTCMonth() + months[group]);
-  return new Date(`${d.toISOString().slice(0, DATE_LENGTH)}T00:00:00+07:00`);
-}
+/** Gộp tiền thu và hoàn theo kỳ, giới hạn hoàn tối đa bằng tổng tiền đã thu. */
+export const groupReportRows = (payments, refunds, groupBy) => {
+  const rows = new Map();
+  const receivedByInvoice = addPayments(payments, groupBy, rows);
+  addRefunds(refunds, receivedByInvoice, groupBy, rows);
+  return [...rows.values()]
+    .sort((a, b) => a.period.localeCompare(b.period))
+    .map((row) => ({
+      ...row,
+      net: row.received - row.refunded,
+    }));
+};
+
+/** Chuyển ngày kết thúc bao gồm thành mốc kết thúc loại trừ cho truy vấn. */
+export const reportRange = (from, to) => {
+  const start = dayFrom(from);
+  const end = new Date(dayFrom(to).getTime() + TIME.MS_PER_DAY);
+  return { start, end };
+};

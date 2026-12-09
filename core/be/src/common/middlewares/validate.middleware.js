@@ -14,7 +14,7 @@ export const formatZodIssues = (error) =>
  * req.validated.{body,query,params}. Controller PHAI doc tu req.validated, khong doc req.body.
  * (Express 5: req.query la getter, khong gan lai duoc, nen dung req.validated cho thong nhat.)
  *
- * Dung: router.post('/', validate(createRoleSchema), controller.create)
+ * Dung: router.post('/', validate({ body: createRoleSchema }), controller.create)
  * @param {{ body?: import('zod').ZodType, query?: import('zod').ZodType, params?: import('zod').ZodType }} schemas
  * @returns {import('express').RequestHandler}
  */

@@ -3,6 +3,7 @@ import { buildPageMeta, toPrismaPage } from '../../common/utils/pagination.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
 
 const registered = { status: Enums.EnrollmentStatus.BOOKED };
+
 const filters = {
   REGISTERED: { classEnrollments: { some: registered } },
   NO_COURSE: { classEnrollments: { none: registered } },
@@ -13,7 +14,8 @@ const filters = {
     },
   },
 };
-/** Lọc đăng ký khoá trước phân trang; không trả thông tin gói tự tập. */
+
+/** Lọc đăng ký khoá trước phân trang. */
 export const list = async (query) => {
   const where = {
     role: { isDefault: true },
@@ -22,6 +24,7 @@ export const list = async (query) => {
       OR: ['fullName', 'email', 'phone'].map((field) => ({ [field]: { contains: query.search } })),
     }),
   };
+
   const [users, total] = await prisma.$transaction([
     prisma.user.findMany({
       where,
@@ -40,10 +43,12 @@ export const list = async (query) => {
     }),
     prisma.user.count({ where }),
   ]);
+
   const items = users.map(({ classEnrollments, _count, ...user }) => ({
     ...toPublicUser(user),
     activeCourseCount: _count.classEnrollments,
     latestCourse: classEnrollments[0]?.gymClass ?? null,
   }));
+
   return { items, meta: buildPageMeta({ ...query, total }) };
 };
