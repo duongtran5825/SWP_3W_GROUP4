@@ -14,7 +14,7 @@ vi.mock('../../config/db.js', () => ({
     $transaction: (callback) =>
       typeof callback === 'function'
         ? callback({
-            systemSetting: { update: mocks.update },
+            systemSetting: { findMany: mocks.findMany, update: mocks.update },
             auditLog: { create: mocks.auditCreate },
           })
         : mocks.transaction(callback),

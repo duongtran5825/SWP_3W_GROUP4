@@ -8,11 +8,22 @@ export const getOwn = async (req, res) =>
   sendSuccess(res, { data: await ownService.getOwn(req.user) });
 
 /** PATCH /members/me - Cập nhật hồ sơ cá nhân (Màn S20 - Task S1-31) */
-export const updateOwn = async (req, res) =>
+export const updateOwn = async (req, res) => {
+  const { emailChangeDeliveryFailed, ...profile } = await ownService.updateOwn(
+    req.user,
+    req.validated.body,
+  );
+  let message = 'Cập nhật hồ sơ thành công';
+  if (emailChangeDeliveryFailed) {
+    message = 'Đã lưu hồ sơ. Chưa gửi được liên kết xác nhận email mới, vui lòng thử lại.';
+  } else if (profile.pendingEmail && req.validated.body.email !== undefined) {
+    message = `Đang chờ xác nhận tại ${profile.pendingEmail}`;
+  }
   sendSuccess(res, {
-    data: await ownService.updateOwn(req.user, req.validated.body),
-    message: 'Cập nhật hồ sơ thành công',
+    data: profile,
+    message,
   });
+};
 
 /** GET /members - Danh sách hội viên (Task S1-18) */
 export const list = async (req, res) => {

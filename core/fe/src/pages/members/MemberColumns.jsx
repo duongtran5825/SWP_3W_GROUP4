@@ -1,5 +1,5 @@
-import { EditOutlined, EyeOutlined } from '@ant-design/icons';
-import { Avatar, Button, Space, Tag, Tooltip, Typography } from 'antd';
+import { EyeOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import { Avatar, Button, Space, Typography, Tooltip, Tag } from 'antd';
 
 const MEMBER_COLUMNS = [
   {
@@ -19,7 +19,7 @@ const MEMBER_COLUMNS = [
           <Typography.Text type="secondary" style={{ fontSize: 13 }}>
             {member.email || 'Chưa cập nhật email'}
           </Typography.Text>
-          {member.email && member.emailVerifiedAt === null && (
+          {member.email && !member.emailVerifiedAt && (
             <Tag color="orange" style={{ width: 'fit-content', marginInlineEnd: 0 }}>
               Chưa xác minh email
             </Tag>
@@ -31,10 +31,10 @@ const MEMBER_COLUMNS = [
   {
     title: 'LIÊN HỆ',
     key: 'contact',
-    width: 140,
+    width: 130,
     render: (_, member) => (
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <Typography.Text style={{ fontWeight: 500 }}>{member.phone || '—'}</Typography.Text>
+        <Typography.Text style={{ fontWeight: 500 }}>{member.phone || '--'}</Typography.Text>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
           ID: #{member.id}
         </Typography.Text>
@@ -46,44 +46,41 @@ const MEMBER_COLUMNS = [
     key: 'course',
     render: (_, member) => member.latestCourse?.name || 'Chưa đăng ký',
   },
-  {
-    title: 'SỐ KHÓA ĐÃ ĐĂNG KÝ',
-    dataIndex: 'activeCourseCount',
-    render: (value) => value ?? 0,
-  },
+  { title: 'SỐ KHÓA ĐÃ ĐĂNG KÝ', dataIndex: 'activeCourseCount', render: (value) => value ?? 0 },
 ];
 
-/** Cột danh sách hội viên theo phong cách CRM của SWP391_Cu. */
-export const getMemberColumns = ({ canUpdate, onViewDetail, onEdit }) => [
+/** Cột CRM dùng chung, giữ các hành động theo permission. */
+export const getMemberColumns = (canManage, canUpdate, onPurchase, onViewDetail) => [
   ...MEMBER_COLUMNS,
   {
     title: 'THAO TÁC',
     key: 'actions',
     align: 'right',
-    width: 190,
+    width: 230,
     render: (_, member) => (
       <Space size="small" className="scms-member-actions">
-        <Tooltip title="Xem hồ sơ hội viên">
+        <Tooltip title={canUpdate ? 'Xem và sửa hồ sơ' : 'Xem hồ sơ'}>
           <Button
             icon={<EyeOutlined />}
-            aria-label={`Xem hồ sơ ${member.fullName}`}
+            aria-label={`${canUpdate ? 'Xem và sửa' : 'Xem'} hồ sơ ${member.fullName}`}
             onClick={(event) => {
               event.stopPropagation();
-              onViewDetail(member.id);
+              onViewDetail(member);
             }}
           >
-            Xem
+            {canUpdate ? 'Xem / sửa' : 'Xem'}
           </Button>
         </Tooltip>
-        {canUpdate && (
+        {canManage && (
           <Button
-            icon={<EditOutlined />}
+            type="default"
+            icon={<ShoppingCartOutlined />}
             onClick={(event) => {
               event.stopPropagation();
-              onEdit(member);
+              onPurchase(member);
             }}
           >
-            Sửa
+            Đăng ký khóa học
           </Button>
         )}
       </Space>

@@ -40,18 +40,3 @@ export const assertCourseHold = async (db, invoice, now = new Date(), ignoreClas
     throw ApiError.conflict('Khoá học đã đủ chỗ, cần đối soát khoản tiền');
   return enrollment;
 };
-
-/** Kiểm tra hiển thị trước khi chuyển tiền; phép ghi vẫn kiểm tra lại dưới khóa transaction. */
-export const pendingCourseConflict = async (db, invoice) => {
-  if (
-    invoice.kind !== Enums.InvoiceKind.COURSE ||
-    invoice.status !== Enums.InvoiceStatus.PENDING ||
-    !invoice.classId
-  )
-    return null;
-  const item = await db.gymClass.findUnique({
-    where: { id: invoice.classId },
-    include: { sessions: true },
-  });
-  return item ? findMemberScheduleConflict(db, { item, memberId: invoice.userId }) : null;
-};

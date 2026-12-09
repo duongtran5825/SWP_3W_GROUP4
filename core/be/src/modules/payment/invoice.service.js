@@ -1,6 +1,6 @@
 import { latestForInvoice } from '../cancellation-history/cancellation-history.service.js';
 import { getPaymentWindow, paymentWindow } from './course-payment-window.service.js';
-import { pendingCourseConflict } from '../course-order/course-hold-policy.service.js';
+import { assertPurchaseHold } from '../purchase-change/course-change-policy.service.js';
 import { SETTING_KEYS } from '@scms/shared';
 import { ApiError } from '../../common/errors/api-error.js';
 import { Enums, prisma } from '../../config/db.js';
@@ -157,7 +157,7 @@ export const getInvoice = async (id, actor, canReadAll) => {
   }));
   const totals = invoiceTotals(invoice);
   const window = await getPaymentWindow(invoice);
-  const scheduleConflict = await pendingCourseConflict(prisma, invoice);
+  const { paymentBlockReason, scheduleConflict } = await getPaymentBlock(invoice);
   return {
     ...invoice,
     ...window,
@@ -172,10 +172,29 @@ export const getInvoice = async (id, actor, canReadAll) => {
     centerInfo: { name, address, phone },
     courseCancellation: await latestForInvoice(invoice.id),
     currency,
-    paymentBlockReason: scheduleConflict
-      ? 'Khóa học trùng lịch với một khóa đã đăng ký hoặc đang giữ chỗ. Vui lòng chọn lại lịch hoặc liên hệ trung tâm nếu đã chuyển tiền.'
-      : null,
+    paymentBlockReason,
     scheduleConflict,
-    paymentInstruction: scheduleConflict ? null : await buildPaymentInstruction(invoice),
+    paymentInstruction: paymentBlockReason ? null : await buildPaymentInstruction(invoice),
   };
 };
+
+// Cùng điều kiện về chỗ giữ với lúc chốt giao dịch; trang chi tiết vẫn mở để theo dõi.
+async function getPaymentBlock(invoice) {
+  const clear = { paymentBlockReason: null, scheduleConflict: null };
+  const now = new Date();
+  if (invoice.status !== Enums.InvoiceStatus.PENDING || invoice.expiresAt <= now) return clear;
+  if (invoice.kind === Enums.InvoiceKind.COURSE && !invoice.classId) {
+    return { ...clear, paymentBlockReason: 'Hóa đơn không còn liên kết với khóa học' };
+  }
+  try {
+    await assertPurchaseHold(prisma, invoice, now);
+    return clear;
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    const { type, ...conflict } = error.details ?? {};
+    return {
+      paymentBlockReason: error.message,
+      scheduleConflict: type === Enums.ReconciliationReason.SCHEDULE_CONFLICT ? conflict : null,
+    };
+  }
+}

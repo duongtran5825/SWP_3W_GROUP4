@@ -1,6 +1,7 @@
 import { refundCode } from '../reconciliation/refund-reference.js';
 import { recordCourseCancellation } from './cancellation-record.service.js';
 import { SETTING_KEYS as K } from '@scms/shared';
+import { ApiError } from '../../common/errors/api-error.js';
 import {
   withScheduleTransaction,
   writeScheduleAudit,
@@ -115,6 +116,9 @@ export const cancelEnrollment = (id, input, context) =>
   withScheduleTransaction(async (db) => {
     const now = new Date();
     const enrollment = await loadEnrollmentFor(db, id, context);
+    const reason = input.reason || undefined;
+    if (enrollment.memberId !== context.user.id && !reason)
+      throw ApiError.badRequest('Vui lòng nhập lý do khi hủy khóa hộ hội viên');
     const value = await enrollmentValue(db, enrollment, now);
     const preview = await quote(value);
     await db.classEnrollment.update({
@@ -131,7 +135,7 @@ export const cancelEnrollment = (id, input, context) =>
       source: enrollment,
       value,
       preview,
-      input,
+      input: { ...input, reason },
       actor: context.user,
     });
     await promoteWaitlist(db, enrollment.classId);

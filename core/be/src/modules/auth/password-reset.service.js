@@ -8,6 +8,7 @@ import { hashPassword } from '../../common/utils/password.js';
 import { prisma } from '../../config/db.js';
 import { PASSWORD_RESET, TIME } from '../../constants/index.js';
 import { settingService } from '../setting/setting.service.js';
+import { lockEmailAccount } from './email-token.service.js';
 
 const TOKEN_INVALID_MESSAGE = 'Liên kết đặt lại không hợp lệ hoặc đã hết hạn';
 const hashResetToken = (token) => createHash('sha256').update(token).digest('hex');
@@ -21,6 +22,36 @@ async function findUsableResetToken(token, now = new Date()) {
   return record;
 }
 
+// Kiểm tra lại địa chỉ dưới cùng khóa với luồng đổi email trước khi cấp liên kết đặt lại.
+const saveResetToken = (user, { tokenHash, ttlMinutes, cooldownSeconds }) =>
+  prisma.$transaction(async (tx) => {
+    await lockEmailAccount(tx, user.id);
+    const current = await tx.user.findUnique({ where: { id: user.id }, select: { email: true } });
+    if (current?.email !== user.email) return false;
+    const latest = await tx.password_reset_tokens.findFirst({
+      where: { user_id: user.id },
+      orderBy: { created_at: 'desc' },
+    });
+    const now = new Date();
+    if (
+      latest &&
+      now.getTime() - latest.created_at.getTime() < cooldownSeconds * TIME.MS_PER_SECOND
+    )
+      return false;
+    await tx.password_reset_tokens.updateMany({
+      where: { user_id: user.id, used_at: null },
+      data: { used_at: now },
+    });
+    await tx.password_reset_tokens.create({
+      data: {
+        user_id: user.id,
+        token_hash: tokenHash,
+        expires_at: new Date(now.getTime() + ttlMinutes * TIME.MS_PER_MINUTE),
+      },
+    });
+    return true;
+  });
+
 /** Gửi liên kết một lần; phản hồi không tiết lộ email có khớp tài khoản hay không. */
 export const requestPasswordReset = async ({ email }) => {
   const user = await prisma.user.findUnique({ where: { email } });
@@ -29,25 +60,10 @@ export const requestPasswordReset = async ({ email }) => {
   const cooldownSeconds = Number(
     await settingService.getValue(SETTING_KEYS.EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS),
   );
-  const latest = await prisma.password_reset_tokens.findFirst({
-    where: { user_id: user.id },
-    orderBy: { created_at: 'desc' },
-  });
-  const now = new Date();
-  if (latest && now.getTime() - latest.created_at.getTime() < cooldownSeconds * TIME.MS_PER_SECOND)
-    return;
-
   const token = randomBytes(PASSWORD_RESET.TOKEN_BYTES).toString('hex');
   const ttlMinutes = Number(await settingService.getValue(SETTING_KEYS.PASSWORD_RESET_TTL_MINUTES));
   const tokenHash = hashResetToken(token);
-  const expiresAt = new Date(now.getTime() + ttlMinutes * TIME.MS_PER_MINUTE);
-  await prisma.password_reset_tokens.updateMany({
-    where: { user_id: user.id, used_at: null },
-    data: { used_at: now },
-  });
-  await prisma.password_reset_tokens.create({
-    data: { user_id: user.id, token_hash: tokenHash, expires_at: expiresAt },
-  });
+  if (!(await saveResetToken(user, { tokenHash, ttlMinutes, cooldownSeconds }))) return;
 
   const resetUrl = new URL(PASSWORD_RESET.RESET_PATH, env.APP_BASE_URL);
   resetUrl.searchParams.set('token', token);
@@ -92,9 +108,9 @@ export const validatePasswordReset = async (token) => {
 export const confirmPasswordReset = async ({ token, password }) => {
   const record = await findUsableResetToken(token);
   const passwordHash = await hashPassword(password);
-  const now = new Date();
-
   await prisma.$transaction(async (tx) => {
+    await lockEmailAccount(tx, record.user_id);
+    const now = new Date();
     const consumed = await tx.password_reset_tokens.updateMany({
       where: { id: record.id, used_at: null, expires_at: { gt: now } },
       data: { used_at: now },

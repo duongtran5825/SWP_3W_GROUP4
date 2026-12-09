@@ -68,6 +68,7 @@ const REVIEW_TITLE = {
 export const buildWebhookNotices = ({ log, kase, invoice, result }) => {
   const key = `sepay:${log.id}`;
   if (result) return outcomeNotices(invoice, result, key);
+  if (!kase) return [];
   const notices = [
     toReconcilers({
       eventKey: key,
