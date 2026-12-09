@@ -6,6 +6,7 @@
  */
 import {
   AppstoreOutlined,
+  AuditOutlined,
   CalendarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
@@ -31,6 +32,7 @@ const InvoiceDetailPage = lazy(() => import('@/pages/payments/InvoiceDetailPage'
 const MemberListPage = lazy(() => import('@/pages/members/MemberListPage'));
 const UsersPage = lazy(() => import('@/pages/system/users/UsersPage'));
 const RolesPage = lazy(() => import('@/pages/system/roles/RolesPage'));
+const AuditLogsPage = lazy(() => import('@/pages/system/audit/AuditLogsPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const ProfilePage = lazy(() => import('@/pages/members/ProfilePage'));
 const ChangePasswordPage = lazy(() => import('@/pages/member/ChangePasswordPage'));
@@ -125,6 +127,12 @@ export const routeRegistry = [
     element: <RolesPage />,
     permission: P.ROLE_READ,
     menu: { label: 'Vai trò & quyền', icon: <SafetyOutlined />, group: GROUP_SYSTEM },
+  },
+  {
+    path: ROUTES.SYSTEM_AUDIT,
+    element: <AuditLogsPage />,
+    permission: P.AUDIT_READ,
+    menu: { label: 'Nhật ký thao tác', icon: <AuditOutlined />, group: GROUP_SYSTEM },
   },
   {
     path: ROUTES.SYSTEM_SETTINGS,

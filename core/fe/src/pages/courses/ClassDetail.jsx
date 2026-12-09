@@ -23,7 +23,7 @@ function DetailContent({ item, management }) {
       <ClassOverview item={item} />
       {management ? (
         <>
-          <ClassSessionList sessions={item.sessions} />
+          <ClassSessionList sessions={item.sessions} management className={item.name} />
           <ManagedClassRoster classId={item.id} />
         </>
       ) : (

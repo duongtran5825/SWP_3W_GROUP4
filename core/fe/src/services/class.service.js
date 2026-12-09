@@ -26,3 +26,15 @@ export const enrollFreeClass = (classId) => http.post(`${BASE}/${classId}/enroll
 
 /** Tham gia hàng chờ lớp miễn phí qua endpoint hàng chờ. */
 export const joinClassWaitlist = (classId) => http.post(`${BASE}/${classId}/waitlist/me`);
+
+/** Kiểm tra trước xung đột và chính sách khi đổi giờ một buổi học (S2-46). */
+export const previewSessionReschedule = (sessionId, payload) =>
+  http.post(`${BASE}/sessions/${sessionId}/reschedule-preview`, payload);
+
+/** Xác nhận đổi giờ một buổi học (S2-46). */
+export const rescheduleClassSession = (sessionId, payload) =>
+  http.patch(`${BASE}/sessions/${sessionId}`, payload);
+
+/** Hủy một buổi học có lý do và gửi thông báo cho học viên (S2-47). */
+export const cancelClassSession = (sessionId, payload) =>
+  http.post(`${BASE}/sessions/${sessionId}/cancellation`, payload);

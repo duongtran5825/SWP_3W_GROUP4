@@ -28,6 +28,13 @@ export const ENROLLMENT_STATUS_META = Object.freeze({
   CANCELLED: { color: 'red', label: 'Đã hủy' },
 });
 
+/** Trạng thái từng buổi học theo Prisma. */
+export const SESSION_STATUS = Object.freeze({
+  SCHEDULED: 'SCHEDULED',
+  CANCELLED: 'CANCELLED',
+  COMPLETED: 'COMPLETED',
+});
+
 /** Nhãn trạng thái của từng buổi. */
 export const SESSION_STATUS_META = Object.freeze({
   SCHEDULED: { color: 'blue', label: 'Đã lên lịch' },
