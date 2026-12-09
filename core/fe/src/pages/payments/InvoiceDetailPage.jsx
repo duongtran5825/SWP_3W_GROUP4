@@ -24,6 +24,7 @@ import InvoicePaymentHistory from './InvoicePaymentHistory';
 import InvoicePaymentInfo from './InvoicePaymentInfo';
 import InvoiceReceiptActions from './InvoiceReceiptActions';
 import InvoiceStatusTag from './InvoiceStatusTag';
+import { InvoiceTransferClaim } from './InvoiceTransferClaim';
 import './invoices.css';
 
 const REFRESH_INTERVAL_MS = 5000;
@@ -100,6 +101,7 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
             </div>
           </Flex>
           <Flex gap="small" wrap>
+            <InvoiceTransferClaim invoice={invoice} viewerId={viewerId} />
             {showCash && (
               <Button type="primary" icon={<DollarOutlined />} onClick={onCollectCash}>
                 Thu tiền mặt
