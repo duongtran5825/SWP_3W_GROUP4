@@ -41,7 +41,7 @@
 | GET | `/course-cancellations/me` | INVOICE_READ_OWN, SCHEDULE_VIEW_OWN, CLASS_CANCEL_SELF | `core/be/src/modules/cancellation-history/cancellation-history.routes.js` |
 | GET | `/course-ratings/coaches` | COURSE_RATING_MODERATE | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/course-summaries` | COURSE_SUMMARY_MANAGE_ASSIGNED, COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
-| GET | `/enrollments/:id/cancel-preview` | Xem middleware chung/service | `core/be/src/modules/cancellation/cancellation.routes.js` |
+| GET | `/enrollments/:id/cancel-preview` | CLASS_CANCEL_SELF, CLASS_ENROLL_FOR_MEMBER | `core/be/src/modules/cancellation/cancellation.routes.js` |
 | GET | `/enrollments/:id/change-preview` | Xem middleware chung/service | `core/be/src/modules/purchase-change/purchase-change.routes.js` |
 | GET | `/health` | Xem middleware chung/service | `core/be/src/modules/health/health.routes.js` |
 | GET | `/invoices` | INVOICE_READ_ALL | `core/be/src/modules/payment/invoice.routes.js` |
@@ -78,7 +78,7 @@
 | GET | `/reports/course-summaries/export` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/reports/course-summaries/filters` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/reports/dashboard` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
-| GET | `/reports/export` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
+| GET | `/reports/export` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/members` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/members/export` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/revenue` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
@@ -109,7 +109,7 @@
 | POST | `/auth/email-verifications/confirm` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/login` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/password-changes` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
-| POST | `/auth/password-resets` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
+| POST | `/auth/password-resets` | Public, auth rate limit | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/password-resets/confirm` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/password-resets/validate` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | POST | `/auth/register` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
@@ -127,7 +127,7 @@
 | POST | `/classes/sessions/:id/cancellation` | CLASS_DELETE | `core/be/src/modules/sprint3/sprint3.routes.js` |
 | POST | `/classes/sessions/:id/excuse` | CLASS_CANCEL_SELF, CLASS_ENROLL_FOR_MEMBER | `core/be/src/modules/attendance/attendance-excuse.routes.js` |
 | POST | `/classes/sessions/:id/reschedule-preview` | CLASS_UPDATE | `core/be/src/modules/sprint3/sprint3.routes.js` |
-| POST | `/enrollments/:id/cancel` | Xem middleware chung/service | `core/be/src/modules/cancellation/cancellation.routes.js` |
+| POST | `/enrollments/:id/cancel` | CLASS_CANCEL_SELF, CLASS_ENROLL_FOR_MEMBER | `core/be/src/modules/cancellation/cancellation.routes.js` |
 | POST | `/enrollments/:id/change` | Xem middleware chung/service | `core/be/src/modules/purchase-change/purchase-change.routes.js` |
 | POST | `/invoices/:id/apply-credit` | PAYMENT_CHECKOUT, PAYMENT_RECORD_CASH | `core/be/src/modules/credit/credit.routes.js` |
 | POST | `/invoices/:id/claims` | PAYMENT_CHECKOUT | `core/be/src/modules/payment/invoice.routes.js` |
@@ -136,7 +136,7 @@
 | POST | `/members/:id/booking-unblock` | CLASS_UNBLOCK | `core/be/src/modules/sprint3/sprint3.routes.js` |
 | POST | `/operating-frames` | SETTING_UPDATE | `core/be/src/modules/operating-frame/operating-frame.routes.js` |
 | POST | `/payments/invoices/:invoiceId/cash` | PAYMENT_RECORD_CASH | `core/be/src/modules/payment/payment.routes.js` |
-| POST | `/payments/sepay/webhook` | Xem middleware chung/service | `core/be/src/modules/payment/sepay.routes.js` |
+| POST | `/payments/sepay/webhook` | Public route, header `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` | `core/be/src/modules/payment/sepay.routes.js` |
 | POST | `/reconciliations/:id/accept` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | POST | `/reconciliations/:id/confirm` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | POST | `/reconciliations/:id/contacts` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |

@@ -4,9 +4,13 @@ import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { authorize } from '../../common/middlewares/authorize.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
 import * as controller from './payment.controller.js';
+import invoiceRoutes from './invoice.routes.js';
+import sepayRoutes from './sepay.routes.js';
 import { invoiceListSchema, cashPaymentSchema } from './payment.validation.js';
 
 const router = Router();
+router.use('/invoices', invoiceRoutes);
+router.use('/sepay', sepayRoutes);
 router.use(authenticate);
 router.get(
   '/me',
