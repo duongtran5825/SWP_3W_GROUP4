@@ -1,7 +1,6 @@
-import { SETTING_KEYS } from '@scms/shared';
 import { Enums } from '../../config/db.js';
 import { env } from '../../config/env.js';
-import * as settingService from '../setting/setting.service.js';
+import { getSepayReceivingAccount } from '../setting/setting.service.js';
 import { invoiceTotals } from './invoice.service.js';
 
 /**
@@ -24,11 +23,7 @@ export const buildPaymentInstruction = async (invoice) => {
   const { receivedAmount } = invoiceTotals(invoice);
   // Đã nhận đủ/thừa (chờ quản lý xác nhận): không còn gì để chuyển.
   if (receivedAmount >= invoice.amount) return null;
-  const [bankCode, accountNumber, accountName] = await Promise.all([
-    settingService.getValue(SETTING_KEYS.PAYMENT_BANK_CODE),
-    settingService.getValue(SETTING_KEYS.PAYMENT_ACCOUNT_NUMBER),
-    settingService.getValue(SETTING_KEYS.PAYMENT_ACCOUNT_NAME),
-  ]);
+  const { bankCode, accountNumber, accountName } = await getSepayReceivingAccount();
   if (!bankCode || !accountNumber || deadline <= Date.now()) return null;
   const qr = new URL(env.SEPAY_QR_BASE_URL);
   qr.searchParams.set('acc', accountNumber);

@@ -14,7 +14,7 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
     $queryRaw: vi.fn(),
     user: { findFirst: vi.fn(), findUnique: vi.fn() },
     rolePermission: { findMany: vi.fn() },
-    systemSetting: { findUnique: vi.fn() },
+    systemSetting: { findUnique: vi.fn(), findMany: vi.fn(async () => []) },
     gymClass: { findUnique: vi.fn() },
     classEnrollment: { findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), upsert: vi.fn() },
     classWaitlist: { count: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },

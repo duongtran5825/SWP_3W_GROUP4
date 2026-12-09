@@ -4268,7 +4268,7 @@
       "put": {
         "tags": ["Settings (Cấu hình hệ thống)"],
         "summary": "Sửa cấu hình hệ thống (Màn S27 - Task S1-33 - Dương)",
-        "description": "Cập nhật giá trị một hoặc nhiều cấu hình hệ thống. Backend sẽ tự động validate kiểu dữ liệu và phạm vi giá trị theo từng key cấu hình trước khi lưu và ghi nhật ký Audit Log. Yêu cầu quyền `setting.update` (`PERMISSIONS.SETTING_UPDATE`).",
+        "description": "Cập nhật một hoặc nhiều cấu hình hệ thống và ghi nhật ký. Yêu cầu quyền `setting.update`. S2-09 dùng `PAYMENT_BANK_CODE`, `PAYMENT_ACCOUNT_NUMBER` và `PAYMENT_ACCOUNT_NAME` cho tài khoản nhận tiền SePay. Gửi số tài khoản dưới dạng chuỗi để giữ số 0 đầu. QR tiếp theo dùng cấu hình đã lưu; cần có cả mã ngân hàng và số tài khoản.",
         "security": [
           {
             "bearerAuth": []
