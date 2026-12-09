@@ -144,3 +144,36 @@ export const assignRole = async (id, roleId, actor) => {
   });
   return toPublicUser(user);
 };
+
+/** Xác minh email thủ công sau khi nhân viên kiểm tra danh tính hội viên. */
+export const verifyEmail = async (id, actor) => {
+  const verified = await prisma.$transaction(async (tx) => {
+    const before = await tx.user.findUnique({ where: { id }, select: { email: true } });
+    if (!before) throw ApiError.notFound('Không tìm thấy tài khoản');
+    if (!before.email) throw ApiError.businessRule('Tài khoản chưa có email để xác minh');
+
+    const verifiedAt = new Date();
+    const changed = await tx.user.updateMany({
+      where: { id, email: before.email, emailVerifiedAt: null },
+      data: { emailVerifiedAt: verifiedAt },
+    });
+    const user = await tx.user.findUnique({ where: { id }, include: USER_WITH_ROLE });
+    if (!user || user.email !== before.email)
+      throw ApiError.conflict('Email đã thay đổi; hãy tải lại hồ sơ trước khi xác minh');
+    if (!user.emailVerifiedAt) throw ApiError.conflict('Không thể xác minh email lúc này');
+
+    if (changed.count) {
+      await tx.auditLog.create({
+        data: {
+          userId: actor.id,
+          action: AUDIT_ACTIONS.UPDATE,
+          entity: ENTITIES.USER,
+          entityId: String(id),
+          meta: { emailVerified: true, method: 'MANUAL' },
+        },
+      });
+    }
+    return user;
+  });
+  return toPublicUser(verified);
+};
