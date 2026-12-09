@@ -3227,11 +3227,64 @@
         }
       }
     },
+    "/reports/dashboard": {
+      "get": {
+        "tags": ["Reports (Báo cáo)"],
+        "summary": "Dashboard báo cáo (màn 17, S2-07)",
+        "description": "Yêu cầu quyền `report.view`. Báo cáo thu, hoàn và thực thu theo múi giờ Việt Nam. Thu ghi theo ngày hóa đơn được thanh toán, trừ phần trả bằng số dư. Hoàn ghi theo ngày hoàn tất và giới hạn theo khoản thu thực tế. Hỗ trợ so sánh kỳ trước cùng số ngày, xem cơ cấu và chỉ số giao dịch, lớp học.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "quarter", "year"],
+              "default": "day"
+            }
+          },
+          {
+            "name": "compare",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["previous"] }
+          },
+          { "name": "classId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "memberId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          {
+            "name": "planId",
+            "in": "query",
+            "description": "Lọc giao dịch gói lịch sử",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả tổng thu, hoàn, thực thu, các kỳ, cơ cấu, so sánh và chỉ số giao dịch/lớp"
+          },
+          "400": { "description": "Bộ lọc hoặc khoảng ngày sai, hoặc vượt giới hạn cấu hình" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền report.view" }
+        }
+      }
+    },
+    "/reports/revenue": { "$ref": "#/paths/~1reports~1dashboard" },
     "/reports/export": {
       "get": {
         "tags": ["Reports (Báo cáo)"],
         "summary": "Xuất tệp báo cáo doanh thu (UC-RPT-01 - S2-21)",
-        "description": "Tạo CSV, XLSX hoặc PDF phía máy chủ từ bộ lọc đã chọn. Yêu cầu quyền REPORT_VIEW; tuần bắt đầu thứ Hai theo múi giờ Việt Nam. Báo cáo tổng kết khoá dùng endpoint và quyền riêng.",
+        "description": "Tạo CSV, XLSX hoặc PDF với cùng số liệu thu, hoàn và thực thu như dashboard. Yêu cầu quyền `report.view`; tuần bắt đầu thứ Hai theo múi giờ Việt Nam.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -3261,6 +3314,9 @@
             "schema": { "type": "string", "enum": ["previous"] },
             "description": "So với khoảng liền trước có cùng số ngày"
           },
+          { "name": "classId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "memberId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "planId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
           {
             "name": "format",
             "in": "query",

@@ -4,14 +4,11 @@ import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { authorize } from '../../common/middlewares/authorize.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
 import * as controller from './report.controller.js';
-import { exportReportSchema } from './report.validation.js';
+import { dashboardSchema, exportReportSchema } from './report.validation.js';
 
 const router = Router();
-router.use(authenticate);
-router.get(
-  '/export',
-  authorize(PERMISSIONS.REPORT_VIEW),
-  validate(exportReportSchema),
-  controller.exportReport,
-);
+router.use(authenticate, authorize(PERMISSIONS.REPORT_VIEW));
+router.get('/dashboard', validate(dashboardSchema), controller.getDashboard);
+router.get('/revenue', validate(dashboardSchema), controller.getDashboard);
+router.get('/export', validate(exportReportSchema), controller.exportReport);
 export default router;
