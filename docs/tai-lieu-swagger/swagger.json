@@ -642,25 +642,60 @@
       "PaymentHistoryItem": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 75 },
-          "invoiceId": { "type": "integer", "example": 42 },
-          "provider": { "type": "string", "example": "SEPAY" },
-          "requestedAmount": { "type": "integer", "example": 500000 },
-          "receivedAmount": { "type": "integer", "example": 500000 },
-          "reference": { "type": "string", "nullable": true },
-          "paidAt": { "type": "string", "format": "date-time" },
-          "actorId": { "type": "integer", "nullable": true },
+          "id": {
+            "type": "integer",
+            "example": 75
+          },
+          "invoiceId": {
+            "type": "integer",
+            "example": 42
+          },
+          "provider": {
+            "type": "string",
+            "example": "SEPAY"
+          },
+          "requestedAmount": {
+            "type": "integer",
+            "example": 500000
+          },
+          "receivedAmount": {
+            "type": "integer",
+            "example": 500000
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorId": {
+            "type": "integer",
+            "nullable": true
+          },
           "invoice": {
             "type": "object",
             "properties": {
-              "id": { "type": "integer" },
-              "code": { "type": "string" },
-              "status": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+              "id": {
+                "type": "integer"
+              },
+              "code": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"]
+              },
               "user": {
                 "type": "object",
                 "properties": {
-                  "id": { "type": "integer" },
-                  "fullName": { "type": "string" }
+                  "id": {
+                    "type": "integer"
+                  },
+                  "fullName": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -897,18 +932,43 @@
       "InvoicePaymentAttempt": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 42 },
-          "provider": { "type": "string", "example": "SEPAY" },
-          "requestedAmount": { "type": "integer", "example": 500000 },
-          "receivedAmount": { "type": "integer", "example": 500000 },
-          "reference": { "type": "string", "nullable": true, "example": "INV-000042" },
-          "paidAt": { "type": "string", "format": "date-time" },
+          "id": {
+            "type": "integer",
+            "example": 42
+          },
+          "provider": {
+            "type": "string",
+            "example": "SEPAY"
+          },
+          "requestedAmount": {
+            "type": "integer",
+            "example": 500000
+          },
+          "receivedAmount": {
+            "type": "integer",
+            "example": 500000
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true,
+            "example": "INV-000042"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "actor": {
             "type": "object",
             "nullable": true,
             "properties": {
-              "id": { "type": "integer", "example": 8 },
-              "fullName": { "type": "string", "example": "Nhân viên thu ngân" }
+              "id": {
+                "type": "integer",
+                "example": 8
+              },
+              "fullName": {
+                "type": "string",
+                "example": "Nhân viên thu ngân"
+              }
             }
           }
         }
@@ -916,29 +976,81 @@
       "InvoiceDetailResponse": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "OK" },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
           "data": {
             "type": "object",
             "properties": {
-              "id": { "type": "integer", "example": 42 },
-              "code": { "type": "string", "example": "INV-000042" },
-              "kind": { "type": "string", "example": "COURSE" },
-              "status": { "type": "string", "example": "PAID" },
-              "channel": { "type": "string", "example": "ONLINE" },
-              "amount": { "type": "integer", "example": 500000 },
-              "paidAmount": { "type": "integer", "example": 500000 },
-              "refundedAmount": { "type": "integer", "example": 0 },
-              "receivedAmount": { "type": "integer", "example": 500000 },
-              "createdAt": { "type": "string", "format": "date-time" },
-              "expiresAt": { "type": "string", "format": "date-time" },
-              "paidAt": { "type": "string", "format": "date-time", "nullable": true },
-              "user": { "$ref": "#/components/schemas/User" },
+              "id": {
+                "type": "integer",
+                "example": 42
+              },
+              "code": {
+                "type": "string",
+                "example": "INV-000042"
+              },
+              "kind": {
+                "type": "string",
+                "example": "COURSE"
+              },
+              "status": {
+                "type": "string",
+                "example": "PAID"
+              },
+              "channel": {
+                "type": "string",
+                "example": "ONLINE"
+              },
+              "amount": {
+                "type": "integer",
+                "example": 500000
+              },
+              "paidAmount": {
+                "type": "integer",
+                "example": 500000
+              },
+              "refundedAmount": {
+                "type": "integer",
+                "example": 0
+              },
+              "receivedAmount": {
+                "type": "integer",
+                "example": 500000
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "paidAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "user": {
+                "$ref": "#/components/schemas/User"
+              },
               "payments": {
                 "type": "array",
-                "items": { "$ref": "#/components/schemas/InvoicePaymentAttempt" }
+                "items": {
+                  "$ref": "#/components/schemas/InvoicePaymentAttempt"
+                }
               },
-              "refunds": { "type": "array", "items": { "type": "object" } }
+              "refunds": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
             }
           }
         }
@@ -947,38 +1059,96 @@
         "type": "object",
         "required": ["name", "capacity", "roomTypeId"],
         "properties": {
-          "name": { "type": "string", "minLength": 2, "maxLength": 100 },
-          "description": { "type": "string", "nullable": true, "maxLength": 500 },
-          "capacity": { "type": "integer", "minimum": 1 },
-          "roomTypeId": { "type": "integer", "minimum": 1 },
-          "isActive": { "type": "boolean", "default": true }
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
         }
       },
       "RoomUpdateRequest": {
         "type": "object",
         "minProperties": 1,
         "properties": {
-          "name": { "type": "string", "minLength": 2, "maxLength": 100 },
-          "description": { "type": "string", "nullable": true, "maxLength": 500 },
-          "capacity": { "type": "integer", "minimum": 1 },
-          "roomTypeId": { "type": "integer", "minimum": 1 },
-          "isActive": { "type": "boolean" }
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "isActive": {
+            "type": "boolean"
+          }
         }
       },
       "RoomMutationResponse": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "OK" },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
           "data": {
             "type": "object",
             "properties": {
-              "id": { "type": "integer", "example": 1 },
-              "name": { "type": "string", "example": "Phòng Yoga 1" },
-              "description": { "type": "string", "nullable": true },
-              "capacity": { "type": "integer", "example": 20 },
-              "roomTypeId": { "type": "integer", "nullable": true, "example": 2 },
-              "isActive": { "type": "boolean", "example": true }
+              "id": {
+                "type": "integer",
+                "example": 1
+              },
+              "name": {
+                "type": "string",
+                "example": "Phòng Yoga 1"
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              },
+              "capacity": {
+                "type": "integer",
+                "example": 20
+              },
+              "roomTypeId": {
+                "type": "integer",
+                "nullable": true,
+                "example": 2
+              },
+              "isActive": {
+                "type": "boolean",
+                "example": true
+              }
             }
           }
         }
@@ -1147,32 +1317,103 @@
       "ClassDetailResponse": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "OK" },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
           "data": {
             "type": "object",
             "properties": {
-              "id": { "type": "integer", "example": 12 },
-              "name": { "type": "string", "example": "Yoga cơ bản" },
-              "description": { "type": "string", "nullable": true },
-              "subject": { "type": "object" },
-              "room": { "type": "object" },
-              "coach": { "type": "object" },
-              "sessions": { "type": "array", "items": { "type": "object" } },
-              "events": { "type": "array", "items": { "type": "object" } },
-              "capacity": { "type": "integer", "example": 20 },
-              "enrolledCount": { "type": "integer", "example": 12 },
-              "heldSeats": { "type": "integer", "example": 1 },
-              "seatsRemaining": { "type": "integer", "example": 7 },
-              "totalSessions": { "type": "integer", "example": 12 },
-              "remainingSessions": { "type": "integer", "example": 8 },
-              "priceForRemaining": { "type": "integer", "example": 800000 },
-              "canEnroll": { "type": "boolean", "example": true },
-              "canJoinWaitlist": { "type": "boolean", "example": false },
-              "enrollReason": { "type": "string", "nullable": true },
-              "canCancel": { "type": "boolean", "example": true },
-              "cancelDeadline": { "type": "string", "format": "date-time", "nullable": true },
-              "scheduleConflict": { "type": "object", "nullable": true }
+              "id": {
+                "type": "integer",
+                "example": 12
+              },
+              "name": {
+                "type": "string",
+                "example": "Yoga cơ bản"
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              },
+              "subject": {
+                "type": "object"
+              },
+              "room": {
+                "type": "object"
+              },
+              "coach": {
+                "type": "object"
+              },
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "capacity": {
+                "type": "integer",
+                "example": 20
+              },
+              "enrolledCount": {
+                "type": "integer",
+                "example": 12
+              },
+              "heldSeats": {
+                "type": "integer",
+                "example": 1
+              },
+              "seatsRemaining": {
+                "type": "integer",
+                "example": 7
+              },
+              "totalSessions": {
+                "type": "integer",
+                "example": 12
+              },
+              "remainingSessions": {
+                "type": "integer",
+                "example": 8
+              },
+              "priceForRemaining": {
+                "type": "integer",
+                "example": 800000
+              },
+              "canEnroll": {
+                "type": "boolean",
+                "example": true
+              },
+              "canJoinWaitlist": {
+                "type": "boolean",
+                "example": false
+              },
+              "enrollReason": {
+                "type": "string",
+                "nullable": true
+              },
+              "canCancel": {
+                "type": "boolean",
+                "example": true
+              },
+              "cancelDeadline": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "scheduleConflict": {
+                "type": "object",
+                "nullable": true
+              }
             }
           }
         }
@@ -1341,145 +1582,38 @@
       "description": "API Xem và Sửa cấu hình hệ thống nhóm theo group (Màn S27 - Task S1-33)"
     },
     {
-      "name": "Audit (Nhật ký thao tác)",
-      "description": "Tra cứu lịch sử thao tác trên hệ thống"
-    },
-    {
       "name": "Classes (Quản lý lớp học)",
       "description": "Cập nhật cấu hình và xem trước ảnh hưởng lịch của lớp học"
     },
     {
       "name": "Payments (Thanh toán & Hóa đơn)",
       "description": "Quản lý hóa đơn, thanh toán và biên lai"
+    },
+    {
+      "name": "Audit (Nhật ký thao tác)",
+      "description": "Tra cứu lịch sử thao tác trên hệ thống"
     }
   ],
   "paths": {
-    "/audit-logs": {
-      "get": {
-        "tags": ["Audit (Nhật ký thao tác)"],
-        "summary": "Xem nhật ký thao tác (Màn S28, UC-UM-15, S2-04)",
-        "description": "Yêu cầu quyền `audit.read`. Trả nhật ký mới nhất trước và hỗ trợ kết hợp các bộ lọc. Người thực hiện có thể là null đối với thao tác hệ thống hoặc tài khoản đã xóa.",
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "default": 1 }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
-          },
-          {
-            "name": "userId",
-            "in": "query",
-            "description": "ID người thực hiện",
-            "schema": { "type": "integer", "minimum": 1 }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "description": "Tìm theo tên người thực hiện",
-            "schema": { "type": "string", "maxLength": 100 }
-          },
-          {
-            "name": "action",
-            "in": "query",
-            "schema": { "type": "string", "maxLength": 100, "example": "UPDATE" }
-          },
-          {
-            "name": "entity",
-            "in": "query",
-            "schema": { "type": "string", "maxLength": 100, "example": "Invoice" }
-          },
-          { "name": "entityId", "in": "query", "schema": { "type": "string", "maxLength": 100 } },
-          {
-            "name": "from",
-            "in": "query",
-            "description": "Mốc bắt đầu, tính cả giá trị biên. Nhận ngày ISO (00:00 UTC) hoặc ngày giờ ISO có múi giờ.",
-            "schema": { "type": "string", "example": "2026-12-07T00:00:00+07:00" }
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "description": "Mốc kết thúc, tính cả giá trị biên. Nhận ngày ISO (00:00 UTC) hoặc ngày giờ ISO có múi giờ.",
-            "schema": { "type": "string", "example": "2026-12-09T23:59:59.999+07:00" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Danh sách nhật ký và phân trang",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": { "type": "integer" },
-                          "userId": { "type": "integer", "nullable": true },
-                          "user": {
-                            "type": "object",
-                            "nullable": true,
-                            "properties": {
-                              "id": { "type": "integer" },
-                              "fullName": { "type": "string" }
-                            }
-                          },
-                          "action": { "type": "string" },
-                          "entity": { "type": "string" },
-                          "entityId": { "type": "string", "nullable": true },
-                          "meta": { "nullable": true },
-                          "ip": { "type": "string", "nullable": true },
-                          "createdAt": { "type": "string", "format": "date-time" }
-                        }
-                      }
-                    },
-                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bộ lọc hoặc khoảng thời gian không hợp lệ",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
-            }
-          },
-          "401": {
-            "description": "Chưa xác thực",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
-            }
-          },
-          "403": {
-            "description": "Thiếu quyền audit.read",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
-            }
-          }
-        }
-      }
-    },
     "/enrollments/{id}/cancel-preview": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Xem trước hủy khóa đã thanh toán (Task S2-15)",
         "description": "Tính số đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến hoàn. Đăng ký phải còn buổi chưa diễn ra và có hóa đơn PAID của đúng hội viên và khóa học. Hội viên dùng quyền `class.cancel_self` cho đăng ký của mình. Hủy hộ cần quyền `class.enroll_for_member`.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -1490,16 +1624,37 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "paidAmount": { "type": "integer", "example": 1200000 },
-                        "remainingValue": { "type": "integer", "example": 800000 },
-                        "fee": { "type": "integer", "example": 80000 },
-                        "refundAmount": { "type": "integer", "example": 720000 },
-                        "beforeStart": { "type": "boolean", "example": false }
+                        "paidAmount": {
+                          "type": "integer",
+                          "example": 1200000
+                        },
+                        "remainingValue": {
+                          "type": "integer",
+                          "example": 800000
+                        },
+                        "fee": {
+                          "type": "integer",
+                          "example": 80000
+                        },
+                        "refundAmount": {
+                          "type": "integer",
+                          "example": 720000
+                        },
+                        "beforeStart": {
+                          "type": "boolean",
+                          "example": false
+                        }
                       }
                     }
                   }
@@ -1510,37 +1665,61 @@
           "400": {
             "description": "ID đăng ký không hợp lệ",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Không có quyền hủy đăng ký này",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "404": {
             "description": "Không tìm thấy đăng ký",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "409": {
             "description": "Đang có yêu cầu đổi khóa chờ thanh toán",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "422": {
             "description": "Đăng ký chưa thanh toán, hóa đơn không khớp hoặc không còn buổi chưa diễn ra",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -1551,13 +1730,20 @@
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Hủy khóa đã thanh toán và tạo yêu cầu hoàn (Task S2-15)",
         "description": "Hủy đăng ký khóa học và nhả chỗ cho danh sách chờ. Hủy hộ cần quyền `class.enroll_for_member` và lý do hủy. Lịch sử lưu hội viên, người thực hiện, lý do, phần giá trị còn lại và phí hủy. Nếu có tiền hoàn, hệ thống tạo yêu cầu PENDING cho hội viên. Xác nhận đã chuyển trả cần quyền `payment.refund`.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -1568,7 +1754,11 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "settlement": { "type": "string", "enum": ["REFUND"], "default": "REFUND" },
+                  "settlement": {
+                    "type": "string",
+                    "enum": ["REFUND"],
+                    "default": "REFUND"
+                  },
                   "reason": {
                     "type": "string",
                     "maxLength": 255,
@@ -1587,25 +1777,57 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "Đã hủy khóa học" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Đã hủy khóa học"
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "id": { "type": "integer" },
-                        "kind": { "type": "string", "example": "CANCEL_COURSE" },
-                        "userId": { "type": "integer", "description": "ID hội viên" },
-                        "actorId": { "type": "integer", "description": "ID người thực hiện" },
-                        "paidAmount": { "type": "integer" },
-                        "remainingValue": { "type": "integer" },
-                        "fee": { "type": "integer" },
+                        "id": {
+                          "type": "integer"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "example": "CANCEL_COURSE"
+                        },
+                        "userId": {
+                          "type": "integer",
+                          "description": "ID hội viên"
+                        },
+                        "actorId": {
+                          "type": "integer",
+                          "description": "ID người thực hiện"
+                        },
+                        "paidAmount": {
+                          "type": "integer"
+                        },
+                        "remainingValue": {
+                          "type": "integer"
+                        },
+                        "fee": {
+                          "type": "integer"
+                        },
                         "difference": {
                           "type": "integer",
                           "description": "Giá trị âm của khoản hoàn"
                         },
-                        "settlement": { "type": "string", "enum": ["NONE", "REFUND"] },
-                        "refundId": { "type": "integer", "nullable": true },
-                        "refundCode": { "type": "string", "nullable": true }
+                        "settlement": {
+                          "type": "string",
+                          "enum": ["NONE", "REFUND"]
+                        },
+                        "refundId": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "refundCode": {
+                          "type": "string",
+                          "nullable": true
+                        }
                       }
                     }
                   }
@@ -1616,37 +1838,61 @@
           "400": {
             "description": "Dữ liệu không hợp lệ hoặc thiếu lý do hủy hộ",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Không có quyền hủy đăng ký này",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "404": {
             "description": "Không tìm thấy đăng ký",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "409": {
             "description": "Đang có yêu cầu đổi khóa chờ thanh toán",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "422": {
             "description": "Đăng ký đã hủy, chưa thanh toán, hóa đơn không khớp hoặc không còn buổi chưa diễn ra",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -1677,7 +1923,10 @@
             "in": "query",
             "required": false,
             "description": "Tính điều kiện đăng ký cho hội viên này; yêu cầu quyền `class.enroll_for_member` hoặc `class.read_all`",
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -1685,7 +1934,9 @@
             "description": "Chi tiết lớp học",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ClassDetailResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetailResponse"
+                }
               }
             }
           },
@@ -1693,7 +1944,9 @@
             "description": "ID lớp hoặc memberId không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1701,7 +1954,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1709,7 +1964,9 @@
             "description": "Không có quyền xem lớp trong phạm vi yêu cầu",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1717,7 +1974,9 @@
             "description": "Không tìm thấy lớp",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -1775,7 +2034,9 @@
             "description": "ID lớp không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1783,7 +2044,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1791,7 +2054,9 @@
             "description": "Không có quyền `class.delete`",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1799,7 +2064,9 @@
             "description": "Không tìm thấy lớp",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -1807,7 +2074,9 @@
             "description": "Lớp đã kết thúc nên không thể hủy",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -2460,7 +2729,9 @@
               }
             }
           },
-          "429": { "description": "Cần đợi trước khi gửi liên kết xác nhận tiếp theo" }
+          "429": {
+            "description": "Cần đợi trước khi gửi liên kết xác nhận tiếp theo"
+          }
         }
       }
     },
@@ -3115,13 +3386,20 @@
         "tags": ["Users (Quản lý tài khoản)"],
         "summary": "Nhân viên xác minh email thủ công (Task S2-22 - Kiệt)",
         "description": "Đánh dấu email đã được nhân viên xác minh sau khi kiểm tra danh tính hội viên. Yêu cầu quyền `user.verify_email` (`PERMISSIONS.USER_VERIFY_EMAIL`). Lặp lại trên email đã xác minh không tạo audit trùng.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -3129,16 +3407,30 @@
             "description": "Email đã được xác minh",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/UserAccountMutationResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/UserAccountMutationResponse"
+                }
               }
             }
           },
-          "400": { "description": "ID không hợp lệ" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền USER_VERIFY_EMAIL" },
-          "404": { "description": "Không tìm thấy tài khoản" },
-          "409": { "description": "Email đã thay đổi trong lúc xác minh" },
-          "422": { "description": "Tài khoản chưa có email để xác minh" }
+          "400": {
+            "description": "ID không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền USER_VERIFY_EMAIL"
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản"
+          },
+          "409": {
+            "description": "Email đã thay đổi trong lúc xác minh"
+          },
+          "422": {
+            "description": "Tài khoản chưa có email để xác minh"
+          }
         }
       }
     },
@@ -3234,24 +3526,34 @@
         }
       }
     },
-    "/reports/dashboard": {
+    "/reports/revenue": {
       "get": {
         "tags": ["Reports (Báo cáo)"],
-        "summary": "Dashboard báo cáo (màn 17, S2-07)",
+        "summary": "Doanh thu theo thời gian (UC-RPT-02 - S3-22; dashboard S2-07)",
         "description": "Yêu cầu quyền `report.view`. Báo cáo thu, hoàn và thực thu theo múi giờ Việt Nam. Thu ghi theo ngày hóa đơn được thanh toán, trừ phần trả bằng số dư. Hoàn ghi theo ngày hoàn tất và giới hạn theo khoản thu thực tế. Hỗ trợ so sánh kỳ trước cùng số ngày, xem cơ cấu và chỉ số giao dịch, lớp học.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "from",
             "in": "query",
             "required": true,
-            "schema": { "type": "string", "format": "date" }
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           },
           {
             "name": "to",
             "in": "query",
             "required": true,
-            "schema": { "type": "string", "format": "date" }
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           },
           {
             "name": "groupBy",
@@ -3265,46 +3567,81 @@
           {
             "name": "compare",
             "in": "query",
-            "schema": { "type": "string", "enum": ["previous"] }
+            "schema": {
+              "type": "string",
+              "enum": ["previous"]
+            }
           },
-          { "name": "classId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
-          { "name": "memberId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
           {
             "name": "planId",
             "in": "query",
             "description": "Lọc giao dịch gói lịch sử",
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Trả tổng thu, hoàn, thực thu, các kỳ, cơ cấu, so sánh và chỉ số giao dịch/lớp"
           },
-          "400": { "description": "Bộ lọc hoặc khoảng ngày sai, hoặc vượt giới hạn cấu hình" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền report.view" }
+          "400": {
+            "description": "Bộ lọc hoặc khoảng ngày sai, hoặc vượt giới hạn cấu hình"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền report.view"
+          }
         }
       }
     },
-    "/reports/revenue": { "$ref": "#/paths/~1reports~1dashboard" },
     "/reports/export": {
       "get": {
         "tags": ["Reports (Báo cáo)"],
         "summary": "Xuất tệp báo cáo doanh thu (UC-RPT-01 - S2-21)",
         "description": "Tạo CSV, XLSX hoặc PDF với cùng số liệu thu, hoàn và thực thu như dashboard. Yêu cầu quyền `report.view`; tuần bắt đầu thứ Hai theo múi giờ Việt Nam.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "from",
             "in": "query",
             "required": true,
-            "schema": { "type": "string", "format": "date" }
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           },
           {
             "name": "to",
             "in": "query",
             "required": true,
-            "schema": { "type": "string", "format": "date" }
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           },
           {
             "name": "groupBy",
@@ -3318,16 +3655,44 @@
           {
             "name": "compare",
             "in": "query",
-            "schema": { "type": "string", "enum": ["previous"] },
+            "schema": {
+              "type": "string",
+              "enum": ["previous"]
+            },
             "description": "So với khoảng liền trước có cùng số ngày"
           },
-          { "name": "classId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
-          { "name": "memberId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
-          { "name": "planId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "planId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
           {
             "name": "format",
             "in": "query",
-            "schema": { "type": "string", "enum": ["csv", "xlsx", "pdf"], "default": "xlsx" }
+            "schema": {
+              "type": "string",
+              "enum": ["csv", "xlsx", "pdf"],
+              "default": "xlsx"
+            }
           }
         ],
         "responses": {
@@ -3339,9 +3704,15 @@
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
             }
           },
-          "400": { "description": "Bộ lọc không hợp lệ hoặc vượt giới hạn cấu hình" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền REPORT_VIEW" }
+          "400": {
+            "description": "Bộ lọc không hợp lệ hoặc vượt giới hạn cấu hình"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền REPORT_VIEW"
+          }
         }
       }
     },
@@ -3965,12 +4336,18 @@
         "tags": ["Rooms (Phòng tập)"],
         "summary": "Tạo phòng tập (Task S1-22)",
         "description": "Tạo phòng theo loại phòng đang hoạt động. Yêu cầu quyền `room.create` (`PERMISSIONS.ROOM_CREATE`).",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/RoomCreateRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/RoomCreateRequest"
+              }
             }
           }
         },
@@ -3979,7 +4356,9 @@
             "description": "Tạo phòng thành công",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/RoomMutationResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/RoomMutationResponse"
+                }
               }
             }
           },
@@ -3987,7 +4366,9 @@
             "description": "Dữ liệu không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -3995,7 +4376,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4003,7 +4386,9 @@
             "description": "Không có quyền `room.create`",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4011,7 +4396,9 @@
             "description": "Tên phòng đã tồn tại",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4019,7 +4406,9 @@
             "description": "Loại phòng không tồn tại hoặc đã ngừng hoạt động",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -4031,20 +4420,29 @@
         "tags": ["Rooms (Phòng tập)"],
         "summary": "Cập nhật phòng tập (Task S1-22)",
         "description": "Cập nhật một phần thông tin phòng. Không thể giảm sức chứa dưới sức chứa lớp đang sử dụng hoặc đổi loại phòng làm mất bộ môn của lớp tương lai. Yêu cầu quyền `room.update` (`PERMISSIONS.ROOM_UPDATE`).",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/RoomUpdateRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/RoomUpdateRequest"
+              }
             }
           }
         },
@@ -4053,7 +4451,9 @@
             "description": "Cập nhật phòng thành công",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/RoomMutationResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/RoomMutationResponse"
+                }
               }
             }
           },
@@ -4061,7 +4461,9 @@
             "description": "ID hoặc dữ liệu không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4069,7 +4471,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4077,7 +4481,9 @@
             "description": "Không có quyền `room.update`",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4085,7 +4491,9 @@
             "description": "Không tìm thấy phòng",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4093,7 +4501,9 @@
             "description": "Tên phòng đã tồn tại",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4101,7 +4511,9 @@
             "description": "Phòng còn lớp đang sử dụng hoặc dữ liệu xung đột với lịch lớp",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -4111,13 +4523,20 @@
         "tags": ["Rooms (Phòng tập)"],
         "summary": "Ngừng hoạt động phòng tập (Task S1-22)",
         "description": "Đánh dấu `isActive = false`, không xóa dữ liệu phòng. Không thể ngừng phòng khi còn lớp có buổi học sắp diễn ra. Yêu cầu quyền `room.delete` (`PERMISSIONS.ROOM_DELETE`).",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -4125,7 +4544,9 @@
             "description": "Phòng đã được ngừng hoạt động",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/RoomMutationResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/RoomMutationResponse"
+                }
               }
             }
           },
@@ -4133,7 +4554,9 @@
             "description": "ID phòng không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4141,7 +4564,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4149,7 +4574,9 @@
             "description": "Không có quyền `room.delete`",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4157,7 +4584,9 @@
             "description": "Không tìm thấy phòng",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4165,7 +4594,9 @@
             "description": "Không thể ngừng phòng khi còn lớp đang sử dụng",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -4729,7 +5160,11 @@
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
         "summary": "Webhook nhận giao dịch SePay (Task S2-19)",
         "description": "Xác thực bằng API key riêng của webhook, không dùng JWT. Giao dịch vào được đối chiếu theo mã hóa đơn; giao dịch không khớp, thiếu/thừa tiền hoặc đến muộn được ghi nhật ký và chuyển hàng chờ đối soát. Với hóa đơn khóa, khoản chuyển bù giữ hạn gốc; webhook đến muộn chỉ được xử lý trong khoảng chờ cấu hình nếu thời điểm ngân hàng xác nhận trước hạn gốc. Gọi lặp cùng mã giao dịch là an toàn.",
-        "security": [{ "sepayApiKey": [] }],
+        "security": [
+          {
+            "sepayApiKey": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4739,7 +5174,14 @@
                 "required": ["id", "transferType", "transferAmount"],
                 "properties": {
                   "id": {
-                    "oneOf": [{ "type": "string" }, { "type": "integer" }],
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ],
                     "description": "Mã giao dịch SePay dùng để chống xử lý lặp"
                   },
                   "transferType": {
@@ -4747,7 +5189,11 @@
                     "example": "in",
                     "description": "Loại giao dịch ngân hàng"
                   },
-                  "transferAmount": { "type": "number", "minimum": 0, "example": 500000 },
+                  "transferAmount": {
+                    "type": "number",
+                    "minimum": 0,
+                    "example": 500000
+                  },
                   "code": {
                     "type": "string",
                     "nullable": true,
@@ -4777,8 +5223,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
@@ -4786,8 +5238,14 @@
                           "type": "string",
                           "enum": ["PROCESSED", "NEEDS_REVIEW", "IGNORED", "DUPLICATE"]
                         },
-                        "reason": { "type": "string", "nullable": true },
-                        "outcome": { "type": "string", "nullable": true }
+                        "reason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "nullable": true
+                        }
                       }
                     }
                   }
@@ -4798,19 +5256,31 @@
           "400": {
             "description": "Payload webhook không hợp lệ",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "401": {
             "description": "API key webhook không hợp lệ",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "503": {
             "description": "Backend chưa cấu hình SEPAY_WEBHOOK_API_KEY",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -4832,7 +5302,10 @@
             "in": "path",
             "required": true,
             "description": "ID hóa đơn",
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -4840,7 +5313,9 @@
             "description": "Chi tiết hóa đơn và lịch sử thanh toán",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/InvoiceDetailResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetailResponse"
+                }
               }
             }
           },
@@ -4848,7 +5323,9 @@
             "description": "ID hóa đơn không hợp lệ",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4856,7 +5333,9 @@
             "description": "Chưa xác thực",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4864,7 +5343,9 @@
             "description": "Không có quyền xem hóa đơn",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           },
@@ -4872,7 +5353,9 @@
             "description": "Không tìm thấy hóa đơn trong phạm vi truy cập",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -4927,46 +5410,71 @@
           {
             "name": "page",
             "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
           },
           {
             "name": "pageSize",
             "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "default": 20 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
           },
           {
             "name": "memberId",
             "in": "query",
-            "schema": { "type": "integer", "minimum": 1 },
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
             "description": "Lọc hội viên; chỉ áp dụng với quyền PAYMENT_READ_ALL"
           },
           {
             "name": "status",
             "in": "query",
-            "schema": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"]
+            },
             "description": "Trạng thái hóa đơn"
           },
           {
             "name": "channel",
             "in": "query",
-            "schema": { "type": "string", "enum": ["ONLINE", "COUNTER"] }
+            "schema": {
+              "type": "string",
+              "enum": ["ONLINE", "COUNTER"]
+            }
           },
           {
             "name": "search",
             "in": "query",
-            "schema": { "type": "string" },
+            "schema": {
+              "type": "string"
+            },
             "description": "Tìm theo mã hóa đơn"
           },
           {
             "name": "from",
             "in": "query",
-            "schema": { "type": "string", "format": "date-time" },
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Thời điểm nhận tiền từ"
           },
           {
             "name": "to",
             "in": "query",
-            "schema": { "type": "string", "format": "date-time" },
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Thời điểm nhận tiền đến"
           }
         ],
@@ -4978,13 +5486,23 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
                     "data": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/PaymentHistoryItem" }
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentHistoryItem"
+                      }
                     },
-                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
                   }
                 }
               }
@@ -4993,13 +5511,21 @@
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Thiếu quyền PAYMENT_READ_ALL",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -5019,40 +5545,62 @@
           {
             "name": "page",
             "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
           },
           {
             "name": "pageSize",
             "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "default": 20 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
           },
           {
             "name": "status",
             "in": "query",
-            "schema": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"]
+            },
             "description": "Trạng thái hóa đơn"
           },
           {
             "name": "channel",
             "in": "query",
-            "schema": { "type": "string", "enum": ["ONLINE", "COUNTER"] }
+            "schema": {
+              "type": "string",
+              "enum": ["ONLINE", "COUNTER"]
+            }
           },
           {
             "name": "search",
             "in": "query",
-            "schema": { "type": "string" },
+            "schema": {
+              "type": "string"
+            },
             "description": "Tìm theo mã hóa đơn"
           },
           {
             "name": "from",
             "in": "query",
-            "schema": { "type": "string", "format": "date-time" },
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Thời điểm nhận tiền từ"
           },
           {
             "name": "to",
             "in": "query",
-            "schema": { "type": "string", "format": "date-time" },
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Thời điểm nhận tiền đến"
           }
         ],
@@ -5064,13 +5612,23 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
                     "data": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/PaymentHistoryItem" }
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentHistoryItem"
+                      }
                     },
-                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
                   }
                 }
               }
@@ -5079,13 +5637,21 @@
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Thiếu quyền PAYMENT_READ_OWN hoặc PAYMENT_READ_ALL",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -5126,7 +5692,11 @@
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
@@ -5318,7 +5888,7 @@
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
         "summary": "Tải file PDF biên lai (Task S1-08 - Thái Bảo)",
-        "description": "Xuất và tải về file PDF biên lai thanh toán chuẩn cho hóa đơn.",
+        "description": "Xuất hóa đơn PDF khổ A5 theo mẫu chuẩn: ngày lập, thông tin hội viên, kênh hóa đơn, tổng tiền và chi tiết từng lần thu. Chỉ hóa đơn đã thanh toán mới được xuất.",
         "security": [
           {
             "bearerAuth": []
@@ -5509,19 +6079,47 @@
         "tags": ["Schedule (Lịch tập & Lịch dạy)"],
         "summary": "Lịch tập cá nhân theo tuần (Màn 10 - Task S2-16)",
         "description": "Trả lịch các buổi trong tuần của hội viên đang đăng nhập, kèm thông tin lớp, đăng ký và điểm danh. Với buổi đủ điều kiện, response có hạn báo nghỉ, trạng thái điểm danh, `canExcuse` và `canCancelExcuse`. `weekStart` phải là ngày Thứ Hai theo giờ Việt Nam.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "weekStart",
             "in": "query",
             "required": true,
-            "schema": { "type": "string", "format": "date" },
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
             "example": "2026-12-07",
             "description": "Ngày Thứ Hai của tuần theo giờ Việt Nam"
           },
-          { "name": "roomId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
-          { "name": "coachId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
-          { "name": "subjectId", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+          {
+            "name": "roomId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "coachId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "subjectId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -5531,8 +6129,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
                     "data": {
                       "type": "array",
                       "items": {
@@ -5548,19 +6152,31 @@
           "400": {
             "description": "weekStart hoặc bộ lọc không hợp lệ",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Thiếu quyền xem lịch cá nhân (`SCHEDULE_VIEW_OWN`)",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -5683,13 +6299,20 @@
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Đổi giờ một buổi học (Màn S26 - Task S2-18)",
         "description": "Đổi giờ buổi học sắp diễn ra sau khi kiểm tra thời gian báo trước, khung vận hành, phòng/HLV và lịch trùng của hội viên. Thành công sẽ ghi lịch sử và thông báo hội viên.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 },
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
             "description": "Mã buổi học"
           }
         ],
@@ -5720,35 +6343,57 @@
           }
         },
         "responses": {
-          "200": { "description": "Đã đổi giờ buổi học và thông báo hội viên" },
+          "200": {
+            "description": "Đã đổi giờ buổi học và thông báo hội viên"
+          },
           "400": {
             "description": "Thời gian không hợp lệ hoặc vi phạm thời gian báo trước",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Thiếu quyền cập nhật lớp (`CLASS_UPDATE`)",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "404": {
             "description": "Không tìm thấy buổi học",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "409": {
             "description": "Xung đột lịch với hội viên hoặc tài nguyên",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -5759,13 +6404,20 @@
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Xem trước đổi giờ một buổi học (Task S2-18)",
         "description": "Kiểm tra thời gian báo trước, khung vận hành, phòng/HLV và hội viên bị trùng lịch mà chưa thay đổi dữ liệu.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 },
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
             "description": "Mã buổi học"
           }
         ],
@@ -5801,20 +6453,35 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "message": { "type": "string", "example": "OK" },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "enrolledCount": { "type": "integer", "example": 8 },
+                        "enrolledCount": {
+                          "type": "integer",
+                          "example": 8
+                        },
                         "conflicts": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "memberId": { "type": "integer" },
-                              "fullName": { "type": "string" },
-                              "className": { "type": "string" }
+                              "memberId": {
+                                "type": "integer"
+                              },
+                              "fullName": {
+                                "type": "string"
+                              },
+                              "className": {
+                                "type": "string"
+                              }
                             }
                           }
                         }
@@ -5828,31 +6495,51 @@
           "400": {
             "description": "Thời gian không hợp lệ hoặc vi phạm thời gian báo trước",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "401": {
             "description": "Chưa xác thực",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "403": {
             "description": "Thiếu quyền cập nhật lớp (`CLASS_UPDATE`)",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "404": {
             "description": "Không tìm thấy buổi học",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           },
           "409": {
             "description": "Xung đột lịch với hội viên hoặc tài nguyên",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
             }
           }
         }
@@ -5863,33 +6550,55 @@
         "tags": ["Attendance (Điểm danh)"],
         "summary": "Xem roster và điểm danh của một buổi (UC-AT-02 - S2-24)",
         "description": "HLV chỉ xem buổi mình phụ trách; quản lý cần quyền ATTENDANCE_MANAGE. Danh sách gồm học viên thuộc phạm vi đăng ký và lịch sử điểm danh hợp lệ.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Roster buổi học và trạng thái điểm danh" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Không có quyền hoặc buổi nằm ngoài phạm vi được giao" },
-          "404": { "description": "Không tìm thấy buổi học" }
+          "200": {
+            "description": "Roster buổi học và trạng thái điểm danh"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không có quyền hoặc buổi nằm ngoài phạm vi được giao"
+          },
+          "404": {
+            "description": "Không tìm thấy buổi học"
+          }
         }
       },
       "put": {
         "tags": ["Attendance (Điểm danh)"],
         "summary": "Ghi điểm danh học viên theo buổi (UC-AT-02 - S2-24)",
         "description": "Chỉ ghi buổi đã bắt đầu, chưa hủy và còn hạn sửa. EXCUSED không bị ghi đè thành ABSENT. Toàn bộ học viên được kiểm tra trước khi lưu; thay đổi có audit và cập nhật chặn vắng.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -5908,8 +6617,14 @@
                       "type": "object",
                       "required": ["memberId", "status"],
                       "properties": {
-                        "memberId": { "type": "integer", "minimum": 1 },
-                        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "EXCUSED"] }
+                        "memberId": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["PRESENT", "ABSENT", "EXCUSED"]
+                        }
                       }
                     }
                   }
@@ -5919,10 +6634,18 @@
           }
         },
         "responses": {
-          "200": { "description": "Danh sách điểm danh đã ghi" },
-          "400": { "description": "Danh sách không hợp lệ hoặc có hội viên lặp" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Không có quyền hoặc buổi nằm ngoài phạm vi được giao" },
+          "200": {
+            "description": "Danh sách điểm danh đã ghi"
+          },
+          "400": {
+            "description": "Danh sách không hợp lệ hoặc có hội viên lặp"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không có quyền hoặc buổi nằm ngoài phạm vi được giao"
+          },
           "422": {
             "description": "Buổi chưa bắt đầu, đã hủy/đóng hạn hoặc học viên không thuộc roster"
           }
@@ -5934,13 +6657,20 @@
         "tags": ["Attendance (Điểm danh)"],
         "summary": "Mở hạn sửa điểm danh (UC-AT-02 - S2-24)",
         "description": "Chỉ quyền ATTENDANCE_MANAGE được mở hạn sửa; lý do được ghi vào audit log.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -5950,16 +6680,29 @@
               "schema": {
                 "type": "object",
                 "required": ["reason"],
-                "properties": { "reason": { "type": "string", "minLength": 1 } }
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Đã mở hạn sửa điểm danh" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền ATTENDANCE_MANAGE" },
-          "404": { "description": "Không tìm thấy buổi học" }
+          "200": {
+            "description": "Đã mở hạn sửa điểm danh"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền ATTENDANCE_MANAGE"
+          },
+          "404": {
+            "description": "Không tìm thấy buổi học"
+          }
         }
       }
     },
@@ -6025,62 +6768,6 @@
         "responses": {
           "200": {
             "description": "Đã quét và xử lý thành công số hóa đơn hết hạn"
-          }
-        }
-      }
-    },
-    "/reconciliations/{id}/confirm": {
-      "post": {
-        "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
-        "summary": "Xác nhận thanh toán thủ công (Màn S29, S2-06, UC-PAY-05)",
-        "description": "Yêu cầu quyền `payment.reconcile`. Đối chiếu số tiền và mã tham chiếu trên sao kê cho phiếu báo đã chuyển hoặc chờ chuyển bù. Phiếu báo đã chuyển cần ghi liên hệ hội viên. Đủ tiền và chỗ hợp lệ thì xác nhận hóa đơn; thiếu tiền vẫn chờ bù; thừa tiền chuyển sang xử lý phần thừa.",
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["amount", "reference"],
-                "additionalProperties": false,
-                "properties": {
-                  "amount": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "description": "Số tiền của giao dịch trên sao kê"
-                  },
-                  "reference": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100,
-                    "description": "Mã tham chiếu ngân hàng của giao dịch"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Đã ghi nhận giao dịch, trả phiếu đối soát, outcome và số tiền còn thiếu"
-          },
-          "400": { "description": "Số tiền hoặc mã tham chiếu không hợp lệ" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền payment.reconcile" },
-          "404": { "description": "Không tìm thấy phiếu đối soát hoặc hóa đơn" },
-          "409": {
-            "description": "Mã tham chiếu đã được dùng, SePay đã nhận giao dịch, phiếu chờ hoàn hoặc hóa đơn không còn đủ điều kiện thanh toán"
-          },
-          "422": {
-            "description": "Loại phiếu không hỗ trợ xác nhận thủ công hoặc chưa ghi liên hệ bắt buộc"
           }
         }
       }
@@ -6235,8 +6922,12 @@
           "200": {
             "description": "Xác minh email thành công"
           },
-          "400": { "description": "Liên kết không còn hợp lệ" },
-          "409": { "description": "Email mới đã được tài khoản khác sử dụng" }
+          "400": {
+            "description": "Liên kết không còn hợp lệ"
+          },
+          "409": {
+            "description": "Email mới đã được tài khoản khác sử dụng"
+          }
         }
       }
     },
@@ -6274,20 +6965,35 @@
         "tags": ["Reconciliation (Đối soát)"],
         "summary": "Xem chi tiết phiếu đối soát và nhật ký liên hệ (UC-PAY-13 - S2-26)",
         "description": "Chi tiết gồm giao dịch, hóa đơn, số tiền đã nhận/còn thiếu, các lần liên hệ theo thời gian và các yêu cầu hoàn.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Chi tiết phiếu đối soát" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
-          "404": { "description": "Không tìm thấy phiếu đối soát" }
+          "200": {
+            "description": "Chi tiết phiếu đối soát"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền PAYMENT_RECONCILE"
+          },
+          "404": {
+            "description": "Không tìm thấy phiếu đối soát"
+          }
         }
       }
     },
@@ -6296,13 +7002,20 @@
         "tags": ["Reconciliation (Đối soát)"],
         "summary": "Ghi nhật ký liên hệ hội viên (UC-PAY-13 - S2-26)",
         "description": "Thêm một lần liên hệ vào phiếu đối soát; không sửa/xóa lịch sử cũ. Phiếu OPEN chuyển sang WAITING_MEMBER. Yêu cầu quyền PAYMENT_RECONCILE.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -6317,19 +7030,37 @@
                     "type": "string",
                     "enum": ["PHONE", "ZALO", "EMAIL", "COUNTER", "OTHER"]
                   },
-                  "content": { "type": "string", "minLength": 1, "maxLength": 500 },
-                  "result": { "type": "string", "minLength": 1, "maxLength": 255 }
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "result": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "201": { "description": "Đã ghi nhật ký liên hệ" },
-          "400": { "description": "Nội dung liên hệ không hợp lệ" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
-          "404": { "description": "Không tìm thấy phiếu đối soát" }
+          "201": {
+            "description": "Đã ghi nhật ký liên hệ"
+          },
+          "400": {
+            "description": "Nội dung liên hệ không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền PAYMENT_RECONCILE"
+          },
+          "404": {
+            "description": "Không tìm thấy phiếu đối soát"
+          }
         }
       }
     },
@@ -6338,13 +7069,20 @@
         "tags": ["Reconciliation (Đối soát)"],
         "summary": "Gán giao dịch sai mã vào hóa đơn hoặc đăng ký khóa (UC-PAY-11 - S2-11)",
         "description": "Chọn invoiceId của hóa đơn online hoặc cung cấp memberId cùng classId để hệ thống tạo hoặc dùng lại hóa đơn khóa học. Số tiền lấy từ nhật ký SePay. Hội viên phải ACTIVE và khóa học phải còn chỗ giữ hợp lệ. Nếu hóa đơn khóa đã hết hạn, chọn lại khóa để hệ thống kiểm tra điều kiện đăng ký.",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "integer", "minimum": 1 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -6354,17 +7092,40 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "invoiceId": { "type": "integer", "minimum": 1 },
-                  "memberId": { "type": "integer", "minimum": 1 },
-                  "classId": { "type": "integer", "minimum": 1 }
+                  "invoiceId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "memberId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "classId": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
                 },
                 "additionalProperties": false,
                 "oneOf": [
                   {
                     "required": ["invoiceId"],
-                    "not": { "anyOf": [{ "required": ["memberId"] }, { "required": ["classId"] }] }
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["memberId"]
+                        },
+                        {
+                          "required": ["classId"]
+                        }
+                      ]
+                    }
                   },
-                  { "required": ["memberId", "classId"], "not": { "required": ["invoiceId"] } }
+                  {
+                    "required": ["memberId", "classId"],
+                    "not": {
+                      "required": ["invoiceId"]
+                    }
+                  }
                 ]
               }
             }
@@ -6374,14 +7135,24 @@
           "200": {
             "description": "Giao dịch đã được gán; trả về phiếu đối soát, outcome và số tiền còn thiếu"
           },
-          "400": { "description": "Phải chọn invoiceId hoặc memberId cùng classId" },
-          "401": { "description": "Chưa xác thực" },
-          "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
-          "404": { "description": "Không tìm thấy phiếu hoặc hóa đơn" },
+          "400": {
+            "description": "Phải chọn invoiceId hoặc memberId cùng classId"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền PAYMENT_RECONCILE"
+          },
+          "404": {
+            "description": "Không tìm thấy phiếu hoặc hóa đơn"
+          },
           "409": {
             "description": "Hóa đơn không hợp lệ hoặc giao dịch đã ghi nhận hay có lệnh hoàn"
           },
-          "422": { "description": "Chứng từ, hội viên hoặc đăng ký khóa không hợp lệ" }
+          "422": {
+            "description": "Chứng từ, hội viên hoặc đăng ký khóa không hợp lệ"
+          }
         }
       }
     },
@@ -6410,6 +7181,574 @@
         "responses": {
           "200": {
             "description": "Chấp nhận tiền thừa thành công"
+          }
+        }
+      }
+    },
+    "/me/course-results": {
+      "get": {
+        "tags": ["Course summaries (Tổng kết khóa học)"],
+        "summary": "Hội viên xem kết quả khóa đã công bố (màn S38 - S3-21)",
+        "description": "Chỉ trả các kết quả thuộc hội viên đang đăng nhập; tổng kết nháp hoặc đã mở lại không xuất hiện.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách kết quả khóa học đã công bố"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền course_summary.read_own"
+          }
+        }
+      }
+    },
+    "/me/course-results/{id}/pdf": {
+      "get": {
+        "tags": ["Course summaries (Tổng kết khóa học)"],
+        "summary": "Tải phiếu kết quả khóa học PDF của hội viên (S3-21)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phiếu PDF dựa trên snapshot đã công bố",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "404": {
+            "description": "Không có kết quả này trong hồ sơ hội viên"
+          }
+        }
+      }
+    },
+    "/coaches": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Danh sách và tìm HLV công khai (UC-UM-23 - S3-19)",
+        "description": "Trả danh sách HLV đang hoạt động theo bộ môn, phân trang. Thông tin liên hệ chỉ xuất hiện khi HLV cho phép công khai.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách HLV và hồ sơ công khai"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền coach_profile.read"
+          }
+        }
+      }
+    },
+    "/coaches/subjects": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Danh sách bộ môn HLV đang dạy (S3-19)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách bộ môn đang hoạt động có HLV"
+          }
+        }
+      }
+    },
+    "/coaches/{id}": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Xem hồ sơ HLV (màn S35, UC-UM-23 - S3-19)",
+        "description": "Trả chuyên môn, kinh nghiệm và chứng chỉ. Email, điện thoại, Zalo chỉ trả khi HLV bật công khai liên hệ.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ HLV công khai"
+          },
+          "404": {
+            "description": "Không tìm thấy HLV đang hoạt động"
+          }
+        }
+      }
+    },
+    "/coaches/{id}/avatar": {
+      "get": {
+        "tags": ["Coach profiles (Hồ sơ HLV)"],
+        "summary": "Tải ảnh đại diện HLV (S3-19)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ảnh JPEG hoặc PNG",
+            "content": {
+              "image/jpeg": {},
+              "image/png": {}
+            }
+          },
+          "404": {
+            "description": "Không có ảnh đại diện"
+          }
+        }
+      }
+    },
+    "/audit-logs": {
+      "get": {
+        "tags": ["Audit (Nhật ký thao tác)"],
+        "summary": "Xem nhật ký thao tác (Màn S28, UC-UM-15, S2-04)",
+        "description": "Yêu cầu quyền `audit.read`. Trả nhật ký mới nhất trước và hỗ trợ kết hợp các bộ lọc. Người thực hiện có thể là null đối với thao tác hệ thống hoặc tài khoản đã xóa.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "ID người thực hiện",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Tìm theo tên người thực hiện",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "example": "UPDATE"
+            }
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "example": "Invoice"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Mốc bắt đầu, tính cả giá trị biên. Nhận ngày ISO (00:00 UTC) hoặc ngày giờ ISO có múi giờ.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-07T00:00:00+07:00"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Mốc kết thúc, tính cả giá trị biên. Nhận ngày ISO (00:00 UTC) hoặc ngày giờ ISO có múi giờ.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-09T23:59:59.999+07:00"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhật ký và phân trang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "userId": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "user": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "fullName": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "entity": {
+                            "type": "string"
+                          },
+                          "entityId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "meta": {
+                            "nullable": true
+                          },
+                          "ip": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bộ lọc hoặc khoảng thời gian không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền audit.read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/dashboard": {
+      "get": {
+        "tags": ["Reports (Báo cáo)"],
+        "summary": "Dashboard báo cáo (màn 17, S2-07)",
+        "description": "Yêu cầu quyền `report.view`. Báo cáo thu, hoàn và thực thu theo múi giờ Việt Nam. Thu ghi theo ngày hóa đơn được thanh toán, trừ phần trả bằng số dư. Hoàn ghi theo ngày hoàn tất và giới hạn theo khoản thu thực tế. Hỗ trợ so sánh kỳ trước cùng số ngày, xem cơ cấu và chỉ số giao dịch, lớp học.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "quarter", "year"],
+              "default": "day"
+            }
+          },
+          {
+            "name": "compare",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["previous"]
+            }
+          },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "planId",
+            "in": "query",
+            "description": "Lọc giao dịch gói lịch sử",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả tổng thu, hoàn, thực thu, các kỳ, cơ cấu, so sánh và chỉ số giao dịch/lớp"
+          },
+          "400": {
+            "description": "Bộ lọc hoặc khoảng ngày sai, hoặc vượt giới hạn cấu hình"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền report.view"
+          }
+        }
+      }
+    },
+    "/reconciliations/{id}/confirm": {
+      "post": {
+        "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
+        "summary": "Xác nhận thanh toán thủ công (Màn S29, S2-06, UC-PAY-05)",
+        "description": "Yêu cầu quyền `payment.reconcile`. Đối chiếu số tiền và mã tham chiếu trên sao kê cho phiếu báo đã chuyển hoặc chờ chuyển bù. Phiếu báo đã chuyển cần ghi liên hệ hội viên. Đủ tiền và chỗ hợp lệ thì xác nhận hóa đơn; thiếu tiền vẫn chờ bù; thừa tiền chuyển sang xử lý phần thừa.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["amount", "reference"],
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Số tiền của giao dịch trên sao kê"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Mã tham chiếu ngân hàng của giao dịch"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã ghi nhận giao dịch, trả phiếu đối soát, outcome và số tiền còn thiếu"
+          },
+          "400": {
+            "description": "Số tiền hoặc mã tham chiếu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Thiếu quyền payment.reconcile"
+          },
+          "404": {
+            "description": "Không tìm thấy phiếu đối soát hoặc hóa đơn"
+          },
+          "409": {
+            "description": "Mã tham chiếu đã được dùng, SePay đã nhận giao dịch, phiếu chờ hoàn hoặc hóa đơn không còn đủ điều kiện thanh toán"
+          },
+          "422": {
+            "description": "Loại phiếu không hỗ trợ xác nhận thủ công hoặc chưa ghi liên hệ bắt buộc"
           }
         }
       }
