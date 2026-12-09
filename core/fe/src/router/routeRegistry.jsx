@@ -20,6 +20,7 @@ import { ROUTES } from '@/constants';
 
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const SchedulePage = lazy(() => import('@/pages/schedule/SchedulePage'));
+const AttendanceHistoryPage = lazy(() => import('@/pages/attendance/AttendanceHistoryPage'));
 const OpenClassesPage = lazy(() => import('@/pages/courses/OpenClassesPage'));
 const OpenClassDetailPage = lazy(() => import('@/pages/courses/OpenClassDetailPage'));
 const ManageClassesPage = lazy(() => import('@/pages/courses/ManageClassesPage'));
@@ -58,6 +59,12 @@ export const routeRegistry = [
     element: <SchedulePage />,
     permission: [P.SCHEDULE_VIEW_OWN, P.SCHEDULE_VIEW_TEACHING, P.CLASS_READ_ALL],
     menu: { label: 'Lịch học', icon: <ScheduleOutlined />, group: GROUP_SCHEDULE },
+  },
+  {
+    path: ROUTES.ATTENDANCE_HISTORY,
+    element: <AttendanceHistoryPage />,
+    permission: P.SCHEDULE_VIEW_OWN,
+    menu: { label: 'Lịch sử điểm danh', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
   },
   {
     path: ROUTES.OPEN_CLASSES,
