@@ -4867,8 +4867,8 @@
     "/classes/{id}/roster": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
-        "summary": "Chi tiết danh sách học viên của lớp (Task S1-12 - Thái Bảo)",
-        "description": "Trả danh sách đăng ký, thông tin liên hệ học viên và lịch sử thao tác. Yêu cầu `class.view_roster` hoặc `class.read_all`; HLV phụ trách lớp cũng được phép.",
+        "summary": "Xem danh sách học viên của lớp (UC-CB-12, S2-03)",
+        "description": "Trả danh sách đăng ký theo trạng thái, thông tin liên hệ học viên và lịch sử thao tác. Quyền `class.read_all` cho phép xem mọi lớp. Quyền `class.view_roster` hoặc `schedule.view_teaching` chỉ cho phép xem nếu người gọi là HLV của lớp hoặc được phân công ít nhất một buổi chưa bị hủy.",
         "security": [
           {
             "bearerAuth": []
@@ -4894,6 +4894,12 @@
                   "$ref": "#/components/schemas/ClassRosterResponse"
                 }
               }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           },
           "403": {
