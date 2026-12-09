@@ -1335,6 +1335,10 @@
       "description": "API Xem và Sửa cấu hình hệ thống nhóm theo group (Màn S27 - Task S1-33)"
     },
     {
+      "name": "Audit (Nhật ký thao tác)",
+      "description": "Tra cứu lịch sử thao tác trên hệ thống"
+    },
+    {
       "name": "Classes (Quản lý lớp học)",
       "description": "Cập nhật cấu hình và xem trước ảnh hưởng lịch của lớp học"
     },
@@ -1344,6 +1348,120 @@
     }
   ],
   "paths": {
+    "/audit-logs": {
+      "get": {
+        "tags": ["Audit (Nhật ký thao tác)"],
+        "summary": "Xem nhật ký thao tác (Màn S28, UC-UM-15, S2-04)",
+        "description": "Yêu cầu quyền `audit.read`. Trả nhật ký mới nhất trước và hỗ trợ kết hợp các bộ lọc. Người thực hiện có thể là null đối với thao tác hệ thống hoặc tài khoản đã xóa.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "ID người thực hiện",
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Tìm theo tên người thực hiện",
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": { "type": "string", "maxLength": 100, "example": "UPDATE" }
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "schema": { "type": "string", "maxLength": 100, "example": "Invoice" }
+          },
+          { "name": "entityId", "in": "query", "schema": { "type": "string", "maxLength": 100 } },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Mốc bắt đầu, tính cả giá trị biên. Nhận ngày ISO (00:00 UTC) hoặc ngày giờ ISO có múi giờ.",
+            "schema": { "type": "string", "example": "2026-12-07T00:00:00+07:00" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Mốc kết thúc, tính cả giá trị biên. Nhận ngày ISO (00:00 UTC) hoặc ngày giờ ISO có múi giờ.",
+            "schema": { "type": "string", "example": "2026-12-09T23:59:59.999+07:00" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách nhật ký và phân trang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "OK" },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "userId": { "type": "integer", "nullable": true },
+                          "user": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "id": { "type": "integer" },
+                              "fullName": { "type": "string" }
+                            }
+                          },
+                          "action": { "type": "string" },
+                          "entity": { "type": "string" },
+                          "entityId": { "type": "string", "nullable": true },
+                          "meta": { "nullable": true },
+                          "ip": { "type": "string", "nullable": true },
+                          "createdAt": { "type": "string", "format": "date-time" }
+                        }
+                      }
+                    },
+                    "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bộ lọc hoặc khoảng thời gian không hợp lệ",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "Chưa xác thực",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "Thiếu quyền audit.read",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/enrollments/{id}/cancel-preview": {
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
