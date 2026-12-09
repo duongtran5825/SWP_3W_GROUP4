@@ -27,6 +27,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | --- | --- | --- | --- |
 | `POST` | `/api/v1/auth/login` | Công khai (rate limit & khóa tạm) | Đăng nhập bằng email hoặc SĐT (Màn 1 – Task S1-01 / UC-UM-11) |
 | `POST` | `/api/v1/auth/register` | Công khai (rate limit) | Đăng ký tài khoản hội viên online (Màn 1 – Task S1-30) |
+| `POST` | `/api/v1/auth/password-resets` | Công khai (rate limit; không tiết lộ email có tài khoản hay không) | Gửi link đặt lại mật khẩu tới email (Màn S19 – Task S2-17) |
 
 ### 3. Members (Hội viên & Hồ sơ cá nhân)
 | Method | Path | Xác thực / Quyền | Mô tả |
@@ -66,3 +67,42 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | `GET` | `/api/v1/notifications` | `Bearer JWT` (chính chủ) | Danh sách thông báo của tài khoản, lọc theo loại/trạng thái (Màn S21 – Task S1-07) |
 | `PATCH` | `/api/v1/notifications/:id/read` | `Bearer JWT` (chính chủ) | Đánh dấu một thông báo thuộc tài khoản hiện tại là đã đọc (Màn S21 – Task S1-20) |
 | `PATCH` | `/api/v1/notifications/read` | `Bearer JWT` (chính chủ) | Đánh dấu nhiều thông báo thuộc tài khoản hiện tại là đã đọc (Màn S21 – Task S1-20) |
+
+### 8. Payments & Invoices (Thanh toán & Hóa đơn)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/invoices/:id` | `Bearer JWT` · `invoice.read_own` hoặc `invoice.read_all` | Xem chi tiết hóa đơn và các lần thanh toán; hội viên chỉ xem hóa đơn của mình (Task S1-21) |
+| `GET` | `/api/v1/payments/me` | `Bearer JWT` · `payment.read_own` hoặc `payment.read_all` | Lịch sử các lần nhận tiền của tài khoản đang đăng nhập, lọc theo hóa đơn/kênh/thời gian (Màn 18 – Task S2-20) |
+| `GET` | `/api/v1/payments` | `Bearer JWT` · `payment.read_all` | Lịch sử nhận tiền toàn trung tâm, có thể lọc theo hội viên và thời gian (Màn 18 – Task S2-20) |
+| `POST` | `/api/v1/payments/sepay/webhook` | `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` | Nhận, xác thực và xử lý giao dịch SePay; giao dịch chưa khớp được chuyển đối soát (Task S2-19) |
+
+### 9. Rooms (Phòng tập)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/rooms` | `Bearer JWT` · `room.read` | Danh sách phòng, lọc theo tên và trạng thái hoạt động |
+| `POST` | `/api/v1/rooms` | `Bearer JWT` · `room.create` | Tạo phòng tập thuộc loại phòng đang hoạt động (Task S1-22) |
+| `PUT` | `/api/v1/rooms/:id` | `Bearer JWT` · `room.update` | Sửa thông tin phòng; kiểm tra sức chứa và lớp đang sử dụng (Task S1-22) |
+| `DELETE` | `/api/v1/rooms/:id` | `Bearer JWT` · `room.delete` | Ngừng hoạt động phòng, không xóa dữ liệu; bị chặn nếu còn lớp sắp học (Task S1-22) |
+
+### 10. Classes (Lớp học)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/classes/:id` | `Bearer JWT` · `class.read` hoặc `class.read_all` | Chi tiết lớp, bộ môn/phòng/HLV, lịch buổi, đăng ký, chỗ còn lại và điều kiện của người xem (Màn S24 – Task S1-24) |
+| `DELETE` | `/api/v1/classes/:id` | `Bearer JWT` · `class.delete` | Hủy lớp, các buổi/lượt đăng ký liên quan, xử lý bồi hoàn và thông báo hội viên (Màn S25 – Task S1-23) |
+
+### 11. Course Enrollment Cancellation (Hủy đăng ký khóa học)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/enrollments/:id/cancel-preview` | `Bearer JWT` · `class.cancel_self` hoặc `class.enroll_for_member` | Xem số đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến hoàn (Task S2-15) |
+| `POST` | `/api/v1/enrollments/:id/cancel` | `Bearer JWT` · `class.cancel_self` hoặc `class.enroll_for_member` | Hủy đăng ký, ghi nhận giá trị/phí và tạo yêu cầu hoàn để nhân viên xử lý (Task S2-15) |
+
+### 12. Personal Schedule (Lịch cá nhân)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/schedule/me` | `Bearer JWT` · `schedule.view_own` | Lịch tập tuần của hội viên đang đăng nhập, kèm trạng thái điểm danh và điều kiện báo nghỉ (Màn 10 – Task S2-16) |
+
+### 13. Session Rescheduling (Đổi giờ buổi học)
+| Method | Path | Xác thực / Quyền | Mô tả |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/classes/sessions/:id/reschedule-preview` | `Bearer JWT` · `class.update` | Kiểm tra khung giờ, tài nguyên và lịch trùng trước khi đổi (Task S2-18) |
+| `PATCH` | `/api/v1/classes/sessions/:id` | `Bearer JWT` · `class.update` | Đổi giờ buổi học tương lai, ghi lịch sử và gửi thông báo hội viên (Màn S26 – Task S2-18) |

@@ -1,8 +1,8 @@
 import { StatusCodes } from 'http-status-codes';
 import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
 import * as authService from './auth.service.js';
-import * as emailVerificationService from './email-verification.service.js';
 import * as passwordResetService from './password-reset.service.js';
+import * as emailVerificationService from './email-verification.service.js';
 import * as supportContactService from './support-contact.service.js';
 
 /** POST /auth/login */
@@ -29,7 +29,28 @@ export const changePassword = async (req, res) => {
   sendSuccess(res, { data, message: 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.' });
 };
 
-/** POST /auth/email-verifications; luôn trả 202 để không lộ email đã đăng ký. */
+/** Gửi yêu cầu đặt lại mật khẩu với phản hồi không tiết lộ email có tồn tại. */
+export const requestPasswordReset = async (req, res) => {
+  await passwordResetService.requestPasswordReset(req.validated.body);
+  sendSuccess(res, {
+    message: 'Nếu email có tài khoản, hướng dẫn đặt lại sẽ được gửi tới hộp thư đó.',
+    status: StatusCodes.ACCEPTED,
+  });
+};
+
+/** Kiểm tra token trước khi hiển thị biểu mẫu mật khẩu mới. */
+export const validatePasswordReset = async (req, res) => {
+  await passwordResetService.validatePasswordReset(req.validated.body.token);
+  sendSuccess(res, { data: { valid: true }, message: 'Liên kết còn hiệu lực' });
+};
+
+/** Đổi mật khẩu và đánh dấu token đã dùng trong một transaction. */
+export const confirmPasswordReset = async (req, res) => {
+  await passwordResetService.confirmPasswordReset(req.validated.body);
+  sendSuccess(res, { message: 'Mật khẩu đã được cập nhật' });
+};
+
+/** POST /auth/email-verifications */
 export const requestEmailVerification = async (req, res) => {
   await emailVerificationService.requestVerification(req.validated.body);
   sendSuccess(res, {
@@ -42,21 +63,6 @@ export const requestEmailVerification = async (req, res) => {
 export const confirmEmailVerification = async (req, res) => {
   const data = await emailVerificationService.confirmVerification(req.validated.body);
   sendSuccess(res, { data, message: 'Xác minh email thành công' });
-};
-
-/** POST /auth/password-resets; luôn trả 202 để không lộ email đã đăng ký. */
-export const requestPasswordReset = async (req, res) => {
-  await passwordResetService.requestPasswordReset(req.validated.body);
-  sendSuccess(res, {
-    message: 'Nếu email tồn tại, chúng tôi đã gửi liên kết đặt lại mật khẩu.',
-    status: StatusCodes.ACCEPTED,
-  });
-};
-
-/** POST /auth/password-resets/confirm */
-export const confirmPasswordReset = async (req, res) => {
-  await passwordResetService.confirmPasswordReset(req.validated.body);
-  sendSuccess(res, { message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập.' });
 };
 
 /** GET /auth/support-contacts; công khai để màn đăng nhập/xác minh hiện kênh liên hệ. */

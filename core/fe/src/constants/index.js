@@ -35,6 +35,7 @@ export const ROUTES = Object.freeze({
   COACH_MEMBERS: '/coach/members',
   REPORTS: '/reports',
   ATTENDANCE: '/attendance',
+  ATTENDANCE_HISTORY: '/attendance/history',
 });
 
 /** Key cho React Query - moi entity mot key goc de invalidate dong bo */
