@@ -5829,6 +5829,62 @@
         }
       }
     },
+    "/reconciliations/{id}/confirm": {
+      "post": {
+        "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
+        "summary": "Xác nhận thanh toán thủ công (Màn S29, S2-06, UC-PAY-05)",
+        "description": "Yêu cầu quyền `payment.reconcile`. Đối chiếu số tiền và mã tham chiếu trên sao kê cho phiếu báo đã chuyển hoặc chờ chuyển bù. Phiếu báo đã chuyển cần ghi liên hệ hội viên. Đủ tiền và chỗ hợp lệ thì xác nhận hóa đơn; thiếu tiền vẫn chờ bù; thừa tiền chuyển sang xử lý phần thừa.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["amount", "reference"],
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Số tiền của giao dịch trên sao kê"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Mã tham chiếu ngân hàng của giao dịch"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã ghi nhận giao dịch, trả phiếu đối soát, outcome và số tiền còn thiếu"
+          },
+          "400": { "description": "Số tiền hoặc mã tham chiếu không hợp lệ" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền payment.reconcile" },
+          "404": { "description": "Không tìm thấy phiếu đối soát hoặc hóa đơn" },
+          "409": {
+            "description": "Mã tham chiếu đã được dùng, SePay đã nhận giao dịch, phiếu chờ hoàn hoặc hóa đơn không còn đủ điều kiện thanh toán"
+          },
+          "422": {
+            "description": "Loại phiếu không hỗ trợ xác nhận thủ công hoặc chưa ghi liên hệ bắt buộc"
+          }
+        }
+      }
+    },
     "/reconciliations/{id}/refund": {
       "post": {
         "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
