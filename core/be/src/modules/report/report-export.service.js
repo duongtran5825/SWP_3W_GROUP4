@@ -28,15 +28,25 @@ const loadRows = async ({ start, end }, groupBy) => {
     select: { invoiceId: true, provider: true, receivedAmount: true, paidAt: true },
     orderBy: { paidAt: 'asc' },
   });
-  const invoiceIds = [...new Set(payments.filter((item) => item.provider !== Enums.PaymentProvider.CREDIT).map((item) => item.invoiceId))];
-  const refunds = invoiceIds.length ? await prisma.refund.findMany({
-    where: {
-      invoiceId: { in: invoiceIds }, caseId: null, status: Enums.RefundStatus.DONE,
-      invoice: { paidAt: { gte: start, lt: end } },
-    },
-    select: { invoiceId: true, amount: true, invoice: { select: { paidAt: true } } },
-    orderBy: [{ completedAt: 'asc' }, { id: 'asc' }],
-  }) : [];
+  const invoiceIds = [
+    ...new Set(
+      payments
+        .filter((item) => item.provider !== Enums.PaymentProvider.CREDIT)
+        .map((item) => item.invoiceId),
+    ),
+  ];
+  const refunds = invoiceIds.length
+    ? await prisma.refund.findMany({
+        where: {
+          invoiceId: { in: invoiceIds },
+          caseId: null,
+          status: Enums.RefundStatus.DONE,
+          invoice: { paidAt: { gte: start, lt: end } },
+        },
+        select: { invoiceId: true, amount: true, invoice: { select: { paidAt: true } } },
+        orderBy: [{ completedAt: 'asc' }, { id: 'asc' }],
+      })
+    : [];
   return groupReportRows(payments, refunds, groupBy);
 };
 
@@ -46,7 +56,9 @@ export const buildReportExport = async (query) => {
   const current = await loadRows(range, query.groupBy);
   if (!query.compare) return current;
   const previousEnd = range.start;
-  const previousStart = new Date(previousEnd.getTime() - sumDays(range.start, range.end) * TIME.MS_PER_DAY);
+  const previousStart = new Date(
+    previousEnd.getTime() - sumDays(range.start, range.end) * TIME.MS_PER_DAY,
+  );
   const previous = await loadRows({ start: previousStart, end: previousEnd }, query.groupBy);
   return current.map((row, index) => ({ ...row, previousNet: previous[index]?.net ?? 0 }));
 };
@@ -64,17 +76,25 @@ const csvCell = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
 export const createReportFile = async (query) => {
   const rows = await buildReportExport(query);
   if (query.format === 'csv') {
-    return { mime: 'text/csv; charset=utf-8', extension: 'csv', body: `\uFEFF${[
-      columns.map((column) => csvCell(column.header)).join(','),
-      ...rows.map((row) => columns.map(({ key }) => csvCell(row[key])).join(',')),
-    ].join('\r\n')}` };
+    return {
+      mime: 'text/csv; charset=utf-8',
+      extension: 'csv',
+      body: `\uFEFF${[
+        columns.map((column) => csvCell(column.header)).join(','),
+        ...rows.map((row) => columns.map(({ key }) => csvCell(row[key])).join(',')),
+      ].join('\r\n')}`,
+    };
   }
   if (query.format === 'xlsx') {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Doanh thu');
     sheet.columns = columns;
     sheet.addRows(rows);
-    return { mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension: 'xlsx', body: await workbook.xlsx.writeBuffer() };
+    return {
+      mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      extension: 'xlsx',
+      body: await workbook.xlsx.writeBuffer(),
+    };
   }
   const doc = new PDFDocument({ margin: 40 });
   const chunks = [];
