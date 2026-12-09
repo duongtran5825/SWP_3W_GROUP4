@@ -2,6 +2,7 @@ import { allocateOverpaidCredit } from './reconciliation-credit-transfer.service
 import { abandonUnfundedCourseInvoice } from '../course-order/course-hold.service.js';
 import { ApiError } from '../../common/errors/api-error.js';
 import { Enums, prisma } from '../../config/db.js';
+import { SEPAY } from '../../constants/index.js';
 import { reserveCourseWithDb } from '../course-order/course-order.service.js';
 import { applyTransfer, lockInvoice, PAYMENT_OUTCOME } from '../payment/payment-apply.service.js';
 import { outcomeNotices } from './payment-notices.js';
@@ -71,6 +72,27 @@ const settleCase = async (tx, kase, invoice, { amount, reference, actor, action 
 const finish = async (out, key) => {
   await sendNotices(outcomeNotices(out.invoice, out.result, key));
   return { ...out.kase, outcome: out.result.outcome, missing: out.result.missing };
+};
+
+// Cả xác nhận tay và webhook giữ cùng khóa lịch khi kiểm tra mã trước khi ghi tiền.
+const assertUnusedBankReference = async (tx, reference) => {
+  const payment = await tx.payment.findFirst({
+    where: {
+      reference,
+      provider: { in: [Enums.PaymentProvider.MANUAL, Enums.PaymentProvider.SEPAY] },
+    },
+    select: { id: true },
+  });
+  if (payment) throw ApiError.conflict('Mã tham chiếu đã được ghi nhận cho một khoản thanh toán');
+  const webhook = await tx.paymentWebhookLog.findFirst({
+    where: {
+      transferType: SEPAY.TRANSFER_IN,
+      payload: { path: '$.referenceCode', equals: reference },
+    },
+    select: { id: true },
+  });
+  if (webhook)
+    throw ApiError.conflict('SePay đã nhận giao dịch này. Vui lòng xử lý giao dịch đã có');
 };
 
 const MAP_REASONS = [REASON.NO_MATCH, REASON.LATE, REASON.SCHEDULE_CONFLICT];
@@ -147,9 +169,12 @@ export const confirmCase = async (id, { amount, reference }, actor) => {
         throw ApiError.businessRule(
           'Chỉ xác nhận thủ công cho phiếu báo đã chuyển hoặc chờ chuyển bù',
         );
+      if (item.status === STATUS.REFUND_PENDING)
+        throw ApiError.conflict('Phiếu đang chờ hoàn tiền, không thể xác nhận thanh toán');
       assertContacted(item);
     });
     const invoice = await lockPayableInvoice(tx, kase.invoiceId);
+    await assertUnusedBankReference(tx, reference);
     return settleCase(tx, kase, invoice, { amount, reference, actor, action: 'CONFIRM' });
   }, TX);
   return finish(out, `case:${id}:confirm:${reference}`);

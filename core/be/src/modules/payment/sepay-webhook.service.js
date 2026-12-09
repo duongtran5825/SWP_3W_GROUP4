@@ -79,7 +79,7 @@ const handleTransfer = async (tx, payload, invoice, timing) => {
   const result = await applyTransfer(tx, invoice, {
     amount: Math.round(payload.transferAmount),
     provider: Enums.PaymentProvider.SEPAY,
-    reference: payload.referenceCode ?? payload.id,
+    reference: payload.referenceCode?.trim() || payload.id,
     paidAt: timing.paidAt,
     decisionAt: timing.decisionAt,
     meta: { sepayId: payload.id, receivedAt: new Date().toISOString() },
@@ -100,8 +100,33 @@ const handleTransfer = async (tx, payload, invoice, timing) => {
   return { log, kase, invoice, result };
 };
 
+// Cùng mã và số tiền đã xác nhận tay: chỉ lưu việc webhook đến để không cộng lại tiền.
+const findManualPayment = (tx, payload, invoice) => {
+  const reference = payload.referenceCode?.trim();
+  if (!reference) return null;
+  return tx.payment.findFirst({
+    where: {
+      provider: Enums.PaymentProvider.MANUAL,
+      reference,
+      receivedAmount: Math.round(payload.transferAmount),
+      ...(invoice && { invoiceId: invoice.id }),
+    },
+    select: { invoiceId: true },
+  });
+};
+
 const handle = async (tx, payload, invoiceCode) => {
   const invoice = invoiceCode ? await lockInvoice(tx, { code: invoiceCode }) : null;
+  const manual = await findManualPayment(tx, payload, invoice);
+  if (manual) {
+    const log = await writeLog(tx, payload, {
+      invoiceCode,
+      invoiceId: manual.invoiceId,
+      status: LOG.DUPLICATE,
+      reason: 'Giao dịch đã được xác nhận thủ công',
+    });
+    return { log };
+  }
   if (!invoice) {
     const note = invoiceCode
       ? `Không có hoá đơn mã ${invoiceCode}`
