@@ -5117,7 +5117,7 @@
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
         "summary": "Tải file PDF biên lai (Task S1-08 - Thái Bảo)",
-        "description": "Xuất và tải về file PDF biên lai thanh toán chuẩn cho hóa đơn.",
+        "description": "Xuất hóa đơn PDF khổ A5 theo mẫu chuẩn: ngày lập, thông tin hội viên, kênh hóa đơn, tổng tiền và chi tiết từng lần thu. Chỉ hóa đơn đã thanh toán mới được xuất.",
         "security": [
           {
             "bearerAuth": []
