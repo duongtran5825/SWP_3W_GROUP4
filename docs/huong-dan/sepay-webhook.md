@@ -15,6 +15,8 @@ Trong tài khoản SePay cần đối chiếu tài khoản ngân hàng đang the
 3. Callback trả HTTP 200 với `success: true`: xem trạng thái log. PROCESSED là đã áp dụng, NEEDS_REVIEW cần mở đối soát; DUPLICATE không cộng tiền lần nữa. Không dùng log thành công gửi HTTP để suy ra mọi hóa đơn đều PAID.
 4. Đúng mã, đúng tổng tiền, còn hạn và chỗ/lịch hợp lệ mới PAID/BOOKED. Thiếu/thừa, sai mã, nhiều mã, trễ hoặc mất giữ chỗ phải xử lý đối soát. Giao dịch chênh lệch đổi khóa còn cần quyền nguồn và chỗ đích hợp lệ.
 
+Nếu SePay gửi lại cùng ID giao dịch, API trả `DUPLICATE`. Một khoản tiền vào có ID mới trỏ tới hóa đơn đã `PAID` sẽ mở phiếu `DUPLICATE_TRANSFER` để quản lý xử lý. Callback đầu tiên khớp khoản đã xác nhận thủ công được ghi nhận là `DUPLICATE` vì tiền đã được ghi trước đó.
+
 `SEPAY_API_TOKEN` phục vụ đồng bộ REST, khác `SEPAY_WEBHOOK_API_KEY`; thiếu token đồng bộ không tự chứng minh webhook hỏng. `npm run demo:webhook -- <CODE> <TOTAL>` là công cụ mô phỏng, không phải chứng cứ kết nối ngân hàng thật. Không đánh dấu hóa đơn thật thành PAID bằng SQL để xử lý lỗi.
 
 Tài liệu giao thức chính thức: [Tích hợp webhook](https://developer.sepay.vn/en/sepay-webhooks/tich-hop-webhook), [Xác thực webhook](https://developer.sepay.vn/en/sepay-webhooks/xac-thuc). SePay gửi `transactionDate` theo giờ Việt Nam; backend đọc timestamp này khi xét tiền về đúng hạn và chống gửi lặp theo ID giao dịch.
