@@ -6336,8 +6336,8 @@
     "/reconciliations/{id}/map": {
       "post": {
         "tags": ["Reconciliation (Đối soát)"],
-        "summary": "Gán giao dịch vào hóa đơn để ghi nhận chuyển bù (UC-PAY-12 - S2-25)",
-        "description": "Chỉ nhận một trong hai lựa chọn: invoiceId có sẵn hoặc memberId cùng classId. Với khóa học, chuyển bù giữ expiresAt gốc; khoản SePay đến sau hạn chỉ hợp lệ trong khoảng grace cấu hình khi paidAt ngân hàng trước hạn.",
+        "summary": "Gán giao dịch sai mã vào hóa đơn hoặc đăng ký khóa (UC-PAY-11 - S2-11)",
+        "description": "Chọn invoiceId của hóa đơn online hoặc cung cấp memberId cùng classId để hệ thống tạo hoặc dùng lại hóa đơn khóa học. Số tiền lấy từ nhật ký SePay. Hội viên phải ACTIVE và khóa học phải còn chỗ giữ hợp lệ. Nếu hóa đơn khóa đã hết hạn, chọn lại khóa để hệ thống kiểm tra điều kiện đăng ký.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -6358,20 +6358,30 @@
                   "memberId": { "type": "integer", "minimum": 1 },
                   "classId": { "type": "integer", "minimum": 1 }
                 },
-                "oneOf": [{ "required": ["invoiceId"] }, { "required": ["memberId", "classId"] }]
+                "additionalProperties": false,
+                "oneOf": [
+                  {
+                    "required": ["invoiceId"],
+                    "not": { "anyOf": [{ "required": ["memberId"] }, { "required": ["classId"] }] }
+                  },
+                  { "required": ["memberId", "classId"], "not": { "required": ["invoiceId"] } }
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Giao dịch đã được gán; kết quả nạp tiền và hạn gốc được trả về"
+            "description": "Giao dịch đã được gán; trả về phiếu đối soát, outcome và số tiền còn thiếu"
           },
           "400": { "description": "Phải chọn invoiceId hoặc memberId cùng classId" },
           "401": { "description": "Chưa xác thực" },
           "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
           "404": { "description": "Không tìm thấy phiếu hoặc hóa đơn" },
-          "409": { "description": "Hóa đơn hết hạn hoặc giao dịch cần xử lý riêng" }
+          "409": {
+            "description": "Hóa đơn không hợp lệ hoặc giao dịch đã ghi nhận hay có lệnh hoàn"
+          },
+          "422": { "description": "Chứng từ, hội viên hoặc đăng ký khóa không hợp lệ" }
         }
       }
     },
