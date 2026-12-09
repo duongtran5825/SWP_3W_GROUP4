@@ -30,6 +30,12 @@ router.patch(
   validate({ ...userIdSchema, ...assignUserRoleSchema }),
   controller.assignRole,
 );
+router.post(
+  '/:id/email-verification',
+  authorize(PERMISSIONS.USER_VERIFY_EMAIL),
+  validate(userIdSchema),
+  controller.verifyEmail,
+);
 
 /** POST /users - Tạo tài khoản nhân viên (Màn 8 - Task S1-02) */
 router.post('/', authorize(PERMISSIONS.USER_CREATE), validate(createUserSchema), controller.create);

@@ -27,6 +27,12 @@ export const assignRole = async (req, res) => {
   sendSuccess(res, { data: user, message: 'Cập nhật vai trò tài khoản thành công' });
 };
 
+/** POST /users/:id/email-verification - xác minh email sau khi nhân viên kiểm tra danh tính. */
+export const verifyEmail = async (req, res) => {
+  const user = await userService.verifyEmail(req.validated.params.id, req.user);
+  sendSuccess(res, { data: user, message: 'Đã xác minh email tài khoản' });
+};
+
 /** POST /users - Tạo tài khoản nhân viên (Màn 8 - Task S1-02) */
 export const create = async (req, res) => {
   const user = await userService.create(req.validated.body, req.user);

@@ -3103,6 +3103,38 @@
         }
       }
     },
+    "/users/{id}/email-verification": {
+      "post": {
+        "tags": ["Users (Quản lý tài khoản)"],
+        "summary": "Nhân viên xác minh email thủ công (Task S2-22 - Kiệt)",
+        "description": "Đánh dấu email đã được nhân viên xác minh sau khi kiểm tra danh tính hội viên. Yêu cầu quyền `user.verify_email` (`PERMISSIONS.USER_VERIFY_EMAIL`). Lặp lại trên email đã xác minh không tạo audit trùng.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email đã được xác minh",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserAccountMutationResponse" }
+              }
+            }
+          },
+          "400": { "description": "ID không hợp lệ" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền USER_VERIFY_EMAIL" },
+          "404": { "description": "Không tìm thấy tài khoản" },
+          "409": { "description": "Email đã thay đổi trong lúc xác minh" },
+          "422": { "description": "Tài khoản chưa có email để xác minh" }
+        }
+      }
+    },
     "/users/{id}/role": {
       "patch": {
         "tags": ["Users (Quản lý tài khoản)"],
@@ -4633,7 +4665,7 @@
       "post": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
         "summary": "Webhook nhận giao dịch SePay (Task S2-19)",
-        "description": "Xác thực bằng API key riêng của webhook, không dùng JWT. Giao dịch vào được đối chiếu theo mã hóa đơn; giao dịch không khớp, thiếu/thừa tiền hoặc đến muộn được ghi nhật ký và chuyển hàng chờ đối soát. Gọi lặp cùng mã giao dịch là an toàn.",
+        "description": "Xác thực bằng API key riêng của webhook, không dùng JWT. Giao dịch vào được đối chiếu theo mã hóa đơn; giao dịch không khớp, thiếu/thừa tiền hoặc đến muộn được ghi nhật ký và chuyển hàng chờ đối soát. Với hóa đơn khóa, khoản chuyển bù giữ hạn gốc; webhook đến muộn chỉ được xử lý trong khoảng chờ cấu hình nếu thời điểm ngân hàng xác nhận trước hạn gốc. Gọi lặp cùng mã giao dịch là an toàn.",
         "security": [{ "sepayApiKey": [] }],
         "requestBody": {
           "required": true,
@@ -5763,6 +5795,111 @@
         }
       }
     },
+    "/classes/sessions/{id}/attendance": {
+      "get": {
+        "tags": ["Attendance (Điểm danh)"],
+        "summary": "Xem roster và điểm danh của một buổi (UC-AT-02 - S2-24)",
+        "description": "HLV chỉ xem buổi mình phụ trách; quản lý cần quyền ATTENDANCE_MANAGE. Danh sách gồm học viên thuộc phạm vi đăng ký và lịch sử điểm danh hợp lệ.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Roster buổi học và trạng thái điểm danh" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Không có quyền hoặc buổi nằm ngoài phạm vi được giao" },
+          "404": { "description": "Không tìm thấy buổi học" }
+        }
+      },
+      "put": {
+        "tags": ["Attendance (Điểm danh)"],
+        "summary": "Ghi điểm danh học viên theo buổi (UC-AT-02 - S2-24)",
+        "description": "Chỉ ghi buổi đã bắt đầu, chưa hủy và còn hạn sửa. EXCUSED không bị ghi đè thành ABSENT. Toàn bộ học viên được kiểm tra trước khi lưu; thay đổi có audit và cập nhật chặn vắng.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["entries"],
+                "properties": {
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "required": ["memberId", "status"],
+                      "properties": {
+                        "memberId": { "type": "integer", "minimum": 1 },
+                        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "EXCUSED"] }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Danh sách điểm danh đã ghi" },
+          "400": { "description": "Danh sách không hợp lệ hoặc có hội viên lặp" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Không có quyền hoặc buổi nằm ngoài phạm vi được giao" },
+          "422": {
+            "description": "Buổi chưa bắt đầu, đã hủy/đóng hạn hoặc học viên không thuộc roster"
+          }
+        }
+      }
+    },
+    "/classes/sessions/{id}/attendance-unlock": {
+      "post": {
+        "tags": ["Attendance (Điểm danh)"],
+        "summary": "Mở hạn sửa điểm danh (UC-AT-02 - S2-24)",
+        "description": "Chỉ quyền ATTENDANCE_MANAGE được mở hạn sửa; lý do được ghi vào audit log.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": { "reason": { "type": "string", "minLength": 1 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Đã mở hạn sửa điểm danh" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền ATTENDANCE_MANAGE" },
+          "404": { "description": "Không tìm thấy buổi học" }
+        }
+      }
+    },
     "/classes/sessions/{id}/cancellation": {
       "post": {
         "tags": ["Classes (Khóa/Lớp học)"],
@@ -6008,6 +6145,112 @@
           "200": {
             "description": "Lịch sử tham gia khóa học và điểm danh"
           }
+        }
+      }
+    },
+    "/reconciliations/{id}": {
+      "get": {
+        "tags": ["Reconciliation (Đối soát)"],
+        "summary": "Xem chi tiết phiếu đối soát và nhật ký liên hệ (UC-PAY-13 - S2-26)",
+        "description": "Chi tiết gồm giao dịch, hóa đơn, số tiền đã nhận/còn thiếu, các lần liên hệ theo thời gian và các yêu cầu hoàn.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Chi tiết phiếu đối soát" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
+          "404": { "description": "Không tìm thấy phiếu đối soát" }
+        }
+      }
+    },
+    "/reconciliations/{id}/contacts": {
+      "post": {
+        "tags": ["Reconciliation (Đối soát)"],
+        "summary": "Ghi nhật ký liên hệ hội viên (UC-PAY-13 - S2-26)",
+        "description": "Thêm một lần liên hệ vào phiếu đối soát; không sửa/xóa lịch sử cũ. Phiếu OPEN chuyển sang WAITING_MEMBER. Yêu cầu quyền PAYMENT_RECONCILE.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["channel", "content"],
+                "properties": {
+                  "channel": {
+                    "type": "string",
+                    "enum": ["PHONE", "ZALO", "EMAIL", "COUNTER", "OTHER"]
+                  },
+                  "content": { "type": "string", "minLength": 1, "maxLength": 500 },
+                  "result": { "type": "string", "minLength": 1, "maxLength": 255 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Đã ghi nhật ký liên hệ" },
+          "400": { "description": "Nội dung liên hệ không hợp lệ" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
+          "404": { "description": "Không tìm thấy phiếu đối soát" }
+        }
+      }
+    },
+    "/reconciliations/{id}/map": {
+      "post": {
+        "tags": ["Reconciliation (Đối soát)"],
+        "summary": "Gán giao dịch vào hóa đơn để ghi nhận chuyển bù (UC-PAY-12 - S2-25)",
+        "description": "Chỉ nhận một trong hai lựa chọn: invoiceId có sẵn hoặc memberId cùng classId. Với khóa học, chuyển bù giữ expiresAt gốc; khoản SePay đến sau hạn chỉ hợp lệ trong khoảng grace cấu hình khi paidAt ngân hàng trước hạn.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "invoiceId": { "type": "integer", "minimum": 1 },
+                  "memberId": { "type": "integer", "minimum": 1 },
+                  "classId": { "type": "integer", "minimum": 1 }
+                },
+                "oneOf": [{ "required": ["invoiceId"] }, { "required": ["memberId", "classId"] }]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Giao dịch đã được gán; kết quả nạp tiền và hạn gốc được trả về"
+          },
+          "400": { "description": "Phải chọn invoiceId hoặc memberId cùng classId" },
+          "401": { "description": "Chưa xác thực" },
+          "403": { "description": "Thiếu quyền PAYMENT_RECONCILE" },
+          "404": { "description": "Không tìm thấy phiếu hoặc hóa đơn" },
+          "409": { "description": "Hóa đơn hết hạn hoặc giao dịch cần xử lý riêng" }
         }
       }
     },
