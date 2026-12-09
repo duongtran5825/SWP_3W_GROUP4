@@ -18,7 +18,7 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
     },
     classWaitlist: { count: vi.fn(async () => 0) },
     purchaseChange: { findFirst: vi.fn(async () => null) },
-    systemSetting: { findUnique: vi.fn() },
+    systemSetting: { findUnique: vi.fn(), findMany: vi.fn() },
     user: { findUnique: vi.fn(), findMany: vi.fn(async () => []) },
     rolePermission: { findMany: vi.fn() },
   },
@@ -76,6 +76,11 @@ beforeEach(() => {
   prisma.systemSetting.findUnique.mockImplementation(async ({ where }) => ({
     value: settingValues[where.key],
   }));
+  prisma.systemSetting.findMany.mockImplementation(async ({ where }) =>
+    where.key.in
+      .filter((key) => key in settingValues)
+      .map((key) => ({ key, value: settingValues[key] })),
+  );
 });
 afterEach(() => vi.useRealTimers());
 

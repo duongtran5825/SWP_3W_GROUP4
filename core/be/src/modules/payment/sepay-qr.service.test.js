@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ getValue: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getSepayReceivingAccount: vi.fn() }));
 
 vi.mock('../../config/db.js', () => ({
   Enums: {
@@ -9,7 +9,7 @@ vi.mock('../../config/db.js', () => ({
     InvoiceChannel: { ONLINE: 'ONLINE', COUNTER: 'COUNTER' },
   },
 }));
-vi.mock('../setting/setting.service.js', () => ({ getValue: mocks.getValue }));
+vi.mock('../setting/setting.service.js', () => mocks);
 
 const { buildPaymentInstruction } = await import('./sepay-qr.service.js');
 
@@ -20,11 +20,11 @@ const invoice = {
   status: 'PENDING',
   expiresAt: new Date('2099-10-13T10:00:00Z'),
 };
-const configure = (values) => mocks.getValue.mockImplementation(async (key) => values[key] ?? '');
+const configure = (values) => mocks.getSepayReceivingAccount.mockResolvedValue(values);
 
 describe('buildPaymentInstruction', () => {
   beforeEach(() => {
-    mocks.getValue.mockReset();
+    mocks.getSepayReceivingAccount.mockReset();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2030-01-01T12:00:00Z'));
   });
@@ -32,9 +32,9 @@ describe('buildPaymentInstruction', () => {
 
   it('dựng QR từ tài khoản cấu hình trong system_settings', async () => {
     configure({
-      PAYMENT_BANK_CODE: 'ACB',
-      PAYMENT_ACCOUNT_NUMBER: '0000000001',
-      PAYMENT_ACCOUNT_NAME: 'LE DUC NHANH',
+      bankCode: 'ACB',
+      accountNumber: '0000000001',
+      accountName: 'SCMS TEST',
     });
     const result = await buildPaymentInstruction(invoice);
     const qr = new URL(result.qrUrl);
@@ -42,7 +42,8 @@ describe('buildPaymentInstruction', () => {
     expect(qr.searchParams.get('bank')).toBe('ACB');
     expect(qr.searchParams.get('amount')).toBe('450000');
     expect(qr.searchParams.get('des')).toBe('INV000012');
-    expect(result.accountName).toBe('LE DUC NHANH');
+    expect(result.accountName).toBe('SCMS TEST');
+    expect(mocks.getSepayReceivingAccount).toHaveBeenCalledOnce();
   });
 
   it('trả null khi chưa cấu hình tài khoản nhận tiền', async () => {
@@ -51,38 +52,38 @@ describe('buildPaymentInstruction', () => {
   });
 
   it('trả null với hoá đơn tại quầy hoặc đã thanh toán', async () => {
-    configure({ PAYMENT_BANK_CODE: 'ACB', PAYMENT_ACCOUNT_NUMBER: '0000000001' });
+    configure({ bankCode: 'ACB', accountNumber: '0000000001' });
     expect(await buildPaymentInstruction({ ...invoice, channel: 'COUNTER' })).toBeNull();
     expect(await buildPaymentInstruction({ ...invoice, status: 'PAID' })).toBeNull();
   });
 
   it('trả null khi hoá đơn đã quá hạn dù job chưa chuyển FAILED', async () => {
-    configure({ PAYMENT_BANK_CODE: 'ACB', PAYMENT_ACCOUNT_NUMBER: '0000000001' });
+    configure({ bankCode: 'ACB', accountNumber: '0000000001' });
     const expired = { ...invoice, expiresAt: new Date(Date.now() - 1000) };
     expect(await buildPaymentInstruction(expired)).toBeNull();
   });
 
   it('trả null nếu hóa đơn chạm hạn trong lúc đọc cấu hình tài khoản', async () => {
     vi.setSystemTime(new Date(invoice.expiresAt.getTime() - 1));
-    const settings = { PAYMENT_BANK_CODE: 'ACB', PAYMENT_ACCOUNT_NUMBER: '0000000001' };
-    mocks.getValue.mockImplementation(async (key) => {
+    const settings = { bankCode: 'ACB', accountNumber: '0000000001' };
+    mocks.getSepayReceivingAccount.mockImplementation(async () => {
       vi.setSystemTime(invoice.expiresAt);
-      return settings[key] ?? '';
+      return settings;
     });
 
     expect(await buildPaymentInstruction(invoice)).toBeNull();
-    expect(mocks.getValue).toHaveBeenCalled();
+    expect(mocks.getSepayReceivingAccount).toHaveBeenCalledOnce();
   });
 
   it('trả null khi đã nhận thừa kể cả hóa đơn vẫn chờ đối soát', async () => {
     const overpaid = { ...invoice, payments: [{ receivedAmount: invoice.amount + 1000 }] };
 
     expect(await buildPaymentInstruction(overpaid)).toBeNull();
-    expect(mocks.getValue).not.toHaveBeenCalled();
+    expect(mocks.getSepayReceivingAccount).not.toHaveBeenCalled();
   });
 
   it('số cần chuyển trừ phần đã nhận sau khi trừ tiền đã hoàn', async () => {
-    configure({ PAYMENT_BANK_CODE: 'ACB', PAYMENT_ACCOUNT_NUMBER: '0000000001' });
+    configure({ bankCode: 'ACB', accountNumber: '0000000001' });
     const partial = {
       ...invoice,
       payments: [{ receivedAmount: 200000 }],

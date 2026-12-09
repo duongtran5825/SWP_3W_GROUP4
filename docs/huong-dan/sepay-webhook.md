@@ -2,6 +2,8 @@
 
 Chạy từ thư mục gốc: `node scripts/check-sepay.mjs`. Lệnh chỉ đọc và báo máy chủ có truy cập được không, cấu hình đã có hay chưa và thời điểm log webhook mới nhất. Không in API key hoặc tài khoản nhận tiền.
 
+Trong **Cấu hình hệ thống → Thanh toán**, nhập mã ngân hàng và số tài khoản đã liên kết trong SePay. Tên chủ tài khoản là tùy chọn. Giá trị mới có hiệu lực khi backend tạo QR tiếp theo. Nếu mã ngân hàng hoặc số tài khoản để trống, hóa đơn không có QR chuyển khoản.
+
 Callback của ứng dụng là `POST <public-backend-origin><API_PREFIX>/payments/sepay/webhook`, mặc định phần đường dẫn `/api/v1/payments/sepay/webhook`. QR tạo nội dung chuyển khoản; QR không tự tạo kết nối webhook từ SePay về backend. URL frontend, localhost hoặc URL chỉ tạo ảnh QR không thay thế URL callback công khai.
 
 Trong tài khoản SePay cần đối chiếu tài khoản ngân hàng đang theo dõi với tài khoản trong QR, webhook đang bật, URL công khai hiện hành và phương thức xác thực API Key. Header mà backend nhận là `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>`. Không dán giá trị khóa vào tài liệu/Git. Sau khi đổi cấu hình môi trường, khởi động lại BE.
