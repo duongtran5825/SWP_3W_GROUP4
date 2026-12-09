@@ -3,19 +3,18 @@ import { ApiError } from '../../common/errors/api-error.js';
 import { prisma } from '../../config/db.js';
 import { teaches } from './class-read.service.js';
 
-/** Chỉ người có quyền xem roster, quản lý hoặc HLV thực sự phụ trách được xem học viên. */
+/** Quyền xem toàn bộ áp dụng mọi lớp; quyền xem roster hoặc lịch dạy áp dụng lớp được phân công. */
 export const getRoster = async (classId, { user, permissions }) => {
   const item = await prisma.gymClass.findUnique({
     where: { id: classId },
-    include: { sessions: { select: { coachId: true, status: true } } },
+    select: { coachId: true, sessions: { select: { coachId: true, status: true } } },
   });
   if (!item) throw ApiError.notFound('Không tìm thấy lớp');
-  if (
-    !permissions.has(P.CLASS_READ_ALL) &&
-    !permissions.has(P.CLASS_VIEW_ROSTER) &&
-    !teaches(item, user.id)
-  )
+  const canViewAssigned =
+    permissions.has(P.CLASS_VIEW_ROSTER) || permissions.has(P.SCHEDULE_VIEW_TEACHING);
+  if (!permissions.has(P.CLASS_READ_ALL) && !(canViewAssigned && teaches(item, user.id))) {
     throw ApiError.forbidden();
+  }
   const items = await prisma.classEnrollment.findMany({
     where: { classId },
     orderBy: { enrolledAt: 'asc' },
