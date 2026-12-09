@@ -1,49 +1,17 @@
-import { useQuery } from '@tanstack/react-query';
-import { Card, Table } from 'antd';
+import { Card } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
-import { QUERY_KEYS } from '@/constants';
-import { ENROLLMENT_STATUS_META } from '@/constants/classes';
+import { ClassRosterPanel } from '@/components/courses/ClassRosterPanel';
 import { usePermission } from '@/hooks/usePermission';
-import { getClassRoster } from '@/services/class.service';
-import { formatDateTime } from '@/utils/format';
-import { ClassQueryState } from './ClassQueryState';
-import { ClassStatusTag } from './ClassStatusTag';
-
-const columns = [
-  { title: 'Họ và tên', dataIndex: ['member', 'fullName'] },
-  { title: 'Email', dataIndex: ['member', 'email'] },
-  { title: 'Điện thoại', dataIndex: ['member', 'phone'] },
-  { title: 'Ngày đăng ký', dataIndex: 'enrolledAt', render: formatDateTime },
-  {
-    title: 'Trạng thái đăng ký',
-    dataIndex: 'status',
-    render: (status) => <ClassStatusTag status={status} statuses={ENROLLMENT_STATUS_META} />,
-  },
-];
 
 /** Lấy danh sách học viên riêng, API kiểm tra quyền và phạm vi lớp. */
 export function ManagedClassRoster({ classId }) {
   const { can } = usePermission();
-  const allowed = can(P.CLASS_READ_ALL, P.CLASS_VIEW_ROSTER);
-  const query = useQuery({
-    queryKey: [...QUERY_KEYS.CLASSES, 'roster', classId],
-    queryFn: () => getClassRoster(classId),
-    enabled: allowed,
-  });
+  const allowed = can(P.CLASS_READ_ALL, P.CLASS_VIEW_ROSTER, P.SCHEDULE_VIEW_TEACHING);
   if (!allowed) return null;
 
   return (
     <Card title="Danh sách học viên">
-      <ClassQueryState query={query}>
-        <Table
-          rowKey="id"
-          columns={columns}
-          dataSource={query.data?.data?.items ?? []}
-          pagination={{ hideOnSinglePage: true }}
-          locale={{ emptyText: 'Chưa có học viên đăng ký' }}
-          scroll={{ x: 720 }}
-        />
-      </ClassQueryState>
+      <ClassRosterPanel classId={classId} enabled={allowed} />
     </Card>
   );
 }

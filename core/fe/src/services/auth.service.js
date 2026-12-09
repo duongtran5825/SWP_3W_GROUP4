@@ -34,4 +34,4 @@ export const getSupportContacts = () => http.get(`${BASE}/support-contacts`);
 
 /** Kiểm tra link trước khi hiện form mật khẩu. */
 export const validatePasswordReset = (token) =>
-  http.post('/auth/password-resets/validate', { token });
+  http.post(`${BASE}/password-resets/validate`, { token });
