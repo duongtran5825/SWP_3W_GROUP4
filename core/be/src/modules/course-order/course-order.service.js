@@ -27,7 +27,7 @@ const loadPaidClass = async (db, classId) => {
   return item;
 };
 
-/** Đang giữ chỗ cùng kênh thì trả lại hóa đơn cũ (bấm lại không tạo trùng). */
+/** Chỉ trả lại hóa đơn còn hạn cùng kênh khi hội viên bấm đặt lại. */
 const existingHold = async (db, enrollment, channel) => {
   if (enrollment?.status !== Enums.EnrollmentStatus.PENDING_PAYMENT || !enrollment.invoiceId)
     return null;
@@ -36,6 +36,11 @@ const existingHold = async (db, enrollment, channel) => {
     include: INVOICE_INCLUDE,
   });
   if (invoice?.status !== Enums.InvoiceStatus.PENDING) return null;
+  if (invoice.expiresAt <= new Date()) {
+    throw ApiError.conflict(
+      'Hóa đơn giữ chỗ đã hết hạn thanh toán. Vui lòng kiểm tra trạng thái hóa đơn trước khi đăng ký lại.',
+    );
+  }
   if (invoice.channel !== channel)
     throw ApiError.conflict('Khóa học đang có hóa đơn chờ thanh toán ở kênh khác');
   return invoice;

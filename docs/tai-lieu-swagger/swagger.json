@@ -5208,7 +5208,7 @@
       "post": {
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Tạo đơn đăng ký khóa học (Hội viên tự đăng ký hoặc Lễ tân đăng ký hộ) (Task S2-29 - Dương)",
-        "description": "Tạo đơn giữ chỗ khóa học PENDING_PAYMENT. Hội viên đăng ký ONLINE hoặc Lễ tân/Quản lý gửi `memberId` để tạo đơn thu tiền tại quầy (COUNTER).",
+        "description": "Tạo hóa đơn COURSE/PENDING và giữ chỗ PENDING_PAYMENT. Quyền `class.enroll_self` dùng để tự đăng ký ONLINE. Quyền `class.enroll_for_member` yêu cầu `memberId` và mặc định kênh COUNTER. Gửi lại cùng kênh sẽ nhận hóa đơn giữ chỗ cũ nếu hóa đơn còn hạn.",
         "security": [
           {
             "bearerAuth": []
@@ -5254,13 +5254,19 @@
         },
         "responses": {
           "201": {
-            "description": "Tạo đơn khóa học và giữ chỗ thành công"
+            "description": "Tạo đơn giữ chỗ, trả hóa đơn còn hạn đã có hoặc đưa vào danh sách chờ theo yêu cầu"
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ hoặc đã quá hạn đăng ký"
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "403": {
+            "description": "Không có quyền đăng ký cho hội viên được yêu cầu"
           },
           "409": {
-            "description": "Xung đột lịch học hoặc đã có hóa đơn chờ"
+            "description": "Giữ chỗ hiện có bị trùng lịch, hóa đơn đã quá hạn hoặc đang chờ thanh toán qua kênh khác"
+          },
+          "422": {
+            "description": "Khóa học hoặc hội viên không đáp ứng điều kiện đăng ký"
           }
         }
       }
