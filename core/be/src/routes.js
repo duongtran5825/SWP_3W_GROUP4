@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { HEALTH_PATH } from './constants/index.js';
+import attendanceHistoryRoutes from './modules/attendance/attendance-history.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import cancellationRoutes from './modules/cancellation/cancellation.routes.js';
 import classRoutes from './modules/class/class.routes.js';
@@ -32,6 +33,7 @@ router.use('/', cancellationRoutes);
 router.use('/invoices', invoiceRoutes);
 router.use('/members', memberRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/attendance/history', attendanceHistoryRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
 router.use('/permissions', permissionRoutes);

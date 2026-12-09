@@ -5116,9 +5116,9 @@
     },
     "/invoices/{id}/claims": {
       "post": {
-        "tags": ["Payments (Thanh toán & Hóa đơn)"],
-        "summary": "Báo đã chuyển khoản cho hóa đơn (UC-PAY-14)",
-        "description": "Hội viên báo đã chuyển khoản thành công kèm thông tin/mã giao dịch để đối soát.",
+        "tags": ["Invoices (Hóa đơn)"],
+        "summary": "Hội viên báo \"Tôi đã chuyển khoản\" cho hóa đơn (Màn 15, 18 - Task S2-40 - Dương)",
+        "description": "Hội viên nộp chứng từ/thông tin chuyển khoản (`bankName`, `reference`, `transferredAt`, `note`) để Lễ tân đối soát xác nhận.",
         "security": [
           {
             "bearerAuth": []
@@ -5131,12 +5131,48 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Mã hóa đơn ONLINE đang PENDING chưa báo chuyển khoản (nhập invoice ID = 12)",
+            "example": 12
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["transferredAt", "amount", "bankName"],
+                "properties": {
+                  "transferredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-08T08:30:00Z"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "example": 1200000
+                  },
+                  "bankName": {
+                    "type": "string",
+                    "example": "MBBank"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "example": "FT2612089900"
+                  },
+                  "note": {
+                    "type": "string",
+                    "example": "Tôi đã chuyển khoản qua QR"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Tạo yêu cầu đối soát thành công"
+            "description": "Gửi thông báo đã chuyển khoản thành công"
           }
         }
       }
@@ -5810,6 +5846,52 @@
         "responses": {
           "200": {
             "description": "Trả về thông tin liên hệ hỗ trợ"
+          }
+        }
+      }
+    },
+    "/attendance/history/me": {
+      "get": {
+        "tags": ["Attendance (Điểm danh & Lịch sử)"],
+        "summary": "Lịch sử từng khóa, ghép điểm danh và nhận xét đúng hội viên (Task S2-38 - Dương)",
+        "description": "Trả về danh sách lịch sử từng khóa học của hội viên đang đăng nhập, ghép đúng trạng thái điểm danh và nhận xét của HLV cho từng buổi học.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lịch sử tham gia khóa học và điểm danh"
+          }
+        }
+      }
+    },
+    "/reconciliations/{id}/accept": {
+      "post": {
+        "tags": ["Reconciliation & Refunds (Đối soát & Hoàn tiền)"],
+        "summary": "Chấp nhận tiền thừa và tạo hoàn phần thừa theo điều kiện (Task S2-39 - Dương)",
+        "description": "Dành cho Quản lý chấp nhận giao dịch thừa tiền, kích hoạt đơn hàng và tự động tạo phiếu hoàn tiền phần chênh lệch thừa.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Mã phiếu đối soát chuyển thừa chưa xử lý (nhập case ID = 11)",
+            "example": 11
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chấp nhận tiền thừa thành công"
           }
         }
       }
