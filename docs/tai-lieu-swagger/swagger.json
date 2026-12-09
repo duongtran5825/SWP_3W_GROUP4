@@ -600,6 +600,12 @@
               {
                 "type": "object",
                 "properties": {
+                  "pendingEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "nullable": true,
+                    "description": "Email mới đang chờ xác nhận"
+                  },
                   "registeredCourseCount": {
                     "type": "integer",
                     "minimum": 0,
@@ -2387,7 +2393,7 @@
       "patch": {
         "tags": ["Members (Hội viên & Hồ sơ cá nhân)"],
         "summary": "Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31 - Dương)",
-        "description": "Người dùng đang đăng nhập tự cập nhật `fullName`, `email`, `phone` (kiểm tra trùng email/SĐT với tài khoản khác) và ghi audit log giá trị cũ/mới.",
+        "description": "Cập nhật họ tên và số điện thoại. Với S2-08, khi gửi email mới, hệ thống giữ email hiện tại và trả `pendingEmail` cho tới khi xác nhận liên kết gửi tới địa chỉ mới. Gửi lại email hiện tại sẽ hủy yêu cầu đổi đang chờ.",
         "security": [
           {
             "bearerAuth": []
@@ -2409,7 +2415,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnProfileResponse"
+                  "$ref": "#/components/schemas/OwnMemberProfileResponse"
                 }
               }
             }
@@ -2453,7 +2459,8 @@
                 }
               }
             }
-          }
+          },
+          "429": { "description": "Cần đợi trước khi gửi liên kết xác nhận tiếp theo" }
         }
       }
     },
@@ -6150,7 +6157,7 @@
       "post": {
         "tags": ["Auth (Xác thực & Đăng ký)"],
         "summary": "Xác nhận token email thành công (Màn 1, S19 - Task S2-35 - Dương)",
-        "description": "Xác nhận token gửi qua link email để kích hoạt cờ `emailVerifiedAt` cho tài khoản.",
+        "description": "Dùng token chưa hết hạn đúng một lần để xác minh địa chỉ hiện tại hoặc xác nhận đổi email (S2-08). Khi đổi thành công, API trả `emailChanged: true` và các liên kết đặt lại mật khẩu cũ bị thu hồi.",
         "requestBody": {
           "required": true,
           "content": {
@@ -6171,7 +6178,9 @@
         "responses": {
           "200": {
             "description": "Xác minh email thành công"
-          }
+          },
+          "400": { "description": "Liên kết không còn hợp lệ" },
+          "409": { "description": "Email mới đã được tài khoản khác sử dụng" }
         }
       }
     },

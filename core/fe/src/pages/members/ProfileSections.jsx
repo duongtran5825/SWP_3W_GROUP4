@@ -138,6 +138,17 @@ export function ProfileForm({ form, profile, mutation }) {
           type="info"
           style={{ marginBottom: 16 }}
           title={`Đang chờ xác nhận email mới: ${profile.pendingEmail}`}
+          action={
+            profile.email && (
+              <Button
+                size="small"
+                loading={mutation.isPending}
+                onClick={() => mutation.mutate({ email: profile.email })}
+              >
+                Hủy yêu cầu
+              </Button>
+            )
+          }
         />
       )}
       <Form
@@ -145,7 +156,10 @@ export function ProfileForm({ form, profile, mutation }) {
         layout="vertical"
         initialValues={profile}
         disabled={mutation.isPending}
-        onFinish={(values) => mutation.mutate(normalizeOwnProfilePayload(values))}
+        onFinish={(values) => {
+          const { email, ...fields } = normalizeOwnProfilePayload(values);
+          mutation.mutate(email === profile.email ? fields : { ...fields, email });
+        }}
       >
         <Row gutter={SPACING.MD}>
           <Col xs={24} md={12}>
