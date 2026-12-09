@@ -6,6 +6,7 @@ import { PRISMA_ERROR, SEPAY } from '../../constants/index.js';
 import * as settingService from '../setting/setting.service.js';
 import { buildWebhookNotices } from '../reconciliation/payment-notices.js';
 import { sendNotices } from '../reconciliation/payment-notify.service.js';
+import { findManualPaymentForTransfer } from './sepay-manual-match.service.js';
 import {
   openCase,
   openOrRefreshOverpaidCase,
@@ -15,6 +16,8 @@ import { applyTransfer, lockInvoice, PAYMENT_OUTCOME } from './payment-apply.ser
 
 const { ReconciliationReason: REASON, WebhookLogStatus: LOG } = Enums;
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const findWebhookLog = (db, id) =>
+  db.paymentWebhookLog.findUnique({ where: { providerTransactionId: id } });
 
 /** Only accept a single configured invoice code; fall back to the original bank memo. */
 export const extractInvoiceCode = ({ code, content }, prefix) => {
@@ -46,10 +49,10 @@ const writeLog = (tx, payload, { status, reason, invoiceCode, invoiceId }) =>
 
 /** Lý do không tự ghi nhận được; null nghĩa là hoá đơn đang chờ và nhận tiền được. */
 const classify = (invoice) => {
-  if (invoice.channel !== Enums.InvoiceChannel.ONLINE)
-    return { reason: REASON.NO_MATCH, note: 'Hoá đơn không thuộc kênh online' };
   if (invoice.status === Enums.InvoiceStatus.PAID)
     return { reason: REASON.DUPLICATE_TRANSFER, note: 'Hoá đơn đã thanh toán, nhận thêm tiền' };
+  if (invoice.channel !== Enums.InvoiceChannel.ONLINE)
+    return { reason: REASON.NO_MATCH, note: 'Hoá đơn không thuộc kênh online' };
   if (invoice.status !== Enums.InvoiceStatus.PENDING)
     return { reason: REASON.LATE, note: `Hoá đơn đã ${invoice.status}, tiền về muộn` };
   return null;
@@ -79,7 +82,7 @@ const handleTransfer = async (tx, payload, invoice, timing) => {
   const result = await applyTransfer(tx, invoice, {
     amount: Math.round(payload.transferAmount),
     provider: Enums.PaymentProvider.SEPAY,
-    reference: payload.referenceCode ?? payload.id,
+    reference: payload.referenceCode?.trim() || payload.id,
     paidAt: timing.paidAt,
     decisionAt: timing.decisionAt,
     meta: { sepayId: payload.id, receivedAt: new Date().toISOString() },
@@ -101,7 +104,20 @@ const handleTransfer = async (tx, payload, invoice, timing) => {
 };
 
 const handle = async (tx, payload, invoiceCode) => {
+  // Kiểm tra lại sau khi lấy khóa để callback đồng thời cùng ID không tạo thêm phiếu.
+  const existing = await findWebhookLog(tx, payload.id);
+  if (existing) return { log: { id: existing.id, status: LOG.DUPLICATE } };
   const invoice = invoiceCode ? await lockInvoice(tx, { code: invoiceCode }) : null;
+  const manual = await findManualPaymentForTransfer(tx, payload, invoice);
+  if (manual) {
+    const log = await writeLog(tx, payload, {
+      invoiceCode,
+      invoiceId: manual.invoiceId,
+      status: LOG.DUPLICATE,
+      reason: 'Giao dịch đã được xác nhận thủ công',
+    });
+    return { log };
+  }
   if (!invoice) {
     const note = invoiceCode
       ? `Không có hoá đơn mã ${invoiceCode}`
@@ -140,9 +156,7 @@ const logIgnored = (payload) =>
  * @returns {Promise<{ status: string, reason?: string, outcome?: string }>}
  */
 export const processSepayWebhook = async (payload) => {
-  const existing = await prisma.paymentWebhookLog.findUnique({
-    where: { providerTransactionId: payload.id },
-  });
+  const existing = await findWebhookLog(prisma, payload.id);
   if (existing) return { status: LOG.DUPLICATE };
   const prefix = await settingService.getValue(SETTING_KEYS.INVOICE_CODE_PREFIX);
   try {
@@ -161,10 +175,7 @@ export const processSepayWebhook = async (payload) => {
     };
   } catch (err) {
     // Hai webhook cùng id đến song song: bên đến sau thua unique, coi như đã xử lý.
-    if (
-      err?.code === PRISMA_ERROR.UNIQUE_VIOLATION &&
-      (await prisma.paymentWebhookLog.findUnique({ where: { providerTransactionId: payload.id } }))
-    )
+    if (err?.code === PRISMA_ERROR.UNIQUE_VIOLATION && (await findWebhookLog(prisma, payload.id)))
       return { status: LOG.DUPLICATE };
     throw err;
   }

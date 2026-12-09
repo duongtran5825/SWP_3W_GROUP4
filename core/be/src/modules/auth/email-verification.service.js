@@ -1,9 +1,10 @@
-import { SETTING_KEYS } from '@scms/shared';
+import { ERROR_CODES, SETTING_KEYS } from '@scms/shared';
+import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '../../common/errors/api-error.js';
 import { buildEmailChangeEmail, buildVerificationEmail } from '../../common/mail/mail-templates.js';
 import { sendMail } from '../../common/mail/mailer.js';
-import { recordAudit } from '../../common/utils/audit.js';
 import { Enums, prisma } from '../../config/db.js';
+import { isDev } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { AUDIT_ACTIONS, EMAIL_VERIFICATION, ENTITIES } from '../../constants/index.js';
 import * as settingService from '../setting/setting.service.js';
@@ -11,9 +12,12 @@ import {
   buildLink,
   claimToken,
   findUsableToken,
+  hashToken,
   invalidTokenError,
   isInCooldown,
   issueToken,
+  lockEmailAccount,
+  verifiedEmailChange,
 } from './email-token.service.js';
 
 const { VERIFY_EMAIL, CHANGE_EMAIL } = Enums.EmailTokenPurpose;
@@ -67,36 +71,55 @@ export const requestVerification = async ({ email }) => {
   if (user) await trySendVerificationEmail(user);
 };
 
-/**
- * Yêu cầu đổi email.
- * @param {{ id: number, fullName: string }} user
- * @param {string} newEmail
- * @returns {Promise<boolean>}
- */
-export const requestEmailChange = async (user, newEmail) => {
-  if (await isInCooldown(user.id, CHANGE_EMAIL)) return false;
-  const { token, ttlMinutes } = await issueToken({
-    userId: user.id,
-    email: newEmail,
-    purpose: CHANGE_EMAIL,
-    ttlSettingKey: SETTING_KEYS.EMAIL_VERIFICATION_TTL_MINUTES,
+/** Chuẩn bị liên kết trong transaction đã khóa tài khoản. Mail chỉ gửi sau commit. */
+export const prepareEmailChange = async (tx, userId, newEmail) => {
+  if (await isInCooldown(userId, CHANGE_EMAIL, tx)) {
+    if ((await getPendingEmail(userId, tx)) === newEmail) return null;
+    throw new ApiError(
+      StatusCodes.TOO_MANY_REQUESTS,
+      ERROR_CODES.RATE_LIMITED,
+      'Vui lòng đợi trước khi yêu cầu gửi liên kết xác nhận email mới',
+    );
+  }
+  const issued = await issueToken(
+    {
+      userId,
+      email: newEmail,
+      purpose: CHANGE_EMAIL,
+      ttlSettingKey: SETTING_KEYS.EMAIL_VERIFICATION_TTL_MINUTES,
+    },
+    tx,
+  );
+  return { ...issued, email: newEmail };
+};
+
+/** Chỉ thu hồi đúng token của lần gửi thất bại để người dùng có thể gửi lại. */
+export const deliverEmailChange = async (user, { email, token, ttlMinutes }) => {
+  try {
+    const centerName = await settingService.getValue(SETTING_KEYS.CENTER_NAME);
+    const result = await sendMail({
+      to: email,
+      sensitive: !isDev,
+      ...buildEmailChangeEmail({
+        fullName: user.fullName,
+        link: buildLink(EMAIL_VERIFICATION.VERIFY_PATH, token),
+        ttlMinutes,
+        centerName,
+      }),
+    });
+    if (result.delivered || isDev) return true;
+  } catch {
+    logger.error({ userId: user.id }, 'Gửi email xác nhận đổi email thất bại');
+  }
+  await prisma.emailVerificationToken.deleteMany({
+    where: { tokenHash: hashToken(token), usedAt: null },
   });
-  const centerName = await settingService.getValue(SETTING_KEYS.CENTER_NAME);
-  await sendMail({
-    to: newEmail,
-    ...buildEmailChangeEmail({
-      fullName: user.fullName,
-      link: buildLink(EMAIL_VERIFICATION.VERIFY_PATH, token),
-      ttlMinutes,
-      centerName,
-    }),
-  });
-  return true;
+  return false;
 };
 
 /** Email mới đang chờ xác nhận của user. */
-export const getPendingEmail = async (userId) => {
-  const pending = await prisma.emailVerificationToken.findFirst({
+export const getPendingEmail = async (userId, db = prisma) => {
+  const pending = await db.emailVerificationToken.findFirst({
     where: { userId, purpose: CHANGE_EMAIL, usedAt: null, expiresAt: { gt: new Date() } },
     orderBy: { createdAt: 'desc' },
     select: { email: true },
@@ -104,9 +127,9 @@ export const getPendingEmail = async (userId) => {
   return pending?.email ?? null;
 };
 
-const applyVerification = async (tx, record, verifiedAt) => {
+const applyVerification = async (tx, record, currentEmail, verifiedAt) => {
   if (record.purpose === VERIFY_EMAIL) {
-    if (record.user.email !== record.email) throw invalidTokenError();
+    if (currentEmail !== record.email) throw invalidTokenError();
     await tx.user.update({ where: { id: record.userId }, data: { emailVerifiedAt: verifiedAt } });
     return;
   }
@@ -117,10 +140,7 @@ const applyVerification = async (tx, record, verifiedAt) => {
   if (taken) throw ApiError.conflict('Email này đã được tài khoản khác sử dụng');
   await tx.user.update({
     where: { id: record.userId },
-    data: { email: record.email, emailVerifiedAt: verifiedAt },
-  });
-  await tx.emailVerificationToken.deleteMany({
-    where: { userId: record.userId, purpose: CHANGE_EMAIL, usedAt: null },
+    data: verifiedEmailChange(record.email, verifiedAt),
   });
 };
 
@@ -131,20 +151,28 @@ const applyVerification = async (tx, record, verifiedAt) => {
  */
 export const confirmVerification = async ({ token }) => {
   const record = await findUsableToken(token, [VERIFY_EMAIL, CHANGE_EMAIL]);
-  const verifiedAt = new Date();
-  await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
+    await lockEmailAccount(tx, record.userId);
+    const user = await tx.user.findUnique({
+      where: { id: record.userId },
+      select: { email: true, status: true },
+    });
+    if (user?.status !== Enums.UserStatus.ACTIVE) throw invalidTokenError();
+    const verifiedAt = new Date();
     await claimToken(tx, record, verifiedAt);
-    await applyVerification(tx, record, verifiedAt);
+    await applyVerification(tx, record, user.email, verifiedAt);
+    const emailChanged = record.purpose === CHANGE_EMAIL;
+    await tx.auditLog.create({
+      data: {
+        userId: record.userId,
+        action: AUDIT_ACTIONS.UPDATE,
+        entity: ENTITIES.USER,
+        entityId: String(record.userId),
+        meta: emailChanged
+          ? { emailChanged: true, before: user.email, after: record.email }
+          : { emailVerified: true },
+      },
+    });
+    return { verifiedAt, emailChanged };
   });
-  const emailChanged = record.purpose === CHANGE_EMAIL;
-  recordAudit({
-    userId: record.userId,
-    action: AUDIT_ACTIONS.UPDATE,
-    entity: ENTITIES.USER,
-    entityId: record.userId,
-    meta: emailChanged
-      ? { emailChanged: true, before: record.user.email, after: record.email }
-      : { emailVerified: true },
-  });
-  return { verifiedAt, emailChanged };
 };

@@ -1,66 +1,19 @@
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
-import { SETTING_KEYS } from '@scms/shared';
-import { prisma, Enums } from '../../config/db.js';
-import { ApiError } from '../../common/errors/api-error.js';
-import { TIME } from '../../constants/index.js';
-import { settingService } from '../setting/setting.service.js';
-import { groupReportRows, reportRange } from './report-periods.js';
+import { dashboard } from './report.service.js';
 
-const sumDays = (start, end) => Math.ceil((end - start) / TIME.MS_PER_DAY);
 const PDF_TITLE_SIZE = 16;
 const PDF_BODY_SIZE = 10;
-const assertRange = async (query) => {
-  const range = reportRange(query.from, query.to);
-  if (range.start >= range.end) throw ApiError.badRequest('Khoảng báo cáo không hợp lệ');
-  const limits = await settingService.getValue(SETTING_KEYS.REPORT_MAX_DAYS_BY_GROUP);
-  if (sumDays(range.start, range.end) > limits[query.groupBy])
-    throw ApiError.badRequest('Khoảng báo cáo vượt giới hạn cấu hình');
-  return range;
-};
-
-const loadRows = async ({ start, end }, groupBy) => {
-  const payments = await prisma.payment.findMany({
-    where: {
-      paidAt: { gte: start, lt: end },
-      invoice: { status: { in: [Enums.InvoiceStatus.PAID, Enums.InvoiceStatus.REFUNDED] } },
-    },
-    select: { invoiceId: true, provider: true, receivedAmount: true, paidAt: true },
-    orderBy: { paidAt: 'asc' },
-  });
-  const invoiceIds = [
-    ...new Set(
-      payments
-        .filter((item) => item.provider !== Enums.PaymentProvider.CREDIT)
-        .map((item) => item.invoiceId),
-    ),
-  ];
-  const refunds = invoiceIds.length
-    ? await prisma.refund.findMany({
-        where: {
-          invoiceId: { in: invoiceIds },
-          caseId: null,
-          status: Enums.RefundStatus.DONE,
-          invoice: { paidAt: { gte: start, lt: end } },
-        },
-        select: { invoiceId: true, amount: true, invoice: { select: { paidAt: true } } },
-        orderBy: [{ completedAt: 'asc' }, { id: 'asc' }],
-      })
-    : [];
-  return groupReportRows(payments, refunds, groupBy);
-};
-
-/** Cùng builder cho dữ liệu doanh thu dùng trong tệp xuất, không tính số liệu ở client. */
+/** Giữ tên cột xuất file và lấy số liệu theo cùng quy tắc với dashboard. */
 export const buildReportExport = async (query) => {
-  const range = await assertRange(query);
-  const current = await loadRows(range, query.groupBy);
-  if (!query.compare) return current;
-  const previousEnd = range.start;
-  const previousStart = new Date(
-    previousEnd.getTime() - sumDays(range.start, range.end) * TIME.MS_PER_DAY,
-  );
-  const previous = await loadRows({ start: previousStart, end: previousEnd }, query.groupBy);
-  return current.map((row, index) => ({ ...row, previousNet: previous[index]?.net ?? 0 }));
+  const { rows, comparison } = await dashboard(query);
+  return rows.map((row, index) => ({
+    period: row.date,
+    received: row.revenue,
+    refunded: row.refunded,
+    net: row.net,
+    ...(comparison && { previousNet: comparison.rows[index]?.net ?? 0 }),
+  }));
 };
 
 const columns = [

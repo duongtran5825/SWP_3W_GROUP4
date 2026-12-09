@@ -33,7 +33,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/members/me` | `Bearer JWT` (chính chủ) | Xem hồ sơ cá nhân và số khóa có đăng ký trạng thái `BOOKED` (Màn S20 – Task S1-17) |
-| `PATCH` | `/api/v1/members/me` | `Bearer JWT` (chính chủ) | Cập nhật họ tên, email, SĐT của tài khoản đang đăng nhập (Màn S20 – Task S1-31) |
+| `PATCH` | `/api/v1/members/me` | `Bearer JWT` (chính chủ) | Cập nhật họ tên và SĐT. Email mới chỉ có hiệu lực sau khi bấm xác nhận từ hộp thư mới (Màn S20 – S2-08) |
 | `GET` | `/api/v1/members/:id` | `Bearer JWT` · `member.read` | Xem chi tiết hội viên và các đăng ký khóa học (Màn S22 – Task S1-32) |
 | `GET` | `/api/v1/members` | `Bearer JWT` · `member.read` | Tìm theo tên/email/SĐT; lọc hội viên đã đăng ký, chưa đăng ký, đang chờ hoặc chưa xác minh email (Task S1-18) |
 | `POST` | `/api/v1/members` | `Bearer JWT` · `member.create` | Đăng ký hội viên mới tại quầy |
@@ -72,7 +72,7 @@ Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391
 ### 8. Payments & Invoices (Thanh toán & Hóa đơn)
 | Method | Path | Xác thực / Quyền | Mô tả |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/invoices/:id` | `Bearer JWT` · `invoice.read_own` hoặc `invoice.read_all` | Xem chi tiết hóa đơn và các lần thanh toán; hội viên chỉ xem hóa đơn của mình (Task S1-21) |
+| `GET` | `/api/v1/invoices/:id` | `Bearer JWT` · `invoice.read_own` hoặc `invoice.read_all` | Xem chi tiết, trạng thái, hạn và QR SePay nếu còn đủ điều kiện. Hội viên chỉ xem hóa đơn của mình (S1-21, S2-05) |
 | `GET` | `/api/v1/payments/me` | `Bearer JWT` · `payment.read_own` hoặc `payment.read_all` | Lịch sử các lần nhận tiền của tài khoản đang đăng nhập, lọc theo hóa đơn/kênh/thời gian (Màn 18 – Task S2-20) |
 | `GET` | `/api/v1/payments` | `Bearer JWT` · `payment.read_all` | Lịch sử nhận tiền toàn trung tâm, có thể lọc theo hội viên và thời gian (Màn 18 – Task S2-20) |
 | `POST` | `/api/v1/payments/sepay/webhook` | `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` | Nhận, xác thực và xử lý giao dịch SePay; giao dịch chưa khớp được chuyển đối soát (Task S2-19) |
