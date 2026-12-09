@@ -1,254 +1,118 @@
-/* eslint-disable max-lines, complexity, max-lines-per-function */
-import { CheckCircleOutlined, EyeOutlined } from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Col, Row, Space, Statistic, Table, Tag, Typography } from 'antd';
 import { useState } from 'react';
-import { generatePath, Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { ReloadOutlined } from '@ant-design/icons';
+import { Alert, Button, Card, Checkbox, Select, Table, Tag } from 'antd';
 import { PageHeader } from '@/components/common/PageHeader';
-import { QUERY_KEYS, ROUTES } from '@/constants';
 import { useTableQuery } from '@/hooks/useTableQuery';
-import * as reconciliationService from '@/services/reconciliation.service';
-import { getApiAvailabilityNotice, shouldRetryApiQuery } from '@/utils/apiAvailability';
+import { CASE_REASON_LABELS, CASE_STATUS_LABELS } from '@/constants/reconciliation';
+import { listCases } from '@/services/reconciliation.service';
 import { formatCurrency, formatDateTime } from '@/utils/format';
-import {
-  canConfirmManualPayment,
-  cleanReconciliationQueryParams,
-  RECONCILIATION_REASON,
-  RECONCILIATION_REASON_META,
-  RECONCILIATION_STATUS_META,
-} from '@/utils/reconciliation';
-import { ManualConfirmModal } from './ManualConfirmModal';
-import { ReconciliationDetailDrawer } from './ReconciliationDetailDrawer';
-import { ReconciliationFilters } from './ReconciliationFilters';
-import { ReconciliationNoteModal } from './ReconciliationNoteModal';
+import { CaseDrawer } from './CaseDrawer';
+import { SepaySyncButton } from './SepaySyncButton';
 
-const SUMMARY_GUTTER = 16;
+const options = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+const STATUS_COLORS = Object.freeze({
+  OPEN: 'gold',
+  WAITING_MEMBER: 'blue',
+  WAITING_TOPUP: 'orange',
+  REFUND_PENDING: 'purple',
+  MATCHED: 'green',
+  REFUNDED: 'default',
+  REJECTED: 'red',
+  IGNORED: 'default',
+});
 
-function SummaryStrip({ summary, loading }) {
+function QueueToolbar({ table, query }) {
   return (
-    <Row gutter={[SUMMARY_GUTTER, SUMMARY_GUTTER]} style={{ marginBottom: 16 }}>
-      <Col xs={24} sm={8}>
-        <Card size="small">
-          <Statistic title="Phiếu đang chờ xử lý" value={summary?.open ?? 0} loading={loading} />
-        </Card>
-      </Col>
-      <Col xs={24} sm={8}>
-        <Card size="small">
-          <Statistic
-            title="Cảnh báo chuyển lặp"
-            value={summary?.duplicate ?? 0}
-            loading={loading}
-            styles={{ content: { color: (summary?.duplicate ?? 0) > 0 ? '#cf1322' : undefined } }}
-          />
-        </Card>
-      </Col>
-      <Col xs={24} sm={8}>
-        <Card size="small">
-          <Statistic
-            title="Quá hạn nhắc xử lý"
-            value={summary?.overdue ?? 0}
-            loading={loading}
-            styles={{ content: { color: (summary?.overdue ?? 0) > 0 ? '#d46b08' : undefined } }}
-          />
-        </Card>
-      </Col>
-    </Row>
+    <div className="scms-reconcile-toolbar">
+      <div className="scms-reconcile-filters">
+        <Select
+          aria-label="Lý do đối soát"
+          placeholder="Tất cả lý do"
+          allowClear
+          className="scms-reconcile-filter"
+          options={options(CASE_REASON_LABELS)}
+          onChange={(reason) => table.setFilters({ reason })}
+        />
+        <Select
+          aria-label="Trạng thái phiếu"
+          placeholder="Đang xử lý (kể cả chờ hoàn tiền)"
+          allowClear
+          className="scms-reconcile-filter"
+          options={options(CASE_STATUS_LABELS)}
+          onChange={(status) => table.setFilters({ status })}
+        />
+        <Checkbox onChange={(e) => table.setFilters({ overdue: e.target.checked || undefined })}>
+          Chỉ phiếu quá hạn nhắc lại
+        </Checkbox>
+      </div>
+      <div className="scms-reconcile-actions">
+        <SepaySyncButton />
+        <Button
+          icon={<ReloadOutlined />}
+          onClick={() => query.refetch()}
+          loading={query.isFetching}
+        >
+          Làm mới
+        </Button>
+      </div>
+    </div>
   );
 }
-
-function buildColumns({ onOpenDetail, onQuickConfirm }) {
-  return [
-    { title: 'Mã phiếu', dataIndex: 'id', width: 95, render: (id) => `#${id}` },
+/** S29: hàng chờ đối soát chung, bộ lọc và phân trang lấy từ API. */
+export default function ReconciliationPage() {
+  const table = useTableQuery();
+  const [id, setId] = useState(null);
+  const query = useQuery({
+    queryKey: ['reconciliation', 'list', table.params],
+    queryFn: () => listCases(table.params),
+  });
+  const columns = [
+    { title: 'Mã phiếu', dataIndex: 'id' },
     {
-      title: 'Lý do',
-      dataIndex: 'reason',
-      width: 170,
-      render: (reason) => {
-        const meta = RECONCILIATION_REASON_META[reason];
-        return <Tag color={meta?.color}>{meta?.label ?? reason}</Tag>;
-      },
+      title: 'Hội viên',
+      dataIndex: ['member', 'fullName'],
+      render: (value) => value ?? <Tag>Chưa xác định</Tag>,
     },
+    { title: 'Hóa đơn', dataIndex: ['invoice', 'code'], render: (value) => value ?? '—' },
+    { title: 'Lý do', dataIndex: 'reason', render: (value) => CASE_REASON_LABELS[value] ?? value },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
-      width: 190,
-      render: (status, record) => {
-        const meta = RECONCILIATION_STATUS_META[status];
-        return (
-          <Space size={4} wrap>
-            <Tag color={meta?.color}>{meta?.label ?? status}</Tag>
-            {record.overdue && <Tag color="red">Quá hạn</Tag>}
-          </Space>
-        );
-      },
-    },
-    {
-      title: 'Hội viên',
-      key: 'member',
-      width: 190,
-      render: (_, record) => (
-        <div>
-          <div>{record.member?.fullName ?? '—'}</div>
-          {record.member?.phone && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {record.member.phone}
-            </Typography.Text>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: 'Hóa đơn',
-      key: 'invoice',
-      width: 150,
-      render: (_, record) =>
-        record.invoice ? (
-          <Link to={generatePath(ROUTES.INVOICE_DETAIL, { invoiceId: String(record.invoice.id) })}>
-            {record.invoice.code}
-          </Link>
-        ) : (
-          '—'
-        ),
+      render: (value) => <Tag color={STATUS_COLORS[value]}>{CASE_STATUS_LABELS[value]}</Tag>,
     },
     {
       title: 'Số tiền',
       dataIndex: 'amount',
       align: 'right',
-      width: 140,
-      render: (amount) => <Typography.Text strong>{formatCurrency(amount)}</Typography.Text>,
+      render: (value) => formatCurrency(value),
     },
-    {
-      title: 'Thời gian tạo',
-      dataIndex: 'createdAt',
-      width: 155,
-      render: (value) => formatDateTime(value) || '—',
-    },
+    { title: 'Ngày nhận', dataIndex: 'createdAt', render: (value) => formatDateTime(value) },
     {
       title: 'Thao tác',
-      key: 'actions',
-      width: 220,
-      render: (_, record) => (
-        <Space size="small" wrap>
-          <Button
-            type="link"
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => onOpenDetail(record.id)}
-          >
-            Xem & xử lý
-          </Button>
-          {canConfirmManualPayment(record) && record.reason === RECONCILIATION_REASON.UNDERPAID && (
-            <Button
-              type="link"
-              size="small"
-              icon={<CheckCircleOutlined />}
-              onClick={() => onQuickConfirm(record)}
-            >
-              Xác nhận thủ công
-            </Button>
-          )}
-        </Space>
-      ),
+      render: (_, row) => <Button onClick={() => setId(row.id)}>Xem phiếu</Button>,
     },
   ];
-}
-
-function ReconciliationTableCard({ query, table, columns }) {
-  const errorNotice = query.isError
-    ? getApiAvailabilityNotice(query.error, 'Hàng chờ đối soát thanh toán')
-    : null;
-
   return (
-    <Card className="scms-data-card">
-      <div className="scms-data-card__toolbar">
-        <ReconciliationFilters
-          onChange={table.setFilters}
-          onRefresh={() => query.refetch()}
-          loading={query.isFetching}
-        />
-      </div>
-      {errorNotice ? (
-        <div style={{ padding: 24 }}>
-          <Alert
-            type={errorNotice.type}
-            showIcon
-            title={errorNotice.message}
-            description={errorNotice.description}
-            action={
-              errorNotice.retryable && <Button onClick={() => query.refetch()}>Thử lại</Button>
-            }
-          />
-        </div>
-      ) : (
+    <>
+      <PageHeader
+        title="Hàng chờ đối soát"
+        subtitle="Đối chiếu giao dịch và ghi nhận quyết định xử lý."
+      />
+      <Card variant="borderless" className="scms-workspace-card">
+        <QueueToolbar table={table} query={query} />
+        {query.isError && <Alert type="error" showIcon title={query.error.message} />}
         <Table
-          className="scms-data-table"
           rowKey="id"
           columns={columns}
           dataSource={query.data?.data ?? []}
           loading={query.isPending}
           pagination={table.paginationProps(query.data?.meta)}
           onChange={table.onTableChange}
-          scroll={{ x: 1120 }}
-          locale={{ emptyText: 'Hiện không có phiếu đối soát nào phù hợp' }}
+          scroll={{ x: true }}
         />
-      )}
-    </Card>
-  );
-}
-
-/** Trang hàng chờ đối soát và xác nhận thanh toán thủ công (Màn S29, UC-PAY-05, S2-49). */
-export default function ReconciliationPage() {
-  const table = useTableQuery();
-  const [selectedCaseId, setSelectedCaseId] = useState(null);
-  const [confirmTarget, setConfirmTarget] = useState(null);
-  const [noteModal, setNoteModal] = useState(null);
-  const queryParams = cleanReconciliationQueryParams(table.params);
-
-  const listQuery = useQuery({
-    queryKey: [...QUERY_KEYS.RECONCILIATIONS, queryParams],
-    queryFn: () => reconciliationService.listReconciliations(queryParams),
-    retry: shouldRetryApiQuery,
-  });
-
-  const summaryQuery = useQuery({
-    queryKey: QUERY_KEYS.RECONCILIATION_SUMMARY,
-    queryFn: reconciliationService.getReconciliationSummary,
-    retry: shouldRetryApiQuery,
-  });
-
-  const columns = buildColumns({
-    onOpenDetail: setSelectedCaseId,
-    onQuickConfirm: setConfirmTarget,
-  });
-
-  return (
-    <>
-      <PageHeader
-        title="Đối soát thanh toán"
-        subtitle="Xem hàng chờ đối soát giao dịch chuyển khoản và xác nhận thanh toán thủ công theo sao kê"
-      />
-      <SummaryStrip summary={summaryQuery.data?.data} loading={summaryQuery.isPending} />
-      <ReconciliationTableCard query={listQuery} table={table} columns={columns} />
-      <ReconciliationDetailDrawer
-        caseId={selectedCaseId}
-        onClose={() => setSelectedCaseId(null)}
-        onConfirm={setConfirmTarget}
-        onReject={(record) => setNoteModal({ action: 'reject', record })}
-        onIgnore={(record) => setNoteModal({ action: 'ignore', record })}
-      />
-      <ManualConfirmModal
-        key={confirmTarget?.id ?? 'confirm'}
-        record={confirmTarget}
-        onClose={() => setConfirmTarget(null)}
-        onConfirmed={() => setSelectedCaseId(null)}
-      />
-      <ReconciliationNoteModal
-        key={`${noteModal?.action ?? 'note'}-${noteModal?.record?.id ?? ''}`}
-        action={noteModal?.action}
-        record={noteModal?.record}
-        onClose={() => setNoteModal(null)}
-        onCompleted={() => setSelectedCaseId(null)}
-      />
+      </Card>
+      <CaseDrawer id={id} onClose={() => setId(null)} />
     </>
   );
 }

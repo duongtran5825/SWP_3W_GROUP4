@@ -2,7 +2,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { TABLE } from '@/constants';
 
 /**
- * Quản lý page/pageSize/filter cho bảng và danh sách phân trang phía server.
+ * Quan ly page/pageSize/filter cho bang phan trang phia server. Dung chung cho MOI bang.
+ *   const table = useTableQuery();
+ *   const { data } = useQuery({ queryKey: [...QUERY_KEYS.USERS, table.params], queryFn: () => listUsers(table.params) });
+ *   <Table pagination={table.paginationProps(data?.meta)} onChange={table.onTableChange} />
  * @param {object} [initialFilters]
  */
 export const useTableQuery = (initialFilters = {}) => {
@@ -12,7 +15,7 @@ export const useTableQuery = (initialFilters = {}) => {
 
   const params = useMemo(() => ({ page, pageSize, ...filters }), [page, pageSize, filters]);
 
-  /** Đổi filter thì quay về trang 1. */
+  /** Doi filter thi ve trang 1 */
   const setFilters = useCallback((next) => {
     setFiltersState((prev) => ({ ...prev, ...next }));
     setPage(TABLE.DEFAULT_PAGE);

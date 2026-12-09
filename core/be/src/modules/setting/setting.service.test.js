@@ -24,7 +24,7 @@ vi.mock('../../config/env.js', () => ({ env: { SETTING_CACHE_TTL_SECONDS: 60 } }
 
 const { updateMany } = await import('./setting.service.js');
 
-describe('updateMany settings (Task S1-33)', () => {
+describe('updateMany settings', () => {
   it('TC-F1-06: từ chối số ngoài miền cấu hình', async () => {
     mocks.findMany.mockResolvedValue([
       { key: 'MEMBERSHIP_EXPIRY_REMINDER_DAYS', value: '7', type: 'NUMBER' },

@@ -2,7 +2,7 @@ import { Flex, Typography } from 'antd';
 import { SPACING } from '@/theme/theme';
 
 /**
- * Tiêu đề trang + nút hành động bên phải. Dùng ở đầu mỗi trang theo chuẩn SWP391_Cu.
+ * Tieu de trang + nut hanh dong ben phai. Dung o dau MOI trang.
  * @param {{ title: string, subtitle?: string, extra?: import('react').ReactNode, eyebrow?: string }} props
  */
 export function PageHeader({ title, subtitle, extra, eyebrow }) {

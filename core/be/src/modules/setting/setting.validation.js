@@ -5,7 +5,8 @@ export const updateSettingsSchema = {
     items: z
       .array(
         z.object({
-          key: z.string().trim().min(1, 'Khóa cấu hình không được để trống'),
+          key: z.string().trim().min(1),
+          // Luon gui string; BE parse/validate theo type cua setting trong DB
           value: z.string(),
         }),
       )

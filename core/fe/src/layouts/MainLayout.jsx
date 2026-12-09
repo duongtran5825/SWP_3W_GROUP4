@@ -1,14 +1,15 @@
 import { Layout } from 'antd';
 import { Suspense, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
+import { EmailVerificationBanner } from '@/components/common/EmailVerificationBanner';
 import { MainHeader, MainSidebar } from '@/components/common/MainHeader';
 import { PageLoading } from '@/components/common/PageLoading';
-import { env } from '@/config/env';
-import { ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { buildMenuItems } from '@/router/buildMenuItems';
 import { routeRegistry } from '@/router/routeRegistry';
+import { ROUTES } from '@/constants';
+import { env } from '@/config/env';
 
 /** Khung ứng dụng sau đăng nhập theo bố cục sidebar + top bar của Ant Design Pro. */
 export function MainLayout() {
@@ -53,8 +54,9 @@ export function MainLayout() {
         />
         <Layout.Content className="scms-app-content">
           <main
-            className={`scms-app-content__inner ${isDashboard ? 'scms-dashboard-workspace' : ''}`}
+            className={`scms-app-content__inner ${isDashboard ? 'scms-dashboard-workspace' : ''} ${location.pathname === ROUTES.SCHEDULE ? 'scms-schedule-workspace' : ''}`}
           >
+            <EmailVerificationBanner user={user} />
             <Suspense fallback={<PageLoading />}>
               <Outlet />
             </Suspense>

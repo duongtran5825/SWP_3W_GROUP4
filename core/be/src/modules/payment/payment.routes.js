@@ -26,5 +26,4 @@ router.post(
   validate(cashPaymentSchema),
   controller.collectCash,
 );
-router.post('/invoices/expiry', controller.triggerExpiry);
 export default router;

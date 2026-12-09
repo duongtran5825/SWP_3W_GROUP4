@@ -1,27 +1,28 @@
 import { http } from './http';
 
-/** Lấy hóa đơn theo quyền xem tất cả hoặc phạm vi chính chủ. */
-export const listInvoices = (params, { own = false, signal } = {}) =>
-  http.get(own ? '/invoices/me' : '/invoices', { params, signal });
+/** @param {{ page: number, pageSize: number }} params @param {boolean} own */
+export const listInvoices = (params, own = false) =>
+  http.get(own ? '/invoices/me' : '/invoices', { params });
 
-/** Chi tiết gồm hạn thanh toán gốc và các lần nhận tiền. */
-export const getInvoice = (invoiceId, signal) => http.get(`/invoices/${invoiceId}`, { signal });
+/** @param {number} invoiceId */
+export const getInvoice = (invoiceId) => http.get(`/invoices/${invoiceId}`);
 
-/** Thu tiền mặt tại quầy cho hóa đơn khóa học hoặc thu bù phần còn thiếu (S1-34, S1-55). */
+/** @param {number} invoiceId */
 export const collectCash = (invoiceId) => http.post(`/payments/invoices/${invoiceId}/cash`);
 
-/** Gửi thông tin chuyển khoản để nhân viên đối soát. */
-export const claimInvoiceTransfer = (invoiceId, values) =>
-  http.post(`/invoices/${invoiceId}/claims`, values);
+export const listPayments = (params, own = false) =>
+  http.get(own ? '/payments/me' : '/payments', { params });
+export const getCheckout = (invoiceId) => http.post(`/payments/invoices/${invoiceId}/checkout`);
+export const simulatePayment = (invoiceId) =>
+  http.post(`/payments/invoices/${invoiceId}/dev-simulate`);
+export const refundInvoice = (invoiceId, data) =>
+  http.post(`/payments/invoices/${invoiceId}/refund`, data);
+export const listReconciliation = (params) => http.get('/payments/reconciliation', { params });
+export const resolveReconciliation = (id, data) =>
+  http.post(`/payments/reconciliation/${id}/resolve`, data);
+export const getRevenue = (params) => http.get('/reports/revenue', { params });
+export const listAudit = (params) => http.get('/audit-logs', { params });
 
-/** Lịch sử các khoản nhận tiền theo quyền xem toàn trung tâm hoặc chính chủ. */
-export const listPayments = (params, { own = false, signal } = {}) =>
-  http.get(own ? '/payments/me' : '/payments', { params, signal });
-
-/** Lấy dữ liệu biên lai đã thanh toán cho bản in. */
-export const getReceipt = (invoiceId, signal) =>
-  http.get(`/invoices/${invoiceId}/receipt`, { signal });
-
-/** Tải PDF có dấu tiếng Việt do máy chủ tạo. */
-export const downloadReceipt = (invoiceId) =>
-  http.get(`/invoices/${invoiceId}/receipt.pdf`, { responseType: 'blob' });
+/** Tải PDF A5 của hóa đơn đã thanh toán từ API. */
+export const downloadReceipt = (id) =>
+  http.get(`/invoices/${id}/receipt.pdf`, { responseType: 'blob' });

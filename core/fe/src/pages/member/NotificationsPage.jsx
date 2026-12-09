@@ -1,8 +1,8 @@
 import { Card, Pagination, Space } from 'antd';
 import { useState } from 'react';
-import { NotificationList } from '@/components/common/NotificationList';
 import { PageHeader } from '@/components/common/PageHeader';
-import { useNotificationReadActions, useNotifications } from '@/hooks/useNotifications';
+import { NotificationList } from '@/components/common/NotificationList';
+import { useNotifications, useNotificationReadActions } from '@/hooks/useNotifications';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import {
   NotificationFeedback,
@@ -26,7 +26,6 @@ export default function NotificationsPage() {
     setSelectedIds((ids) =>
       checked ? [...new Set([...ids, id])] : ids.filter((item) => item !== id),
     );
-
   return (
     <>
       <PageHeader

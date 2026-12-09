@@ -1,7 +1,7 @@
 import { ArrowRightOutlined, CalendarOutlined } from '@ant-design/icons';
 import { Space, Typography } from 'antd';
 import { Link } from 'react-router';
-import { DATE_FORMATS, ROUTES } from '@/constants';
+import { ROUTES } from '@/constants';
 
 /** Lời chào gọn và hành động chính lấy từ khu vực được phép sử dụng. */
 export function DashboardHero({ user, primary, today }) {
@@ -34,7 +34,7 @@ export function DashboardHero({ user, primary, today }) {
         <CalendarOutlined aria-hidden="true" />
         <span>
           <small>HÔM NAY</small>
-          <strong>{today.format(DATE_FORMATS.DATE)}</strong>
+          <strong>{today.format('DD/MM/YYYY')}</strong>
           <small>Giờ Việt Nam</small>
         </span>
       </div>

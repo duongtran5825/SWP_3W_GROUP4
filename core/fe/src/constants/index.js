@@ -27,14 +27,6 @@ export const ROUTES = Object.freeze({
   SYSTEM_SETTINGS: '/system/settings',
   RECONCILIATION: '/reconciliation',
   PAYMENTS: '/payments',
-  INVOICE_DETAIL: '/payments/:invoiceId',
-  OPEN_CLASSES: '/classes',
-  OPEN_CLASS_DETAIL: '/classes/:classId',
-  MANAGE_CLASSES: '/manage/classes',
-  MANAGE_CLASS_NEW: '/manage/classes/new',
-  MANAGE_CLASS_DETAIL: '/manage/classes/:classId',
-  MANAGE_CLASS_EDIT: '/manage/classes/:classId/edit',
-  MANAGE_RESOURCES: '/manage/resources',
   MEMBERSHIP_PLANS: '/membership-plans',
   MEMBERS: '/members',
   SCHEDULE: '/schedule',
@@ -55,12 +47,8 @@ export const QUERY_KEYS = Object.freeze({
   MEMBERS: ['members'],
   NOTIFICATIONS: ['notifications'],
   INVOICES: ['invoices'],
-  CLASSES: ['classes'],
   MEMBERSHIP_PLANS: ['membership-plans'],
   SCHEDULE: ['schedule'],
-  AUDIT_LOGS: ['audit-logs'],
-  RECONCILIATIONS: ['reconciliations'],
-  RECONCILIATION_SUMMARY: ['reconciliation-summary'],
 });
 
 export const HTTP_STATUS = Object.freeze({
@@ -90,8 +78,6 @@ export const VALIDATION = Object.freeze({
   PASSWORD_MAX_LENGTH: 72,
   NAME_MIN_LENGTH: 2,
   NAME_MAX_LENGTH: 100,
-  DESCRIPTION_MAX_LENGTH: 500,
-  PAYMENT_REFERENCE_MAX_LENGTH: 100,
   PHONE_PATTERN: /^(0|\+84)\d{9}$/,
 });
 

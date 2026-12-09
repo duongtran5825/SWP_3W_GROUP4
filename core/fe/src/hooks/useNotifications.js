@@ -11,7 +11,7 @@ const DEFAULT_PARAMS = Object.freeze({
   pageSize: TABLE.DEFAULT_PAGE_SIZE,
 });
 
-/** Chuông và trang dùng chung query để tự cập nhật thông báo mới từ máy chủ. */
+/** Chuông và trang dùng chung query; tự cập nhật cả thông báo lớp đổi/hủy từ tài khoản khác. */
 export const useNotifications = (params = DEFAULT_PARAMS) => {
   const { user } = useAuth();
   return useLiveScheduleQuery({
@@ -19,22 +19,6 @@ export const useNotifications = (params = DEFAULT_PARAMS) => {
     queryFn: () => notificationService.listNotifications(params),
     retry: shouldRetryApiQuery,
   });
-};
-
-const markManyWithFallback = async (ids) => {
-  const uniqueIds = [...new Set(ids)];
-  try {
-    await notificationService.markNotificationsRead(uniqueIds);
-    return uniqueIds.map((id) => ({ id, error: null }));
-  } catch {
-    const settled = await Promise.allSettled(
-      uniqueIds.map(notificationService.markNotificationRead),
-    );
-    return settled.map((result, index) => ({
-      id: uniqueIds[index],
-      error: result.status === 'rejected' ? result.reason : null,
-    }));
-  }
 };
 
 /** Giữ các mục đọc thất bại để retry; chỉ invalidate sau kết quả từ server. */
@@ -52,7 +36,16 @@ export const useNotificationReadActions = () => {
     },
   });
   const bulkMutation = useMutation({
-    mutationFn: markManyWithFallback,
+    mutationFn: async (ids) => {
+      const uniqueIds = [...new Set(ids)];
+      const results = await Promise.allSettled(
+        uniqueIds.map(notificationService.markNotificationRead),
+      );
+      return results.map((result, index) => ({
+        id: uniqueIds[index],
+        error: result.status === 'rejected' ? result.reason : null,
+      }));
+    },
     onSuccess: (results) => {
       const attemptedIds = results.map((item) => item.id);
       setFailedResults((previous) => [

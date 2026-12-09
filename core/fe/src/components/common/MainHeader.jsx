@@ -7,10 +7,11 @@ import {
 import { Button, Drawer, Flex, Layout, Menu, Tooltip, Typography } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { ReconciliationBadge } from './ReconciliationBadge';
+import { NotificationBell } from '@/components/common/NotificationBell';
 import { env } from '@/config/env';
 import { ROUTES } from '@/constants';
 import { AccountMenu } from './AccountMenu';
-import { NotificationBell } from './NotificationBell';
 import { ThemeSelector } from './ThemeSelector';
 
 const getCurrentArea = (items, selectedKey) =>
@@ -123,6 +124,7 @@ export function MainHeader({
           </div>
         </Flex>
         <Flex className="scms-header-actions" align="center" gap={8}>
+          <ReconciliationBadge />
           <ThemeSelector />
           <NotificationBell />
           <AccountMenu user={user} onNavigate={onNavigate} onLogout={onLogout} />

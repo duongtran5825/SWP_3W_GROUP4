@@ -5,13 +5,6 @@ import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
 import * as membershipService from '../membership/membership-invoice.service.js';
 import * as invoiceService from './invoice.service.js';
 import * as paymentService from './payment.service.js';
-import { expireOverdueInvoices } from './invoice-expiry.job.js';
-
-/** POST /payments/invoices/expiry */
-export const triggerExpiry = async (req, res) => {
-  const expired = await expireOverdueInvoices();
-  sendSuccess(res, { data: expired, message: 'Đã xử lý quét các hóa đơn quá hạn' });
-};
 /** GET /invoices/:id/receipt */
 export const getReceipt = async (req, res) => {
   const data = await invoiceService.getReceipt(

@@ -16,35 +16,20 @@ export const paginationQuerySchema = z.object({
 
 /**
  * Chuyen { page, pageSize } thanh { skip, take } cho Prisma.
- * @param {{ page?: number, pageSize?: number }} query
+ * @param {{ page: number, pageSize: number }} query
  */
-export const toPrismaPage = ({
-  page = PAGINATION.DEFAULT_PAGE,
-  pageSize = PAGINATION.DEFAULT_PAGE_SIZE,
-} = {}) => {
-  const p = Number(page) || PAGINATION.DEFAULT_PAGE;
-  const ps = Number(pageSize) || PAGINATION.DEFAULT_PAGE_SIZE;
-  return {
-    skip: (p - 1) * ps,
-    take: ps,
-  };
-};
+export const toPrismaPage = ({ page, pageSize }) => ({
+  skip: (page - 1) * pageSize,
+  take: pageSize,
+});
 
 /**
  * Meta phan trang tra ve FE.
- * @param {{ page?: number, pageSize?: number, total?: number }} input
+ * @param {{ page: number, pageSize: number, total: number }} input
  */
-export const buildPageMeta = ({
-  page = PAGINATION.DEFAULT_PAGE,
-  pageSize = PAGINATION.DEFAULT_PAGE_SIZE,
-  total = 0,
-} = {}) => {
-  const p = Number(page) || PAGINATION.DEFAULT_PAGE;
-  const ps = Number(pageSize) || PAGINATION.DEFAULT_PAGE_SIZE;
-  return {
-    page: p,
-    pageSize: ps,
-    total,
-    totalPages: Math.ceil(total / ps) || 0,
-  };
-};
+export const buildPageMeta = ({ page, pageSize, total }) => ({
+  page,
+  pageSize,
+  total,
+  totalPages: Math.ceil(total / pageSize),
+});

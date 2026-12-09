@@ -2,5 +2,5 @@ import { http } from './http';
 
 const BASE = '/permissions';
 
-/** Danh sách permission nhóm theo module cho ma trận phân quyền. */
+/** Danh sach permission nhom theo module (cho ma tran phan quyen) */
 export const listPermissions = () => http.get(BASE);

@@ -1,26 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
-import { Alert, App, Button, Card, Form, Input, Typography } from 'antd';
+import { App, Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { useNavigate } from 'react-router';
 import { ROUTES, VALIDATION } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import * as authService from '@/services/auth.service';
 import { getApiOperationErrorMessage } from '@/utils/apiAvailability';
 
-const validateDistinctPassword = ({ getFieldValue }) => ({
-  validator: (_rule, value) =>
-    !value || getFieldValue('currentPassword') !== value
-      ? Promise.resolve()
-      : Promise.reject(new Error('Mật khẩu mới phải khác mật khẩu hiện tại')),
-});
-
-const validateConfirmPassword = ({ getFieldValue }) => ({
-  validator: (_rule, value) =>
-    !value || getFieldValue('password') === value
-      ? Promise.resolve()
-      : Promise.reject(new Error('Mật khẩu không khớp')),
-});
-
-/** Biểu mẫu đổi mật khẩu của tài khoản đang đăng nhập (S1-44). */
+/** Biểu mẫu đổi mật khẩu của tài khoản đang đăng nhập. */
 export function ChangePasswordForm() {
   const { message } = App.useApp();
   const [form] = Form.useForm();
@@ -31,7 +17,7 @@ export function ChangePasswordForm() {
     onSuccess: ({ data, message: resultMessage }) => {
       message.success(resultMessage || 'Đổi mật khẩu thành công');
       form.resetFields();
-      if (data?.requiresLogin !== false) {
+      if (data?.requiresLogin) {
         logout();
         navigate(ROUTES.LOGIN, { replace: true });
       }
@@ -66,7 +52,6 @@ export function ChangePasswordForm() {
         <Form.Item
           name="password"
           label="Mật khẩu mới"
-          dependencies={['currentPassword']}
           extra={`Từ ${VALIDATION.PASSWORD_MIN_LENGTH} đến ${VALIDATION.PASSWORD_MAX_LENGTH} ký tự`}
           rules={[
             {
@@ -75,7 +60,6 @@ export function ChangePasswordForm() {
               message: `Mật khẩu tối thiểu ${VALIDATION.PASSWORD_MIN_LENGTH} ký tự`,
             },
             { max: VALIDATION.PASSWORD_MAX_LENGTH, message: 'Mật khẩu vượt quá độ dài cho phép' },
-            validateDistinctPassword,
           ]}
         >
           <Input.Password autoComplete="new-password" />
@@ -84,7 +68,15 @@ export function ChangePasswordForm() {
           name="confirmPassword"
           label="Nhập lại mật khẩu mới"
           dependencies={['password']}
-          rules={[{ required: true, message: 'Nhập lại mật khẩu mới' }, validateConfirmPassword]}
+          rules={[
+            { required: true, message: 'Nhập lại mật khẩu mới' },
+            ({ getFieldValue }) => ({
+              validator: (_rule, value) =>
+                !value || getFieldValue('password') === value
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('Mật khẩu không khớp')),
+            }),
+          ]}
         >
           <Input.Password autoComplete="new-password" />
         </Form.Item>

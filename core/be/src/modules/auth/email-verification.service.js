@@ -47,7 +47,8 @@ export const sendVerificationEmail = async (user) => {
 };
 
 /**
- * Gửi email xác minh mà không làm hỏng luồng gọi.
+ * Gửi email xác minh mà không làm hỏng luồng gọi (đăng ký vẫn thành công khi SMTP lỗi;
+ * người dùng bấm "gửi lại" sau).
  * @param {Parameters<typeof sendVerificationEmail>[0]} user
  */
 export const trySendVerificationEmail = async (user) => {
@@ -68,10 +69,11 @@ export const requestVerification = async ({ email }) => {
 };
 
 /**
- * Yêu cầu đổi email.
+ * Yêu cầu đổi email: địa chỉ mới chỉ có hiệu lực khi người dùng bấm link gửi tới địa chỉ mới,
+ * nhờ vậy gõ sai email không làm mất khả năng đăng nhập.
  * @param {{ id: number, fullName: string }} user
- * @param {string} newEmail
- * @returns {Promise<boolean>}
+ * @param {string} newEmail đã kiểm tra chưa bị tài khoản khác dùng
+ * @returns {Promise<boolean>} false khi đang trong thời gian chờ giữa hai lần gửi
  */
 export const requestEmailChange = async (user, newEmail) => {
   if (await isInCooldown(user.id, CHANGE_EMAIL)) return false;
@@ -94,7 +96,7 @@ export const requestEmailChange = async (user, newEmail) => {
   return true;
 };
 
-/** Email mới đang chờ xác nhận của user. */
+/** Email mới đang chờ xác nhận của user (null nếu không có yêu cầu còn hiệu lực). */
 export const getPendingEmail = async (userId) => {
   const pending = await prisma.emailVerificationToken.findFirst({
     where: { userId, purpose: CHANGE_EMAIL, usedAt: null, expiresAt: { gt: new Date() } },
@@ -106,6 +108,7 @@ export const getPendingEmail = async (userId) => {
 
 const applyVerification = async (tx, record, verifiedAt) => {
   if (record.purpose === VERIFY_EMAIL) {
+    // Email đã đổi sau khi gửi link => link cũ vô hiệu.
     if (record.user.email !== record.email) throw invalidTokenError();
     await tx.user.update({ where: { id: record.userId }, data: { emailVerifiedAt: verifiedAt } });
     return;
@@ -125,7 +128,7 @@ const applyVerification = async (tx, record, verifiedAt) => {
 };
 
 /**
- * Xác nhận token xác minh hoặc đổi email.
+ * Xác nhận token xác minh hoặc đổi email: đúng, chưa dùng, chưa hết hạn. Dùng một lần.
  * @param {{ token: string }} data
  * @returns {Promise<{ verifiedAt: Date, emailChanged: boolean }>}
  */

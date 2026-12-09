@@ -1,50 +1,49 @@
 import { useMutation } from '@tanstack/react-query';
-import { Alert, App, Button, Form } from 'antd';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { App, Button, Form, Result } from 'antd';
+import { Link } from 'react-router';
 import { ROUTES } from '@/constants';
 import * as authService from '@/services/auth.service';
+import { normalizeRegistrationPayload } from '@/utils/account';
+import { EmailNotVerifiedNotice } from '@/components/auth/EmailNotVerifiedNotice';
 import { RegisterForm } from './RegisterForm';
 
-/** Tạo tài khoản hội viên bằng API đăng ký hiện có. */
+/** Tạo tài khoản hội viên; role mặc định do API gán. */
 export function RegisterPage() {
-  const [form] = Form.useForm();
-  const navigate = useNavigate();
   const { message } = App.useApp();
-  const [created, setCreated] = useState(false);
+  const [form] = Form.useForm();
+  const [registeredEmail, setRegisteredEmail] = useState(null);
   const mutation = useMutation({
-    mutationFn: ({ fullName, email, password, phone }) =>
-      authService.register({ fullName, email, password, phone: phone?.trim() || undefined }),
-    onSuccess: ({ message: result }) => {
-      setCreated(true);
-      void message.success(result || 'Đăng ký thành công');
+    mutationFn: (values) => authService.register(normalizeRegistrationPayload(values)),
+    onSuccess: ({ data }) => {
+      // Phải xác minh email mới đăng nhập được nên giữ người dùng ở màn hướng dẫn, không đẩy về login.
+      setRegisteredEmail(data.email);
     },
     onError: (error) => {
       form.setFields(error.toFormFields());
-      void message.error(error.message);
+      message.error(error.message);
     },
   });
 
-  if (created) {
+  if (registeredEmail) {
     return (
-      <>
-        <Alert
-          type="success"
-          showIcon
-          title="Tài khoản đã được tạo"
-          description="Quay lại màn hình đăng nhập để tiếp tục."
+      <Result
+        status="success"
+        title="Đăng ký thành công. Hãy kiểm tra email"
+        subTitle={`Chúng tôi đã gửi liên kết xác minh tới ${registeredEmail}. Bạn cần xác minh email trước khi đăng nhập.`}
+        extra={[
+          <Link key="login" to={ROUTES.LOGIN}>
+            <Button type="primary">Đến trang đăng nhập</Button>
+          </Link>,
+        ]}
+      >
+        <EmailNotVerifiedNotice
+          email={registeredEmail}
+          title="Chưa nhận được email?"
+          description="Kiểm tra thư rác hoặc gửi lại liên kết bên dưới."
         />
-        <Button
-          className="scms-auth-submit"
-          type="primary"
-          block
-          onClick={() => navigate(ROUTES.LOGIN)}
-        >
-          Đến đăng nhập
-        </Button>
-      </>
+      </Result>
     );
   }
-
-  return <RegisterForm form={form} onSubmit={mutation.mutate} loading={mutation.isPending} />;
+  return <RegisterForm form={form} mutation={mutation} />;
 }

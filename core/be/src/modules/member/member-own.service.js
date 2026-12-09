@@ -1,44 +1,53 @@
 import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
+import { logger } from '../../config/logger.js';
+import { getPendingEmail, requestEmailChange } from '../auth/email-verification.service.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
 
-/** Lấy hồ sơ của tài khoản đã xác thực. */
+/** Hồ sơ luôn lấy id từ token; membership chỉ hiện khi có quyền đọc tương ứng. */
 export const getOwn = async (actor) => {
-  const { _count, ...user } = await prisma.user.findUniqueOrThrow({
+  const user = await prisma.user.findUniqueOrThrow({
     where: { id: actor.id },
     include: {
       ...USER_WITH_ROLE,
       _count: {
-        select: {
-          classEnrollments: { where: { status: Enums.EnrollmentStatus.BOOKED } },
-        },
+        select: { classEnrollments: { where: { status: Enums.EnrollmentStatus.BOOKED } } },
       },
     },
   });
+  const { _count, ...profile } = user;
   return {
-    ...toPublicUser(user),
-    registeredCourseCount: _count.classEnrollments,
+    ...toPublicUser(profile),
+    pendingEmail: await getPendingEmail(actor.id),
+    activeCourseCount: _count.classEnrollments,
   };
 };
 
 /**
- * Cập nhật hồ sơ cá nhân chính chủ (Màn S20 - Task S1-31) và ghi audit giá trị cũ/mới.
- * @param {{ id: number }} actor
- * @param {{ fullName?: string, email?: string, phone?: string|null }} data
- * @returns {Promise<object>}
+ * Chỉ sửa hồ sơ chính chủ và audit giá trị cũ/mới trong cùng transaction.
+ * Email mới không được áp dụng ngay: phải bấm link gửi tới địa chỉ mới (tránh gõ sai làm mất
+ * quyền đăng nhập). Điền lại email hiện tại sẽ huỷ yêu cầu đổi đang chờ.
  */
-export const updateOwn = async (actor, data) => {
-  const updated = await prisma.$transaction(async (tx) => {
-    await ensureUniqueContacts(data, actor.id, tx);
+export const updateOwn = async (actor, { email, ...fields }) => {
+  let emailChangeTo = null;
+  await prisma.$transaction(async (tx) => {
+    await ensureUniqueContacts({ ...fields, ...(email !== undefined && { email }) }, actor.id, tx);
     const before = await tx.user.findUniqueOrThrow({
       where: { id: actor.id },
       select: { fullName: true, email: true, phone: true },
     });
+    const emailChanged = email !== undefined && email !== before.email;
+    if (emailChanged) emailChangeTo = email;
+    if (email !== undefined && !emailChanged) {
+      await tx.emailVerificationToken.deleteMany({
+        where: { userId: actor.id, purpose: Enums.EmailTokenPurpose.CHANGE_EMAIL, usedAt: null },
+      });
+    }
     const after = await tx.user.update({
       where: { id: actor.id },
-      data,
-      include: USER_WITH_ROLE,
+      data: fields,
+      select: { id: true, fullName: true, email: true, phone: true, status: true },
     });
     await tx.auditLog.create({
       data: {
@@ -49,11 +58,17 @@ export const updateOwn = async (actor, data) => {
         meta: {
           before,
           after: { fullName: after.fullName, email: after.email, phone: after.phone },
+          ...(emailChanged && { emailChangeRequested: email }),
         },
       },
     });
-    return after;
   });
-
-  return toPublicUser(updated);
+  if (emailChangeTo) {
+    try {
+      await requestEmailChange({ id: actor.id, fullName: actor.fullName }, emailChangeTo);
+    } catch (err) {
+      logger.error({ err, userId: actor.id }, 'Gửi email xác nhận đổi email thất bại');
+    }
+  }
+  return getOwn(actor);
 };

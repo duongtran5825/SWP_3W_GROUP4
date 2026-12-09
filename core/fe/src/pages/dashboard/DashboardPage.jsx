@@ -4,14 +4,14 @@ import { Link } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { routeRegistry } from '@/router/routeRegistry';
+import { DashboardWidgets } from './DashboardWidgets';
 import { DashboardHero } from './DashboardHero';
 import { DashboardOverview } from './DashboardOverview';
-import { DashboardWidgets } from './DashboardWidgets';
 import { buildDashboardShortcuts } from './dashboardData';
 import { useDashboardOverview } from './useDashboardOverview';
 import '@/styles/dashboardExperience.css';
 
-/** Tổng quan công việc và lịch thực tế theo quyền của tài khoản đang đăng nhập (S3-47). */
+/** Tổng quan công việc và lịch thực tế theo quyền của tài khoản đang đăng nhập. */
 export default function DashboardPage() {
   const { user } = useAuth();
   const { can } = usePermission();

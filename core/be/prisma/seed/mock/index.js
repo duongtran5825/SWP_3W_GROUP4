@@ -1,11 +1,9 @@
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../../../src/common/utils/password.js';
 import { prisma } from '../../../src/config/db.js';
 import { env } from '../../../src/config/env.js';
 import { logger } from '../../../src/config/logger.js';
 import { SEED_MOCK_USERS } from './users.mock.js';
+import { seedMockClasses } from './classes.mock.js';
 
 /** Tao user mau (bo qua neu da ton tai). Chay khi SEED_MOCK_DATA=true. */
 export async function seedMockUsers() {
@@ -41,14 +39,5 @@ export async function seedMockUsers() {
 /** Seed toàn bộ dữ liệu demo theo thứ tự phụ thuộc. */
 export async function seedMockData() {
   await seedMockUsers();
-  const classServicePath = resolve(
-    dirname(fileURLToPath(import.meta.url)),
-    '../../../src/modules/class/class.service.js',
-  );
-  if (!existsSync(classServicePath)) {
-    logger.warn('Bo qua seed mock classes: module class chua duoc cai dat');
-    return;
-  }
-  const { seedMockClasses } = await import('./classes.mock.js');
   await seedMockClasses();
 }

@@ -60,23 +60,6 @@ async function ensureResourceAvailable(db, resource, id, data) {
   }
 }
 
-async function decorateRoomMaintenance(data) {
-  const now = new Date();
-  const maintenance = prisma.roomMaintenance
-    ? await prisma.roomMaintenance.findMany({
-        where: {
-          roomId: { in: data.map((item) => item.id) },
-          startAt: { lte: now },
-          endAt: { gt: now },
-        },
-        select: { roomId: true },
-      })
-    : [];
-  data.forEach((item) => {
-    item.isUnderMaintenance = maintenance.some((row) => row.roomId === item.id);
-  });
-}
-
 /** Dịch vụ dùng chung cho bộ môn/phòng, luôn ngừng hoạt động thay vì xoá lịch sử. */
 export const createCatalogService = (resource) => ({
   async list(query) {
@@ -93,7 +76,20 @@ export const createCatalogService = (resource) => ({
       }),
       prisma[resource].count({ where }),
     ]);
-    if (resource === 'room') await decorateRoomMaintenance(data);
+    if (resource === 'room') {
+      const now = new Date();
+      const maintenance = await prisma.roomMaintenance.findMany({
+        where: {
+          roomId: { in: data.map((item) => item.id) },
+          startAt: { lte: now },
+          endAt: { gt: now },
+        },
+        select: { roomId: true },
+      });
+      data.forEach((item) => {
+        item.isUnderMaintenance = maintenance.some((row) => row.roomId === item.id);
+      });
+    }
     return { data, meta: buildPageMeta({ ...query, total }) };
   },
   create(data, actor) {

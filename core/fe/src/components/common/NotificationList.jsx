@@ -2,7 +2,7 @@ import { Alert, Button, Empty, Listy, Spin } from 'antd';
 import { getApiAvailabilityNotice } from '@/utils/apiAvailability';
 import { NotificationItem } from './NotificationItem';
 
-/** Danh sách thông báo của tài khoản hiện tại, dùng cho chuông thông báo trên thanh trên cùng. */
+/** Danh sách thông báo của tài khoản hiện tại, dùng cho chuông và trang S21. */
 export function NotificationList({
   query,
   notifications,

@@ -1,9 +1,8 @@
-import { Button, Result, Space } from 'antd';
+import { Button, Result } from 'antd';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { PageLoading } from '@/components/common/PageLoading';
 import { ROUTES } from '@/constants';
 import { useAuthProfile } from '@/hooks/useAuthProfile';
-import { useAuthStore } from '@/stores/authStore';
 
 /**
  * Chan route can dang nhap. Chua co token => ve login (nho trang dang vao de quay lai).
@@ -12,7 +11,6 @@ import { useAuthStore } from '@/stores/authStore';
  */
 export function ProtectedRoute() {
   const { isAuthenticated, isLoading, error, retry } = useAuthProfile();
-  const logout = useAuthStore((state) => state.logout);
   const location = useLocation();
 
   if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
@@ -23,14 +21,7 @@ export function ProtectedRoute() {
         status="warning"
         title="Chưa tải được thông tin tài khoản"
         subTitle={error.message}
-        extra={
-          <Space>
-            <Button onClick={() => retry()}>Thử lại</Button>
-            <Button type="primary" onClick={logout}>
-              Đăng nhập lại
-            </Button>
-          </Space>
-        }
+        extra={<Button onClick={() => retry()}>Thử lại</Button>}
       />
     );
   return <Outlet />;

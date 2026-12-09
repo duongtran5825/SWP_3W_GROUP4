@@ -42,7 +42,7 @@ router.delete(
 );
 router.get(
   '/:id/roster',
-  authorize(P.CLASS_VIEW_ROSTER, P.CLASS_READ_ALL, P.SCHEDULE_VIEW_TEACHING),
+  authorize(P.CLASS_VIEW_ROSTER, P.CLASS_READ_ALL),
   validate(classIdSchema),
   booking.roster,
 );

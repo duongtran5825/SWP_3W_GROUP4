@@ -41,13 +41,6 @@ export const create = (data, actor) =>
     return toClassView(item);
   });
 
-const isScheduleChanged = (old, data) =>
-  old.roomId !== data.roomId ||
-  old.coachId !== data.coachId ||
-  old.startsOn.toISOString().split('T')[0] !== data.startsOn ||
-  old.endsOn.toISOString().split('T')[0] !== data.endsOn ||
-  JSON.stringify(old.weeklySchedule) !== JSON.stringify(data.weeklySchedule);
-
 /** Cập nhật cấu hình, giữ buổi quá khứ và thông báo khi lịch/phòng/HLV thực sự đổi. */
 export const update = (id, data, actor) =>
   withScheduleTransaction(async (db) => {
@@ -55,12 +48,17 @@ export const update = (id, data, actor) =>
     if (!old) throw ApiError.notFound('Không tìm thấy lớp');
     if ([Enums.ClassStatus.CANCELLED, Enums.ClassStatus.COMPLETED].includes(old.status))
       throw ApiError.businessRule('Lớp đã huỷ hoặc kết thúc không thể sửa');
-    if (data.capacity < (old._count?.enrollments ?? 0) + (await heldSeats(db, id, new Date())))
+    if (data.capacity < old._count.enrollments + (await heldSeats(db, id, new Date())))
       throw ApiError.businessRule('Sức chứa nhỏ hơn số người đã đăng ký');
     const sessions = buildSessions(data);
     const snapshots = await validateResources(db, data, sessions, id);
-    if (isScheduleChanged(old, data))
-      await syncFutureSessions(db, { old, actor, sessions, snapshots });
+    const scheduleChanged =
+      old.roomId !== data.roomId ||
+      old.coachId !== data.coachId ||
+      old.startsOn.toISOString().split('T')[0] !== data.startsOn ||
+      old.endsOn.toISOString().split('T')[0] !== data.endsOn ||
+      JSON.stringify(old.weeklySchedule) !== JSON.stringify(data.weeklySchedule);
+    if (scheduleChanged) await syncFutureSessions(db, { old, actor, sessions, snapshots });
     const item = await db.gymClass.update({
       where: { id },
       data: toData(data),

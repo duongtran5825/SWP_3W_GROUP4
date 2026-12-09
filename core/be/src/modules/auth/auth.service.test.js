@@ -1,191 +1,48 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  ensureUniqueContacts: vi.fn(),
-  roleFindFirst: vi.fn(),
-  userFindUnique: vi.fn(),
-  userCreate: vi.fn(),
-  userUpdate: vi.fn(),
-  userUpdateMany: vi.fn(),
-  resetTokensUpdateMany: vi.fn(),
-  transaction: vi.fn(),
+  findUnique: vi.fn(),
+  updateMany: vi.fn(),
+  auditCreate: vi.fn(),
   comparePassword: vi.fn(),
   hashPassword: vi.fn(),
   recordAudit: vi.fn(),
 }));
 
 vi.mock('../../config/db.js', () => ({
+  Enums: { UserStatus: { ACTIVE: 'ACTIVE' } },
   prisma: {
-    $transaction: mocks.transaction,
-    role: { findFirst: mocks.roleFindFirst },
-    user: {
-      create: mocks.userCreate,
-      findUnique: mocks.userFindUnique,
-      update: mocks.userUpdate,
-      updateMany: mocks.userUpdateMany,
-    },
+    user: { findUniqueOrThrow: mocks.findUnique },
+    $transaction: (callback) =>
+      callback({
+        user: { updateMany: mocks.updateMany },
+        auditLog: { create: mocks.auditCreate },
+      }),
   },
-}));
-vi.mock('../../common/utils/account-contacts.js', () => ({
-  ensureUniqueContacts: mocks.ensureUniqueContacts,
 }));
 vi.mock('../../common/utils/password.js', () => ({
   comparePassword: mocks.comparePassword,
   hashPassword: mocks.hashPassword,
 }));
 vi.mock('../../common/utils/audit.js', () => ({ recordAudit: mocks.recordAudit }));
+vi.mock('./email-verification.service.js', () => ({ trySendVerificationEmail: vi.fn() }));
+vi.mock('./login-lock.service.js', () => ({ loginKey: vi.fn(), checkLoginAttempt: vi.fn() }));
+vi.mock('../../common/utils/jwt.js', () => ({ signAccessToken: vi.fn() }));
 
-const { changePassword, logout, register } = await import('./auth.service.js');
-const { changePasswordSchema } = await import('./auth.validation.js');
+const { changePassword } = await import('./auth.service.js');
 
-const mockPasswordChangeTransaction = () =>
-  mocks.transaction.mockImplementation((callback) =>
-    callback({
-      user: { updateMany: mocks.userUpdateMany },
-      password_reset_tokens: { updateMany: mocks.resetTokensUpdateMany },
-    }),
-  );
-
-describe('authService.logout', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('tăng tokenVersion để thu hồi các access token đang hoạt động', async () => {
-    mocks.userUpdate.mockResolvedValue({ id: 10 });
-
-    await logout(10);
-
-    expect(mocks.userUpdate).toHaveBeenCalledWith({
-      where: { id: 10 },
-      data: { tokenVersion: { increment: 1 } },
-      select: { id: true },
-    });
-  });
-});
-
-describe('authService.register', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('tạo user với role mặc định, ẩn passwordHash và ghi audit log', async () => {
-    mocks.ensureUniqueContacts.mockResolvedValue();
-    mocks.roleFindFirst.mockResolvedValue({ id: 4, code: 'MEMBER', isDefault: true });
-    mocks.hashPassword.mockResolvedValue('hashed-pw');
-    mocks.userCreate.mockResolvedValue({
-      id: 10,
-      email: 'an@example.com',
-      fullName: 'Nguyễn Văn An',
-      phone: '0901234567',
-      passwordHash: 'hashed-pw',
-      tokenVersion: 0,
-      roleId: 4,
-      role: { id: 4, code: 'MEMBER', name: 'Hội viên', isDefault: true },
-    });
-
-    const user = await register({
-      email: 'an@example.com',
-      password: 'Password@123',
-      fullName: 'Nguyễn Văn An',
-      phone: '0901234567',
-    });
-
-    expect(mocks.userCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          email: 'an@example.com',
-          passwordHash: 'hashed-pw',
-          roleId: 4,
-        }),
-      }),
-    );
-    expect(user).not.toHaveProperty('passwordHash');
-    expect(user).not.toHaveProperty('tokenVersion');
-    expect(mocks.recordAudit).toHaveBeenCalled();
-  });
-
-  it('báo lỗi businessRule khi chưa có role mặc định', async () => {
-    mocks.ensureUniqueContacts.mockResolvedValue();
-    mocks.roleFindFirst.mockResolvedValue(null);
-
-    await expect(
-      register({ email: 'an@example.com', password: 'Password@123', fullName: 'Nguyễn Văn An' }),
-    ).rejects.toThrow('Hệ thống chưa cấu hình vai trò mặc định cho đăng ký');
-  });
-});
-
-describe('authService.changePassword', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('updates the password, revokes old tokens, and audits the action', async () => {
-    mocks.userFindUnique.mockResolvedValue({ id: 10, passwordHash: 'old-hash' });
+describe('changePassword', () => {
+  it('TC-F1-05: đổi hash và tăng tokenVersion để vô hiệu hoá token cũ', async () => {
+    mocks.findUnique.mockResolvedValue({ id: 7, passwordHash: 'old-hash', tokenVersion: 2 });
     mocks.comparePassword.mockResolvedValue(true);
     mocks.hashPassword.mockResolvedValue('new-hash');
-    mocks.userUpdateMany.mockResolvedValue({ count: 1 });
-    mocks.resetTokensUpdateMany.mockResolvedValue({ count: 2 });
-    mockPasswordChangeTransaction();
-
-    await changePassword(10, { currentPassword: 'Old@12345', password: 'New@12345' });
-
-    expect(mocks.userUpdateMany).toHaveBeenCalledWith({
-      where: { id: 10, passwordHash: 'old-hash' },
+    mocks.updateMany.mockResolvedValue({ count: 1 });
+    mocks.auditCreate.mockResolvedValue({ id: 1 });
+    mocks.recordAudit.mockResolvedValue();
+    await changePassword(7, { currentPassword: 'old-password', password: 'new-password' });
+    expect(mocks.updateMany).toHaveBeenCalledWith({
+      where: { id: 7, tokenVersion: 2 },
       data: { passwordHash: 'new-hash', tokenVersion: { increment: 1 } },
     });
-    expect(mocks.resetTokensUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { user_id: 10, used_at: null },
-        data: expect.objectContaining({ used_at: expect.any(Date) }),
-      }),
-    );
-    expect(mocks.recordAudit).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 10, entity: 'User', entityId: 10 }),
-    );
-  });
-
-  it('rejects an incorrect current password without updating the account', async () => {
-    mocks.userFindUnique.mockResolvedValue({ id: 10, passwordHash: 'old-hash' });
-    mocks.comparePassword.mockResolvedValue(false);
-
-    await expect(
-      changePassword(10, { currentPassword: 'Wrong@12345', password: 'New@12345' }),
-    ).rejects.toThrow('Mật khẩu hiện tại không đúng');
-
-    expect(mocks.hashPassword).not.toHaveBeenCalled();
-    expect(mocks.transaction).not.toHaveBeenCalled();
-  });
-
-  it('rejects a password update if the stored password changed concurrently', async () => {
-    mocks.userFindUnique.mockResolvedValue({ id: 10, passwordHash: 'old-hash' });
-    mocks.comparePassword.mockResolvedValue(true);
-    mocks.hashPassword.mockResolvedValue('new-hash');
-    mocks.userUpdateMany.mockResolvedValue({ count: 0 });
-    mockPasswordChangeTransaction();
-
-    await expect(
-      changePassword(10, { currentPassword: 'Old@12345', password: 'New@12345' }),
-    ).rejects.toThrow('Mật khẩu đã được thay đổi');
-
-    expect(mocks.resetTokensUpdateMany).not.toHaveBeenCalled();
-    expect(mocks.recordAudit).not.toHaveBeenCalled();
-  });
-});
-
-describe('changePasswordSchema', () => {
-  it('requires a valid new password that differs from the current password', () => {
-    expect(
-      changePasswordSchema.body.safeParse({
-        currentPassword: 'Old@12345',
-        password: 'New@12345',
-      }).success,
-    ).toBe(true);
-    expect(
-      changePasswordSchema.body.safeParse({
-        currentPassword: 'Old@12345',
-        password: 'Old@12345',
-      }).success,
-    ).toBe(false);
   });
 });

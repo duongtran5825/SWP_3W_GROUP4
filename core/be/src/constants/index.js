@@ -29,7 +29,6 @@ export const EMAIL_VERIFICATION = Object.freeze({
 });
 
 export const PASSWORD_RESET = Object.freeze({
-  TOKEN_BYTES: 32,
   RESET_PATH: '/reset-password',
 });
 
@@ -47,11 +46,6 @@ export const VALIDATION = Object.freeze({
   ROLE_CODE_REGEX: /^[A-Z][A-Z0-9_]{2,49}$/,
   NOTIFICATION_IDS_MAX: 100,
   PAYMENT_REFERENCE_MAX_LENGTH: 100,
-});
-
-export const NOTIFICATION_READ_STATUS = Object.freeze({
-  READ: 'READ',
-  UNREAD: 'UNREAD',
 });
 
 export const AUDIT_ACTIONS = Object.freeze({
@@ -74,7 +68,6 @@ export const ENTITIES = Object.freeze({
   MEMBERSHIP: 'Membership',
   PAYMENT: 'Payment',
   MEMBERSHIP_PLAN: 'MembershipPlan',
-  CLASS: 'GymClass',
   RECONCILIATION_CASE: 'ReconciliationCase',
   REFUND: 'Refund',
 });
@@ -91,10 +84,11 @@ export const PRISMA_ERROR = Object.freeze({
 export const SEPAY = Object.freeze({
   AUTH_SCHEME: 'Apikey',
   TRANSFER_IN: 'in',
+  /** Đường dẫn webhook dưới API_PREFIX; routes.js gắn /payments/sepay + /webhook. */
   WEBHOOK_PATH: '/payments/sepay/webhook',
 });
 
-/** Gioi han ky thuat cua job/dong bo thanh toan (khong phai so nghiep vu). */
+/** Giới hạn kỹ thuật của job/đồng bộ thanh toán (không phải số nghiệp vụ). */
 export const PAYMENT_LIMITS = Object.freeze({
   EXPIRY_INTERVAL_MS: 60 * 1000,
   EXPIRY_BATCH_SIZE: 100,
@@ -126,15 +120,14 @@ export const SPRINT3 = Object.freeze({
   PDF_FONT_SIZE: 10,
 });
 
-/** Gioi han ky thuat cua ghi dong thoi va noi dung buoi hoc. */
+/** Giới hạn kỹ thuật của ghi đồng thời và nội dung buổi học. */
 export const COURSE_CONTENT = Object.freeze({
   DESCRIPTION_MAX: 2000,
   NOTE_MAX: 2000,
   RATING_MIN: 1,
   RATING_MAX: 5,
 });
-
 export const TRANSACTION_RETRY = Object.freeze({ MAX_ATTEMPTS: 3, DELAY_MS: 25 });
 
-/** Gioi han luu thong bao theo schema. */
+/** Giới hạn lưu thông báo theo schema; cắt phần mô tả để tên/lý do dài không làm hỏng giao dịch. */
 export const NOTIFICATION_LIMITS = Object.freeze({ TITLE: 150, MESSAGE: 500 });

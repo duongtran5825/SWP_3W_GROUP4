@@ -23,6 +23,7 @@
 .scms-member-table .ant-table-tbody > tr:hover > td {
   background: var(--scms-surface);
 }
+
 .scms-member-table td {
   white-space: nowrap;
 }

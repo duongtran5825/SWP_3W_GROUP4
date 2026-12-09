@@ -1,129 +1,104 @@
+import { LockOutlined } from '@ant-design/icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Form, Space } from 'antd';
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { ROUTES } from '@/constants';
-import { useAuth } from '@/hooks/useAuth';
+import { Alert, Button, Form, Input, Result, Spin } from 'antd';
+import { Link, useSearchParams } from 'react-router';
+import { ERROR_CODES } from '@scms/shared';
+import { ROUTES, VALIDATION } from '@/constants';
 import * as authService from '@/services/auth.service';
-import { getApiOperationErrorMessage } from '@/utils/apiAvailability';
-import { isRetryableResetError, isValidResetTokenFormat } from '@/utils/passwordReset';
-import { ResetPasswordForm } from './ResetPasswordForm';
 
-function ResetCompletedNotice({ resultMessage, onGoLogin }) {
-  return (
-    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <Alert
-        type="success"
-        showIcon
-        title={resultMessage || 'Mật khẩu đã được cập nhật'}
-        description="Các phiên đăng nhập cũ đã hết hiệu lực. Bạn có thể đăng nhập bằng mật khẩu mới ngay bây giờ."
-      />
-      <Button className="scms-auth-submit" type="primary" block onClick={onGoLogin}>
-        Đến đăng nhập
-      </Button>
-    </Space>
-  );
-}
+const PASSWORD_RULES = [
+  {
+    required: true,
+    min: VALIDATION.PASSWORD_MIN_LENGTH,
+    message: `Mật khẩu tối thiểu ${VALIDATION.PASSWORD_MIN_LENGTH} ký tự`,
+  },
+  { max: VALIDATION.PASSWORD_MAX_LENGTH, message: 'Mật khẩu vượt quá độ dài cho phép' },
+];
 
-function InvalidResetLinkNotice({ description, retryable, onRetry }) {
-  return (
-    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <Alert
-        type={retryable ? 'error' : 'warning'}
-        showIcon
-        title={retryable ? 'Chưa thể kiểm tra liên kết' : 'Liên kết không còn dùng được'}
-        description={description}
-        action={retryable && <Button onClick={onRetry}>Thử lại</Button>}
-      />
-      <Link to={ROUTES.FORGOT_PASSWORD}>
-        <Button className="scms-auth-submit" type="primary" block>
-          Yêu cầu liên kết mới
-        </Button>
-      </Link>
-      <div className="scms-auth-return">
-        <Link to={ROUTES.LOGIN}>Quay lại đăng nhập</Link>
-      </div>
-    </Space>
-  );
-}
+const confirmRule = ({ getFieldValue }) => ({
+  validator: (_rule, value) =>
+    !value || getFieldValue('password') === value
+      ? Promise.resolve()
+      : Promise.reject(new Error('Mật khẩu không khớp')),
+});
 
-function resolveLinkProblem(hasValidFormat, check) {
-  if (!hasValidFormat || check.data?.data?.valid === false) {
-    return {
-      retryable: false,
-      description: 'Liên kết đặt lại không hợp lệ, đã sử dụng hoặc đã hết hạn.',
-    };
-  }
-  if (!check.isError) return null;
-  const retryable = isRetryableResetError(check.error);
-  const description = retryable
-    ? getApiOperationErrorMessage(check.error, 'kiểm tra liên kết đặt lại mật khẩu')
-    : check.error?.message || 'Liên kết đặt lại không hợp lệ, đã sử dụng hoặc đã hết hạn.';
-  return { retryable, description };
-}
+/** Đích của link trong email quên mật khẩu: đặt mật khẩu mới bằng token dùng một lần. */
+const isInvalidLink = (error) =>
+  [ERROR_CODES.VALIDATION_ERROR, ERROR_CODES.VERIFICATION_TOKEN_INVALID].includes(error?.code);
 
-/** Kiểm tra token và cập nhật mật khẩu mới từ liên kết email (Màn S19 - S2-44). */
 export function ResetPasswordPage() {
+  const [params] = useSearchParams();
+  const token = params.get('token');
   const [form] = Form.useForm();
-  const [searchParams] = useSearchParams();
-  const [completedMessage, setCompletedMessage] = useState(null);
-  const token = searchParams.get('token')?.trim() ?? '';
-  const hasValidFormat = isValidResetTokenFormat(token);
-  const navigate = useNavigate();
-  const { logout } = useAuth();
-  const { message } = App.useApp();
-
-  const check = useQuery({
-    queryKey: ['auth', 'password-reset', token],
+  const validation = useQuery({
+    queryKey: ['reset-link', token],
     queryFn: () => authService.validatePasswordReset(token),
-    enabled: hasValidFormat && !completedMessage,
+    enabled: Boolean(token),
     retry: false,
   });
-
   const mutation = useMutation({
     mutationFn: ({ password }) => authService.confirmPasswordReset({ token, password }),
-    onSuccess: ({ message: result }) => {
-      logout();
-      const text = result || 'Mật khẩu đã được cập nhật';
-      setCompletedMessage(text);
-      void message.success(text);
-    },
-    onError: (error) => {
-      form.setFields(error.toFormFields());
-      void message.error(getApiOperationErrorMessage(error, 'đặt lại mật khẩu'));
-    },
+    onError: (error) => form.setFields(error.toFormFields()),
   });
 
-  if (completedMessage) {
+  if (mutation.isSuccess)
     return (
-      <ResetCompletedNotice
-        resultMessage={completedMessage}
-        onGoLogin={() => navigate(ROUTES.LOGIN, { replace: true })}
+      <Result
+        status="success"
+        title="Đã đặt lại mật khẩu"
+        subTitle="Mọi phiên đăng nhập cũ đã bị đăng xuất. Hãy đăng nhập bằng mật khẩu mới."
+        extra={
+          <Link to={ROUTES.LOGIN}>
+            <Button type="primary">Đăng nhập</Button>
+          </Link>
+        }
+      />
+    );
+  const tokenRejected = mutation.error?.code === ERROR_CODES.VERIFICATION_TOKEN_INVALID;
+  if (token && validation.isPending) return <Spin />;
+  if (validation.isError && !isInvalidLink(validation.error))
+    return (
+      <Alert
+        type="error"
+        title={validation.error.message}
+        action={<Button onClick={() => validation.refetch()}>Thử lại</Button>}
+      />
+    );
+  if ([!token, tokenRejected, validation.isError].some(Boolean)) {
+    return (
+      <Result
+        status="error"
+        title="Liên kết không hợp lệ hoặc đã hết hạn"
+        subTitle="Hãy yêu cầu một liên kết đặt lại mật khẩu mới."
+        extra={
+          <Link to={ROUTES.FORGOT_PASSWORD}>
+            <Button type="primary">Quên mật khẩu</Button>
+          </Link>
+        }
       />
     );
   }
-
-  const linkProblem = resolveLinkProblem(hasValidFormat, check);
-  if (linkProblem) {
-    return (
-      <InvalidResetLinkNotice
-        description={linkProblem.description}
-        retryable={linkProblem.retryable}
-        onRetry={() => check.refetch()}
-      />
-    );
-  }
-
-  if (check.isPending) {
-    return <Alert type="info" showIcon title="Đang kiểm tra liên kết đặt lại mật khẩu…" />;
-  }
-
   return (
-    <ResetPasswordForm
-      form={form}
-      onSubmit={mutation.mutate}
-      loading={mutation.isPending}
-      error={mutation.error}
-    />
+    <Form form={form} layout="vertical" onFinish={mutation.mutate}>
+      {mutation.isError && !mutation.error.toFormFields().length && (
+        <Alert showIcon type="error" title={mutation.error.message} style={{ marginBottom: 16 }} />
+      )}
+      <Form.Item name="password" label="Mật khẩu mới" rules={PASSWORD_RULES}>
+        <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
+      </Form.Item>
+      <Form.Item
+        name="confirmPassword"
+        label="Nhập lại mật khẩu mới"
+        dependencies={['password']}
+        rules={[{ required: true, message: 'Nhập lại mật khẩu' }, confirmRule]}
+      >
+        <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
+      </Form.Item>
+      <Form.Item>
+        <Button type="primary" htmlType="submit" block loading={mutation.isPending}>
+          Đặt mật khẩu mới
+        </Button>
+      </Form.Item>
+    </Form>
   );
 }

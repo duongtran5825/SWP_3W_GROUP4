@@ -18,9 +18,7 @@ export function NotificationFilters({ table, query, onFilter }) {
         onChange={onFilter}
       />
       {query.isSuccess && (
-        <Typography.Text className="scms-notification-page__count">
-          Chưa đọc: {query.data?.meta?.unreadCount ?? 0}
-        </Typography.Text>
+        <Typography.Text>Chưa đọc: {query.data?.meta?.unreadCount ?? 0}</Typography.Text>
       )}
     </div>
   );

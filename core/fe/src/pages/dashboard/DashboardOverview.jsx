@@ -2,10 +2,7 @@ import { ArrowRightOutlined, BellOutlined, CalendarOutlined } from '@ant-design/
 import { Button, Card, Skeleton, Typography } from 'antd';
 import { Link } from 'react-router';
 import { ROUTES } from '@/constants';
-import { usePermission } from '@/hooks/usePermission';
-import { routeRegistry } from '@/router/routeRegistry';
 import { formatDateTime } from '@/utils/format';
-import { hasRegisteredRoute, resolveScheduleAction } from './dashboardData';
 
 const SCHEDULE_LABELS = Object.freeze({
   own: 'Lịch tập của bạn',
@@ -26,46 +23,9 @@ function QueryFeedback({ query }) {
   );
 }
 
-function ScheduleBody({ overview }) {
-  const { upcoming, today, fallbackMode, openClassCount } = overview;
-  if (fallbackMode === 'open-classes') {
-    return (
-      <div className="scms-dashboard-schedule-summary">
-        <Typography.Text className="scms-dashboard-overview-card__value">
-          {openClassCount ?? 0} <span>lớp đang mở đăng ký</span>
-        </Typography.Text>
-        <Typography.Text type="secondary">
-          Xem danh sách lớp đang mở để đăng ký và theo dõi lịch học của bạn.
-        </Typography.Text>
-      </div>
-    );
-  }
-  const next = upcoming[0];
-  return (
-    <div className="scms-dashboard-schedule-summary">
-      <Typography.Text className="scms-dashboard-overview-card__value">
-        {upcoming.length} <span>buổi còn lại trong tuần</span>
-      </Typography.Text>
-      {next ? (
-        <>
-          <Typography.Text strong>{next.className}</Typography.Text>
-          <Typography.Text type="secondary">
-            {new Date(next.startAt) <= today.toDate() ? 'Đang diễn ra' : 'Sắp diễn ra'}
-            {' · '}
-            {formatDateTime(next.startAt)} · {next.room}
-          </Typography.Text>
-        </>
-      ) : (
-        <Typography.Text type="secondary">Chưa có buổi học còn lại trong tuần này.</Typography.Text>
-      )}
-    </div>
-  );
-}
-
 function ScheduleOverview({ overview }) {
-  const { can } = usePermission();
-  const { kind, schedule } = overview;
-  const action = resolveScheduleAction(routeRegistry, can, kind);
+  const { kind, schedule, upcoming, today } = overview;
+  const next = upcoming[0];
   return (
     <Card className="scms-dashboard-overview-card">
       <div className="scms-dashboard-overview-card__heading">
@@ -81,29 +41,38 @@ function ScheduleOverview({ overview }) {
       ) : (
         <>
           <QueryFeedback query={schedule} />
-          {!schedule.isPending && !schedule.isError && <ScheduleBody overview={overview} />}
+          {!schedule.isPending && !schedule.isError && (
+            <div className="scms-dashboard-schedule-summary">
+              <Typography.Text className="scms-dashboard-overview-card__value">
+                {upcoming.length} <span>buổi còn lại trong tuần</span>
+              </Typography.Text>
+              {next ? (
+                <>
+                  <Typography.Text strong>{next.className}</Typography.Text>
+                  <Typography.Text type="secondary">
+                    {new Date(next.startAt) <= today.toDate() ? 'Đang diễn ra' : 'Sắp diễn ra'}
+                    {' · '}
+                    {formatDateTime(next.startAt)} · {next.room}
+                  </Typography.Text>
+                </>
+              ) : (
+                <Typography.Text type="secondary">
+                  Chưa có buổi học còn lại trong tuần này.
+                </Typography.Text>
+              )}
+            </div>
+          )}
+          <Link className="scms-dashboard-overview-card__link" to={ROUTES.SCHEDULE}>
+            Mở lớp học và lịch tập <ArrowRightOutlined />
+          </Link>
         </>
-      )}
-      {action && (
-        <Link className="scms-dashboard-overview-card__link" to={action.path}>
-          {action.label} <ArrowRightOutlined />
-        </Link>
       )}
     </Card>
   );
 }
 
-const notificationSummaryText = (latest, unreadCount) => {
-  if (latest?.title) return latest.title;
-  return unreadCount === 0
-    ? 'Bạn đã đọc hết các thông báo.'
-    : 'Theo dõi thay đổi lớp học và cập nhật của tài khoản.';
-};
-
 function NotificationOverview({ query }) {
   const unreadCount = query.data?.meta?.unreadCount;
-  const latest = query.data?.data?.[0];
-  const hasNotificationsPage = hasRegisteredRoute(routeRegistry, ROUTES.NOTIFICATIONS);
   return (
     <Card className="scms-dashboard-overview-card">
       <div className="scms-dashboard-overview-card__heading">
@@ -119,15 +88,15 @@ function NotificationOverview({ query }) {
             {unreadCount ?? '—'} <span>thông báo chưa đọc</span>
           </Typography.Text>
           <Typography.Paragraph type="secondary">
-            {notificationSummaryText(latest, unreadCount)}
+            {unreadCount === 0
+              ? 'Bạn đã đọc hết các thông báo.'
+              : 'Theo dõi thay đổi lớp học và cập nhật của tài khoản.'}
           </Typography.Paragraph>
         </>
       )}
-      {hasNotificationsPage && (
-        <Link className="scms-dashboard-overview-card__link" to={ROUTES.NOTIFICATIONS}>
-          Xem thông báo <ArrowRightOutlined />
-        </Link>
-      )}
+      <Link className="scms-dashboard-overview-card__link" to={ROUTES.NOTIFICATIONS}>
+        Xem thông báo <ArrowRightOutlined />
+      </Link>
     </Card>
   );
 }

@@ -4,17 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '../../common/errors/api-error.js';
 import { Enums, prisma } from '../../config/db.js';
 import { TIME } from '../../constants/index.js';
-
-const DEFAULT_SETTINGS = {
-  [K.LOGIN_MAX_FAILED_ATTEMPTS]: 5,
-  [K.LOGIN_LOCK_MINUTES]: 15,
-};
-
-const getSettingNumber = async (key) => {
-  const row = await prisma.systemSetting.findUnique({ where: { key } });
-  const raw = row?.value ?? DEFAULT_SETTINGS[key];
-  return Number(raw);
-};
+import * as settings from '../setting/setting.service.js';
 
 /** Email và SĐT của cùng tài khoản dùng chung bộ đếm; định danh lạ vẫn có cùng phản hồi. */
 export const loginKey = (user, identifier) =>
@@ -25,8 +15,8 @@ export const loginKey = (user, identifier) =>
 /** BR-1.14: khoá hàng trước khi đếm để các lần sai song song không làm mất lượt. */
 export const checkLoginAttempt = async (key, passwordOk) => {
   const [limit, minutes] = await Promise.all([
-    getSettingNumber(K.LOGIN_MAX_FAILED_ATTEMPTS),
-    getSettingNumber(K.LOGIN_LOCK_MINUTES),
+    settings.getValue(K.LOGIN_MAX_FAILED_ATTEMPTS),
+    settings.getValue(K.LOGIN_LOCK_MINUTES),
   ]);
   const lockedUntil = await prisma.$transaction(
     async (tx) => {
@@ -43,12 +33,11 @@ export const checkLoginAttempt = async (key, passwordOk) => {
     },
     { isolationLevel: Enums.TransactionIsolationLevel.ReadCommitted },
   );
-  if (lockedUntil) {
+  if (lockedUntil)
     throw new ApiError(
       StatusCodes.TOO_MANY_REQUESTS,
       ERROR_CODES.LOGIN_TEMPORARILY_LOCKED,
       'Đã thử đăng nhập sai nhiều lần. Vui lòng chờ hoặc dùng Quên mật khẩu.',
       { lockedUntil: lockedUntil.toISOString() },
     );
-  }
 };
