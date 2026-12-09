@@ -74,11 +74,7 @@ function ExcusedStatus({ canCancel, open, onOpen, onClose, mutation }) {
           <Button type="link" danger onClick={onOpen}>
             Hủy báo nghỉ
           </Button>
-          <CancelExcuseConfirmation
-            open={open}
-            close={onClose}
-            mutation={mutation}
-          />
+          <CancelExcuseConfirmation open={open} close={onClose} mutation={mutation} />
         </>
       )}
     </>

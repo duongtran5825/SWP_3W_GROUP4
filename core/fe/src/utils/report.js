@@ -103,7 +103,10 @@ export const countInclusiveDays = (from, to) => {
 };
 
 /** Kiểm tra khoảng ngày và giới hạn ngày theo nhóm kỳ trước khi gọi API. */
-export const validateReportFilter = ({ from, to, groupBy }, maxDaysMap = REPORT_DEFAULT_MAX_DAYS) => {
+export const validateReportFilter = (
+  { from, to, groupBy },
+  maxDaysMap = REPORT_DEFAULT_MAX_DAYS,
+) => {
   const days = countInclusiveDays(from, to);
   if (!days) return 'Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.';
   const limit = maxDaysMap?.[groupBy] ?? REPORT_DEFAULT_MAX_DAYS[groupBy];
@@ -141,8 +144,7 @@ export const formatCompareChange = (changePercent) => {
   return `${prefix}${rounded}%`;
 };
 
-const toNullableNumber = (value) =>
-  value === null || value === undefined ? null : Number(value);
+const toNullableNumber = (value) => (value === null || value === undefined ? null : Number(value));
 
 const computeComparePercent = (current, previous) => {
   if (!previous) return null;

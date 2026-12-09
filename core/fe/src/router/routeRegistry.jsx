@@ -11,7 +11,7 @@ import {
   ScheduleOutlined,
   AppstoreOutlined,
 } from '@ant-design/icons';
-import { PERMISSIONS } from '@scms/shared';
+import { PERMISSIONS as P } from '@scms/shared';
 import { lazy } from 'react';
 import { ROUTES } from '@/constants';
 
@@ -42,38 +42,104 @@ const CoachesPage = lazy(() => import('@/pages/profiles/CoachesPage'));
 const CoachDetailPage = lazy(() => import('@/pages/profiles/CoachDetailPage'));
 const StudentsPage = lazy(() => import('@/pages/profiles/StudentsPage'));
 
-const GROUP_SYSTEM = 'Hệ thống';
-const GROUP_ACCOUNT = 'Tài khoản cá nhân';
-const GROUP_FINANCE = 'Tài chính';
-const GROUP_SCHEDULE = 'Lịch tập';
-const GROUP_MEMBER = 'Học viên';
+const G_SYS = 'Hệ thống';
+const G_ACC = 'Tài khoản cá nhân';
+const G_FIN = 'Tài chính';
+const G_SCH = 'Lịch tập';
+const G_MEM = 'Học viên';
+
+const makeRoute = (path, element, permission, options) => ({
+  path,
+  element,
+  ...(permission ? { permission } : {}),
+  ...(options?.menu ? { menu: options.menu } : {}),
+  ...(options?.excludePermission ? { excludePermission: options.excludePermission } : {}),
+});
 
 export const routeRegistry = [
-  { path: ROUTES.COURSE_RATINGS, element: <CourseRatingsPage />, permission: [PERMISSIONS.COURSE_SUMMARY_MANAGE_ASSIGNED, PERMISSIONS.COURSE_RATING_MODERATE], menu: { label: 'Đánh giá khóa học', icon: <SafetyOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.COURSE_SUMMARIES, element: <CourseSummariesPage />, permission: [PERMISSIONS.COURSE_SUMMARY_MANAGE_ASSIGNED, PERMISSIONS.COURSE_SUMMARY_VIEW_ALL], menu: { label: 'Tổng kết khóa học', icon: <CalendarOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.COURSE_SUMMARY, element: <CourseSummaryPage />, permission: [PERMISSIONS.COURSE_SUMMARY_MANAGE_ASSIGNED, PERMISSIONS.COURSE_SUMMARY_VIEW_ALL] },
-  { path: ROUTES.COACHES, element: <CoachesPage />, permission: PERMISSIONS.COACH_PROFILE_READ, menu: { label: 'Huấn luyện viên', icon: <TeamOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.COACH_DETAIL, element: <CoachDetailPage />, permission: PERMISSIONS.COACH_PROFILE_READ },
-  { path: ROUTES.COACH_MEMBERS, element: <StudentsPage />, permission: PERMISSIONS.MEMBER_PROFILE_VIEW_ASSIGNED, excludePermission: PERMISSIONS.CLASS_READ_ALL, menu: { label: 'Học viên của tôi', icon: <TeamOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.DASHBOARD, element: <DashboardPage />, permission: PERMISSIONS.DASHBOARD_VIEW, menu: { label: 'Tổng quan', icon: <DashboardOutlined /> } },
-  { path: ROUTES.SCHEDULE, element: <SchedulePage />, permission: [PERMISSIONS.CLASS_READ, PERMISSIONS.CLASS_READ_ALL, PERMISSIONS.SCHEDULE_VIEW_OWN, PERMISSIONS.SCHEDULE_VIEW_TEACHING], menu: { label: 'Lớp học và lịch tập', icon: <CalendarOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.ATTENDANCE_HISTORY, element: <AttendanceHistoryPage />, permission: PERMISSIONS.SCHEDULE_VIEW_OWN, menu: { label: 'Lịch sử điểm danh', icon: <CalendarOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.OPEN_CLASSES, element: <OpenClassesPage />, permission: PERMISSIONS.CLASS_READ, menu: { label: 'Lớp đang mở', icon: <CalendarOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.OPEN_CLASS_DETAIL, element: <OpenClassDetailPage />, permission: PERMISSIONS.CLASS_READ },
-  { path: ROUTES.MANAGE_CLASSES, element: <ManageClassesPage />, permission: PERMISSIONS.CLASS_READ_ALL, menu: { label: 'Quản lý lớp', icon: <ScheduleOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.MANAGE_CLASS_NEW, element: <ClassEditorPage key="new-class" />, permission: PERMISSIONS.CLASS_CREATE },
-  { path: ROUTES.MANAGE_CLASS_DETAIL, element: <ManageClassDetailPage />, permission: PERMISSIONS.CLASS_READ_ALL },
-  { path: ROUTES.MANAGE_CLASS_EDIT, element: <ClassEditorPage key="edit-class" />, permission: PERMISSIONS.CLASS_UPDATE },
-  { path: ROUTES.MANAGE_RESOURCES, element: <ResourceCatalogPage />, permission: [PERMISSIONS.SUBJECT_READ, PERMISSIONS.ROOM_READ], menu: { label: 'Bộ môn và phòng tập', icon: <AppstoreOutlined />, group: GROUP_SCHEDULE } },
-  { path: ROUTES.MEMBERS, element: <MembersPage />, permission: PERMISSIONS.MEMBER_READ, menu: { label: 'Quản lý hội viên', icon: <TeamOutlined />, group: GROUP_MEMBER } },
-  { path: ROUTES.PAYMENTS, element: <PaymentsPage />, permission: [PERMISSIONS.INVOICE_READ_OWN, PERMISSIONS.INVOICE_READ_ALL, PERMISSIONS.PAYMENT_REFUND], menu: { label: 'Hóa đơn', icon: <CreditCardOutlined />, group: GROUP_FINANCE } },
-  { path: ROUTES.RECONCILIATION, element: <ReconciliationPage />, permission: PERMISSIONS.PAYMENT_RECONCILE, menu: { label: 'Hàng chờ đối soát', icon: <CreditCardOutlined />, group: GROUP_FINANCE } },
-  { path: ROUTES.REPORTS, element: <ReportsPage />, permission: [PERMISSIONS.REPORT_VIEW, PERMISSIONS.COURSE_SUMMARY_VIEW_ALL], menu: { label: 'Báo cáo', icon: <DashboardOutlined />, group: GROUP_FINANCE } },
-  { path: ROUTES.SYSTEM_USERS, element: <UsersPage />, permission: PERMISSIONS.USER_READ, menu: { label: 'Tài khoản', icon: <TeamOutlined />, group: GROUP_SYSTEM } },
-  { path: ROUTES.SYSTEM_ROLES, element: <RolesPage />, permission: PERMISSIONS.ROLE_READ, menu: { label: 'Vai trò & quyền', icon: <SafetyOutlined />, group: GROUP_SYSTEM } },
-  { path: ROUTES.SYSTEM_SETTINGS, element: <SettingsPage />, permission: PERMISSIONS.SETTING_READ, menu: { label: 'Cấu hình', icon: <SettingOutlined />, group: GROUP_SYSTEM } },
-  { path: ROUTES.SYSTEM_AUDIT, element: <AuditPage />, permission: PERMISSIONS.AUDIT_READ, menu: { label: 'Nhật ký thao tác', icon: <SafetyOutlined />, group: GROUP_SYSTEM } },
-  { path: ROUTES.PROFILE, element: <ProfilePage />, menu: { label: 'Hồ sơ cá nhân', icon: <UserOutlined />, group: GROUP_ACCOUNT } },
-  { path: ROUTES.NOTIFICATIONS, element: <NotificationsPage />, menu: { label: 'Thông báo', icon: <BellOutlined />, group: GROUP_ACCOUNT } },
-  { path: ROUTES.CHANGE_PASSWORD, element: <ChangePasswordPage />, menu: { label: 'Đổi mật khẩu', icon: <LockOutlined />, group: GROUP_ACCOUNT } },
+  makeRoute(
+    ROUTES.COURSE_RATINGS,
+    <CourseRatingsPage />,
+    [P.COURSE_SUMMARY_MANAGE_ASSIGNED, P.COURSE_RATING_MODERATE],
+    { menu: { label: 'Đánh giá khóa học', icon: <SafetyOutlined />, group: G_SCH } },
+  ),
+  makeRoute(
+    ROUTES.COURSE_SUMMARIES,
+    <CourseSummariesPage />,
+    [P.COURSE_SUMMARY_MANAGE_ASSIGNED, P.COURSE_SUMMARY_VIEW_ALL],
+    { menu: { label: 'Tổng kết khóa học', icon: <CalendarOutlined />, group: G_SCH } },
+  ),
+  makeRoute(ROUTES.COURSE_SUMMARY, <CourseSummaryPage />, [
+    P.COURSE_SUMMARY_MANAGE_ASSIGNED,
+    P.COURSE_SUMMARY_VIEW_ALL,
+  ]),
+  makeRoute(ROUTES.COACHES, <CoachesPage />, P.COACH_PROFILE_READ, {
+    menu: { label: 'Huấn luyện viên', icon: <TeamOutlined />, group: G_SCH },
+  }),
+  makeRoute(ROUTES.COACH_DETAIL, <CoachDetailPage />, P.COACH_PROFILE_READ),
+  makeRoute(ROUTES.COACH_MEMBERS, <StudentsPage />, P.MEMBER_PROFILE_VIEW_ASSIGNED, {
+    menu: { label: 'Học viên của tôi', icon: <TeamOutlined />, group: G_SCH },
+    excludePermission: P.CLASS_READ_ALL,
+  }),
+  makeRoute(ROUTES.DASHBOARD, <DashboardPage />, P.DASHBOARD_VIEW, {
+    menu: { label: 'Tổng quan', icon: <DashboardOutlined /> },
+  }),
+  makeRoute(
+    ROUTES.SCHEDULE,
+    <SchedulePage />,
+    [P.CLASS_READ, P.CLASS_READ_ALL, P.SCHEDULE_VIEW_OWN, P.SCHEDULE_VIEW_TEACHING],
+    { menu: { label: 'Lớp học và lịch tập', icon: <CalendarOutlined />, group: G_SCH } },
+  ),
+  makeRoute(ROUTES.ATTENDANCE_HISTORY, <AttendanceHistoryPage />, P.SCHEDULE_VIEW_OWN, {
+    menu: { label: 'Lịch sử điểm danh', icon: <CalendarOutlined />, group: G_SCH },
+  }),
+  makeRoute(ROUTES.OPEN_CLASSES, <OpenClassesPage />, P.CLASS_READ, {
+    menu: { label: 'Lớp đang mở', icon: <CalendarOutlined />, group: G_SCH },
+  }),
+  makeRoute(ROUTES.OPEN_CLASS_DETAIL, <OpenClassDetailPage />, P.CLASS_READ),
+  makeRoute(ROUTES.MANAGE_CLASSES, <ManageClassesPage />, P.CLASS_READ_ALL, {
+    menu: { label: 'Quản lý lớp', icon: <ScheduleOutlined />, group: G_SCH },
+  }),
+  makeRoute(ROUTES.MANAGE_CLASS_NEW, <ClassEditorPage key="new-class" />, P.CLASS_CREATE),
+  makeRoute(ROUTES.MANAGE_CLASS_DETAIL, <ManageClassDetailPage />, P.CLASS_READ_ALL),
+  makeRoute(ROUTES.MANAGE_CLASS_EDIT, <ClassEditorPage key="edit-class" />, P.CLASS_UPDATE),
+  makeRoute(ROUTES.MANAGE_RESOURCES, <ResourceCatalogPage />, [P.SUBJECT_READ, P.ROOM_READ], {
+    menu: { label: 'Bộ môn và phòng tập', icon: <AppstoreOutlined />, group: G_SCH },
+  }),
+  makeRoute(ROUTES.MEMBERS, <MembersPage />, P.MEMBER_READ, {
+    menu: { label: 'Quản lý hội viên', icon: <TeamOutlined />, group: G_MEM },
+  }),
+  makeRoute(
+    ROUTES.PAYMENTS,
+    <PaymentsPage />,
+    [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL, P.PAYMENT_REFUND],
+    { menu: { label: 'Hóa đơn', icon: <CreditCardOutlined />, group: G_FIN } },
+  ),
+  makeRoute(ROUTES.RECONCILIATION, <ReconciliationPage />, P.PAYMENT_RECONCILE, {
+    menu: { label: 'Hàng chờ đối soát', icon: <CreditCardOutlined />, group: G_FIN },
+  }),
+  makeRoute(ROUTES.REPORTS, <ReportsPage />, [P.REPORT_VIEW, P.COURSE_SUMMARY_VIEW_ALL], {
+    menu: { label: 'Báo cáo', icon: <DashboardOutlined />, group: G_FIN },
+  }),
+  makeRoute(ROUTES.SYSTEM_USERS, <UsersPage />, P.USER_READ, {
+    menu: { label: 'Tài khoản', icon: <TeamOutlined />, group: G_SYS },
+  }),
+  makeRoute(ROUTES.SYSTEM_ROLES, <RolesPage />, P.ROLE_READ, {
+    menu: { label: 'Vai trò & quyền', icon: <SafetyOutlined />, group: G_SYS },
+  }),
+  makeRoute(ROUTES.SYSTEM_SETTINGS, <SettingsPage />, P.SETTING_READ, {
+    menu: { label: 'Cấu hình', icon: <SettingOutlined />, group: G_SYS },
+  }),
+  makeRoute(ROUTES.SYSTEM_AUDIT, <AuditPage />, P.AUDIT_READ, {
+    menu: { label: 'Nhật ký thao tác', icon: <SafetyOutlined />, group: G_SYS },
+  }),
+  makeRoute(ROUTES.PROFILE, <ProfilePage />, null, {
+    menu: { label: 'Hồ sơ cá nhân', icon: <UserOutlined />, group: G_ACC },
+  }),
+  makeRoute(ROUTES.NOTIFICATIONS, <NotificationsPage />, null, {
+    menu: { label: 'Thông báo', icon: <BellOutlined />, group: G_ACC },
+  }),
+  makeRoute(ROUTES.CHANGE_PASSWORD, <ChangePasswordPage />, null, {
+    menu: { label: 'Đổi mật khẩu', icon: <LockOutlined />, group: G_ACC },
+  }),
 ];

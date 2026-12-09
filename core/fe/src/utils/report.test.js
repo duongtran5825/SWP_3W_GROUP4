@@ -38,18 +38,25 @@ describe('report helpers', () => {
 
   it('validates date ordering and max days per groupBy', () => {
     expect(countInclusiveDays('2026-12-01', '2026-12-09')).toBe(9);
-    expect(validateReportFilter({ from: '2026-12-10', to: '2026-12-09', groupBy: 'day' })).toContain(
-      'nhỏ hơn hoặc bằng',
-    );
-    expect(validateReportFilter({ from: '2026-01-01', to: '2026-12-31', groupBy: 'day' })).toContain(
-      'vượt giới hạn',
-    );
-    expect(validateReportFilter({ from: '2026-01-01', to: '2026-12-31', groupBy: 'month' })).toBeNull();
+    expect(
+      validateReportFilter({ from: '2026-12-10', to: '2026-12-09', groupBy: 'day' }),
+    ).toContain('nhỏ hơn hoặc bằng');
+    expect(
+      validateReportFilter({ from: '2026-01-01', to: '2026-12-31', groupBy: 'day' }),
+    ).toContain('vượt giới hạn');
+    expect(
+      validateReportFilter({ from: '2026-01-01', to: '2026-12-31', groupBy: 'month' }),
+    ).toBeNull();
   });
 
   it('omits compare when disabled and includes export format cleanly', () => {
     expect(
-      buildReportQueryParams({ from: '2026-12-01', to: '2026-12-09', groupBy: 'week', compare: false }),
+      buildReportQueryParams({
+        from: '2026-12-01',
+        to: '2026-12-09',
+        groupBy: 'week',
+        compare: false,
+      }),
     ).toEqual({
       from: '2026-12-01',
       to: '2026-12-09',
@@ -88,7 +95,15 @@ describe('report helpers', () => {
         refunded: 500000,
         net: 1500000,
         previousNet: 1000000,
-        rows: [{ period: '2026-12', received: 2000000, refunded: 500000, net: 1500000, previousNet: 1000000 }],
+        rows: [
+          {
+            period: '2026-12',
+            received: 2000000,
+            refunded: 500000,
+            net: 1500000,
+            previousNet: 1000000,
+          },
+        ],
       },
     });
 

@@ -63,8 +63,10 @@ export const cleanupReconciliationFixture = async (f) => {
   await prisma.auditLog.deleteMany({
     where: { userId: null, entity: 'Invoice', createdAt: { gte: f.startedAt } },
   });
-  if (f.courseIds?.length) await prisma.classWaitlist.deleteMany({ where: { classId: { in: f.courseIds } } });
-  if (f.courseIds?.length) await prisma.classEnrollment.deleteMany({ where: { classId: { in: f.courseIds } } });
+  if (f.courseIds?.length)
+    await prisma.classWaitlist.deleteMany({ where: { classId: { in: f.courseIds } } });
+  if (f.courseIds?.length)
+    await prisma.classEnrollment.deleteMany({ where: { classId: { in: f.courseIds } } });
   await cleanupSprintFixture(f);
   if (f.courseIds?.length) {
     await prisma.classEvent.deleteMany({ where: { classId: { in: f.courseIds } } });
@@ -117,13 +119,33 @@ const COURSE_OFFSET = Object.freeze({ firstDays: 20, spacingDays: 2 });
 export const createReconciliationCourse = async (f, price = f.plan.price) => {
   f.courseIds ??= [];
   f.courseSubject ??= await prisma.subject.create({ data: { name: `${f.prefix} Payment Course` } });
-  f.courseRoom ??= await prisma.room.create({ data: { name: `${f.prefix} Payment Room`, capacity: 20 } });
+  f.courseRoom ??= await prisma.room.create({
+    data: { name: `${f.prefix} Payment Room`, capacity: 20 },
+  });
   const coach = await prisma.user.findUniqueOrThrow({ where: { email: env.SEED_ADMIN_EMAIL } });
-  const start = new Date(Date.now() + (COURSE_OFFSET.firstDays + f.courseIds.length * COURSE_OFFSET.spacingDays) * TIME.MS_PER_DAY);
+  const start = new Date(
+    Date.now() +
+      (COURSE_OFFSET.firstDays + f.courseIds.length * COURSE_OFFSET.spacingDays) * TIME.MS_PER_DAY,
+  );
   const end = new Date(start.getTime() + TIME.MS_PER_HOUR);
-  const item = await prisma.gymClass.create({ data: { name: `${f.prefix} Khóa ${f.courseIds.length + 1}`, price,
-    subjectId: f.courseSubject.id, roomId: f.courseRoom.id, coachId: coach.id, capacity: 20,
-    startsOn: start, endsOn: end, weeklySchedule: [], registrationStartAt: new Date(Date.now() - TIME.MS_PER_DAY), registrationEndAt: start,
-    sessions: { create: { startAt: start, endAt: end, coachId: coach.id, roomId: f.courseRoom.id } } } });
-  f.courseIds.push(item.id); return item;
+  const item = await prisma.gymClass.create({
+    data: {
+      name: `${f.prefix} Khóa ${f.courseIds.length + 1}`,
+      price,
+      subjectId: f.courseSubject.id,
+      roomId: f.courseRoom.id,
+      coachId: coach.id,
+      capacity: 20,
+      startsOn: start,
+      endsOn: end,
+      weeklySchedule: [],
+      registrationStartAt: new Date(Date.now() - TIME.MS_PER_DAY),
+      registrationEndAt: start,
+      sessions: {
+        create: { startAt: start, endAt: end, coachId: coach.id, roomId: f.courseRoom.id },
+      },
+    },
+  });
+  f.courseIds.push(item.id);
+  return item;
 };

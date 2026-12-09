@@ -29,7 +29,8 @@ function ChartLegend({ compare }) {
 /** Biểu đồ cột doanh thu theo kỳ, hỗ trợ so sánh với kỳ liền trước (S2-52). */
 export function ReportRevenueChart({ rows, compare, loading }) {
   const maxVal = rows.reduce(
-    (max, row) => Math.max(max, Math.max(0, row.net), compare ? Math.max(0, row.previousNet ?? 0) : 0),
+    (max, row) =>
+      Math.max(max, Math.max(0, row.net), compare ? Math.max(0, row.previousNet ?? 0) : 0),
     0,
   );
 

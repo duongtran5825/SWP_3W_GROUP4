@@ -26,8 +26,6 @@ describe('emailVerification utils', () => {
     expect(resolveVerifySuccessContent({ emailChanged: false }).title).toBe(
       'Xác minh email thành công',
     );
-    expect(resolveVerifySuccessContent({ emailChanged: true }).title).toBe(
-      'Đã xác nhận email mới',
-    );
+    expect(resolveVerifySuccessContent({ emailChanged: true }).title).toBe('Đã xác nhận email mới');
   });
 });

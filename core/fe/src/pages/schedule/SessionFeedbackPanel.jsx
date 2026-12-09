@@ -56,7 +56,8 @@ export function SessionFeedbackPanel({ session }) {
     queryKey: [...QUERY_KEYS.SCHEDULE, 'session-feedback', session.id],
     queryFn: () => getSessionFeedback(session.id),
   });
-  const disabled = session.status === SESSION_STATUS.CANCELLED || new Date(session.startAt) > new Date();
+  const disabled =
+    session.status === SESSION_STATUS.CANCELLED || new Date(session.startAt) > new Date();
   return (
     <div className="scms-full-width">
       <QueryState query={query}>

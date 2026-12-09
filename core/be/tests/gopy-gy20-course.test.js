@@ -51,8 +51,4 @@ describe('GY-20: khóa học có học phí, kỳ gói theo hóa đơn, check-in
     const invoice = await prisma.invoice.findUniqueOrThrow({ where: { id: enrollment.invoiceId } });
     expect(invoice).toMatchObject({ kind: 'COURSE', status: 'PAID', amount: 1200000 });
   });
-
-
-
-
 });

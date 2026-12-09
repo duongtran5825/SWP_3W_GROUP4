@@ -14,10 +14,6 @@ beforeAll(async () => {
 afterAll(() => cleanupGopyFixture(f));
 
 describe('GY-35: đổi gói / đổi lớp sau thanh toán, tính chênh lệch', () => {
-
-
-
-
   it('đổi lớp sang khóa rẻ hơn: lớp mới chính thức, lớp cũ hủy, phần dư hoàn tiền', async () => {
     const from = await createPaidClass(f, { price: 1500000 });
     const to = await createPaidClass(f, {

@@ -34,13 +34,7 @@ function attendanceLock(session, now, unlockedUntil) {
   return { disabled: false, message: null };
 }
 
-function AttendanceTabContent({
-  data,
-  form,
-  formKey,
-  disabled,
-  save,
-}) {
+function AttendanceTabContent({ data, form, formKey, disabled, save }) {
   return (
     <>
       {save.isError && <Alert showIcon type="error" title={save.error.message} />}
@@ -111,25 +105,26 @@ export function AttendanceModal({ session, onClose }) {
   const now = useAttendanceClock();
   const [activeTab, setActiveTab] = useState('attendance');
   const [form] = Form.useForm();
+  const [unlockForm] = Form.useForm();
   const query = useQuery({
     queryKey: [...QUERY_KEYS.SCHEDULE, 'attendance', session.id],
     queryFn: () => service.getAttendance(session.id),
   });
   const save = useScheduleMutation(
-    (values) =>
+    (v) =>
       service.recordAttendance(
         session.id,
-        Object.entries(values)
-          .filter(([, status]) => status)
+        Object.entries(v)
+          .filter(([, s]) => s)
           .map(([id, status]) => ({ memberId: Number(id), status })),
       ),
     onClose,
   );
   const unlock = useScheduleMutation(({ reason }) => service.unlockAttendance(session.id, reason));
-  const [unlockForm] = Form.useForm();
   const data = query.data?.data;
   const currentSession = data?.session ?? session;
-  const { disabled, message: disabledMessage } = attendanceLock(currentSession, now, currentSession.attendanceUnlockedUntil);
+  const lock = attendanceLock(currentSession, now, currentSession.attendanceUnlockedUntil);
+
   return (
     <Modal
       open
@@ -142,7 +137,7 @@ export function AttendanceModal({ session, onClose }) {
         <AttendanceModalFooter
           onClose={onClose}
           showSave={Boolean(data) && activeTab === 'attendance'}
-          disabled={disabled}
+          disabled={lock.disabled}
           save={save}
           form={form}
           canManage={can(P.ATTENDANCE_MANAGE)}
@@ -152,7 +147,7 @@ export function AttendanceModal({ session, onClose }) {
       }
     >
       <QueryState query={query}>
-        {disabled && <Alert showIcon type="warning" title={disabledMessage} />}
+        {lock.disabled && <Alert showIcon type="warning" title={lock.message} />}
         {data && (
           <Tabs
             className="scms-full-width"
@@ -167,7 +162,7 @@ export function AttendanceModal({ session, onClose }) {
                     data={data}
                     form={form}
                     formKey={query.dataUpdatedAt}
-                    disabled={disabled}
+                    disabled={lock.disabled}
                     save={save}
                   />
                 ),

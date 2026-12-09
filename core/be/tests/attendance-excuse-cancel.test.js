@@ -16,12 +16,7 @@ afterAll(() => cleanupGopyFixture(fixture));
 describe('Hủy báo nghỉ buổi học', () => {
   it('xóa trạng thái Xin nghỉ, ghi audit và trở về chưa điểm danh', async () => {
     const gymClass = (await fixture.call('post', '/classes', classPayload(fixture))).body.data;
-    await fixture.call(
-      'post',
-      `/classes/${gymClass.id}/enrollments/me`,
-      {},
-      fixture.memberToken,
-    );
+    await fixture.call('post', `/classes/${gymClass.id}/enrollments/me`, {}, fixture.memberToken);
     const session = await prisma.classSession.findFirstOrThrow({
       where: { classId: gymClass.id },
       orderBy: { startAt: 'asc' },
@@ -66,12 +61,7 @@ describe('Hủy báo nghỉ buổi học', () => {
         }),
       )
     ).body.data;
-    await fixture.call(
-      'post',
-      `/classes/${gymClass.id}/enrollments/me`,
-      {},
-      fixture.otherToken,
-    );
+    await fixture.call('post', `/classes/${gymClass.id}/enrollments/me`, {}, fixture.otherToken);
     const session = await prisma.classSession.findFirstOrThrow({
       where: { classId: gymClass.id },
       orderBy: { startAt: 'asc' },

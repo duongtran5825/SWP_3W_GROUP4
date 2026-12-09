@@ -148,8 +148,12 @@ describe('Đối soát SePay: thừa tiền và chuyển lặp (UC-PAY-11, 13)',
       classId: course.id,
     });
     expect(renewed.body.data).toMatchObject({ status: STATUS.MATCHED, outcome: 'PAID' });
-    const after = await prisma.classEnrollment.findUniqueOrThrow({ where: { classId_memberId: { classId: course.id, memberId: f.other.id } } });
+    const after = await prisma.classEnrollment.findUniqueOrThrow({
+      where: { classId_memberId: { classId: course.id, memberId: f.other.id } },
+    });
     expect(after.status).toBe('BOOKED');
-    expect((await prisma.membership.findUnique({ where: { id: before.id } })).endDate).toEqual(before.endDate);
+    expect((await prisma.membership.findUnique({ where: { id: before.id } })).endDate).toEqual(
+      before.endDate,
+    );
   });
 });

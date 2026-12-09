@@ -61,8 +61,14 @@ describe('Điểm danh và luật vắng mặt', () => {
     ).toBe(200);
     const absent = [{ memberId: f.member.id, status: 'ABSENT' }];
     expect(
-      (await call('put', `/classes/sessions/${past.id}/attendance`, { entries: absent }, f.coachToken))
-        .status,
+      (
+        await call(
+          'put',
+          `/classes/sessions/${past.id}/attendance`,
+          { entries: absent },
+          f.coachToken,
+        )
+      ).status,
     ).toBe(200);
     expect(
       (await call('put', `/classes/sessions/${past.id}/attendance`, { entries }, f.coachToken))
@@ -140,11 +146,9 @@ describe('Điểm danh và luật vắng mặt', () => {
       });
       expect(
         (
-          await call(
-            'post',
-            `/classes/sessions/${s.id}/attendance-unlock`,
-            { reason: 'Kiểm thử vắng mặt sau buổi' },
-          )
+          await call('post', `/classes/sessions/${s.id}/attendance-unlock`, {
+            reason: 'Kiểm thử vắng mặt sau buổi',
+          })
         ).status,
       ).toBe(200);
       expect(

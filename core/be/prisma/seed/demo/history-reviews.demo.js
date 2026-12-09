@@ -24,8 +24,7 @@ const sessionComment = (course, sessionIndex, memberIndex, member) => {
   return `Sau buổi ${lesson} của lớp ${course.gymClass.name}, ${member.fullName} nhận xét: ${course.definition.sessionNotes[sessionIndex]} ${course.definition.memberNotes[memberIndex]}`;
 };
 
-const courseReview = (course, memberIndex) =>
-  course.definition.courseReviewComments[memberIndex];
+const courseReview = (course, memberIndex) => course.definition.courseReviewComments[memberIndex];
 
 const summaryComment = (course, member, stats, memberIndex) =>
   `${member.fullName} tham dự ${stats.present}/${stats.total} buổi (${stats.percent}%) của lớp ${course.gymClass.name}. ${SUMMARY_OBSERVATIONS[memberIndex]}`;
@@ -89,7 +88,8 @@ export async function publishSummary(course) {
   for (const item of summaryItems) {
     const stats = attendance.get(item.id);
     const memberIndex = course.members.findIndex((member) => member.id === item.memberId);
-    if (memberIndex < 0) throw new Error(`Thiếu học viên demo ${item.memberId} trong ${course.gymClass.name}`);
+    if (memberIndex < 0)
+      throw new Error(`Thiếu học viên demo ${item.memberId} trong ${course.gymClass.name}`);
     await prisma.courseSummaryItem.update({
       where: { id: item.id },
       data: {
