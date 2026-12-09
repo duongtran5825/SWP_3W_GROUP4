@@ -1348,7 +1348,7 @@
       "get": {
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Xem trước hủy khóa đã thanh toán (Task S2-15)",
-        "description": "Tính số tiền đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến yêu cầu hoàn. Chỉ áp dụng cho đăng ký khóa đã thanh toán còn buổi chưa diễn ra. Hội viên thao tác trên đăng ký của mình; nhân viên cần quyền xử lý đăng ký hộ.",
+        "description": "Tính số đã trả, giá trị khóa còn lại, phí hủy và số tiền dự kiến hoàn. Đăng ký phải còn buổi chưa diễn ra và có hóa đơn PAID của đúng hội viên và khóa học. Hội viên dùng quyền `class.cancel_self` cho đăng ký của mình. Hủy hộ cần quyền `class.enroll_for_member`.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -1384,7 +1384,7 @@
             }
           },
           "400": {
-            "description": "Đăng ký không hợp lệ hoặc không còn buổi chưa diễn ra",
+            "description": "ID đăng ký không hợp lệ",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -1408,7 +1408,13 @@
             }
           },
           "409": {
-            "description": "Đăng ký không còn hợp lệ để hủy hoặc đang có thay đổi chờ xử lý",
+            "description": "Đang có yêu cầu đổi khóa chờ thanh toán",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Đăng ký chưa thanh toán, hóa đơn không khớp hoặc không còn buổi chưa diễn ra",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -1420,7 +1426,7 @@
       "post": {
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Hủy khóa đã thanh toán và tạo yêu cầu hoàn (Task S2-15)",
-        "description": "Hủy đăng ký khóa học, ghi nhận giá trị còn lại và phí hủy, tạo yêu cầu hoàn tiền cho phần được hoàn, lưu lịch sử và nhả chỗ cho danh sách chờ. Phí hủy lấy từ cấu hình hệ thống; hủy trước buổi đầu tiên không tính phí. Không hỗ trợ ghi số tiền hoàn vào số dư.",
+        "description": "Hủy đăng ký khóa học và nhả chỗ cho danh sách chờ. Hủy hộ cần quyền `class.enroll_for_member` và lý do hủy. Lịch sử lưu hội viên, người thực hiện, lý do, phần giá trị còn lại và phí hủy. Nếu có tiền hoàn, hệ thống tạo yêu cầu PENDING cho hội viên. Xác nhận đã chuyển trả cần quyền `payment.refund`.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -1431,7 +1437,7 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -1442,7 +1448,7 @@
                   "reason": {
                     "type": "string",
                     "maxLength": 255,
-                    "description": "Lý do yêu cầu hoàn (không bắt buộc)"
+                    "description": "Lý do hủy. Bắt buộc và phải có nội dung khi hủy hộ hội viên."
                   }
                 }
               }
@@ -1464,6 +1470,8 @@
                       "properties": {
                         "id": { "type": "integer" },
                         "kind": { "type": "string", "example": "CANCEL_COURSE" },
+                        "userId": { "type": "integer", "description": "ID hội viên" },
+                        "actorId": { "type": "integer", "description": "ID người thực hiện" },
                         "paidAmount": { "type": "integer" },
                         "remainingValue": { "type": "integer" },
                         "fee": { "type": "integer" },
@@ -1482,7 +1490,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu yêu cầu không hợp lệ hoặc đăng ký không thể hủy",
+            "description": "Dữ liệu không hợp lệ hoặc thiếu lý do hủy hộ",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -1506,7 +1514,13 @@
             }
           },
           "409": {
-            "description": "Đăng ký không còn hợp lệ để hủy hoặc đang có thay đổi chờ xử lý",
+            "description": "Đang có yêu cầu đổi khóa chờ thanh toán",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "422": {
+            "description": "Đăng ký đã hủy, chưa thanh toán, hóa đơn không khớp hoặc không còn buổi chưa diễn ra",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }

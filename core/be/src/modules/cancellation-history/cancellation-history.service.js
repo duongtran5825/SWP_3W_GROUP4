@@ -1,6 +1,7 @@
 import { Enums, prisma } from '../../config/db.js';
 import { ApiError } from '../../common/errors/api-error.js';
 import { buildPageMeta, toPrismaPage } from '../../common/utils/pagination.js';
+import { AUDIT_ACTIONS } from '../../constants/index.js';
 import { HISTORY_INCLUDE, historyView } from './cancellation-history.mapper.js';
 import { refundIdFromCode } from '../reconciliation/refund-reference.js';
 
@@ -27,7 +28,11 @@ const whereFor = (query, ownerId) => {
 
 const project = async (rows) => {
   const logs = await prisma.auditLog.findMany({
-    where: { entity: 'PurchaseChange', entityId: { in: rows.map((r) => String(r.id)) } },
+    where: {
+      action: AUDIT_ACTIONS.DELETE,
+      entity: 'PurchaseChange',
+      entityId: { in: rows.map((r) => String(r.id)) },
+    },
     select: { entityId: true, meta: true },
     orderBy: { id: 'desc' },
   });
