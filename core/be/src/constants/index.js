@@ -75,6 +75,7 @@ export const ENTITIES = Object.freeze({
   PAYMENT: 'Payment',
   MEMBERSHIP_PLAN: 'MembershipPlan',
   CLASS: 'GymClass',
+  CHECK_IN: 'CheckIn',
   RECONCILIATION_CASE: 'ReconciliationCase',
   REFUND: 'Refund',
 });
