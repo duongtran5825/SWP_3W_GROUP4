@@ -5045,7 +5045,7 @@
       "get": {
         "tags": ["Payments (Thanh toán & Hóa đơn)"],
         "summary": "Xem chi tiết hóa đơn và các lần thanh toán (Task S1-21 - Kiệt)",
-        "description": "Lấy chi tiết hóa đơn, thông tin lớp học/khóa học và lịch sử các lần thanh toán liên quan.",
+        "description": "Theo dõi trạng thái và thông tin chuyển khoản SePay (S2-05, UC-PAY-01). `paymentDeadline` là hạn chuyển tiền. `holdReleaseAt` gồm khoảng chờ webhook đối với hóa đơn khóa học ONLINE. `paymentInstruction` gồm QR, tài khoản nhận, mã nội dung và số tiền còn thiếu khi hóa đơn ONLINE còn hạn và có thể thanh toán. Khi chỗ giữ không còn hợp lệ, `paymentBlockReason` giải thích lý do và `paymentInstruction` là null.",
         "security": [
           {
             "bearerAuth": []
@@ -5063,7 +5063,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Thành công"
+            "description": "Chi tiết hóa đơn, trạng thái, số đã nhận và hướng dẫn thanh toán nếu còn đủ điều kiện"
           },
           "404": {
             "description": "Không tìm thấy hóa đơn"

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ getValue: vi.fn() }));
 
@@ -23,7 +23,12 @@ const invoice = {
 const configure = (values) => mocks.getValue.mockImplementation(async (key) => values[key] ?? '');
 
 describe('buildPaymentInstruction', () => {
-  beforeEach(() => mocks.getValue.mockReset());
+  beforeEach(() => {
+    mocks.getValue.mockReset();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2030-01-01T12:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
 
   it('dựng QR từ tài khoản cấu hình trong system_settings', async () => {
     configure({
@@ -55,6 +60,25 @@ describe('buildPaymentInstruction', () => {
     configure({ PAYMENT_BANK_CODE: 'ACB', PAYMENT_ACCOUNT_NUMBER: '0000000001' });
     const expired = { ...invoice, expiresAt: new Date(Date.now() - 1000) };
     expect(await buildPaymentInstruction(expired)).toBeNull();
+  });
+
+  it('trả null nếu hóa đơn chạm hạn trong lúc đọc cấu hình tài khoản', async () => {
+    vi.setSystemTime(new Date(invoice.expiresAt.getTime() - 1));
+    const settings = { PAYMENT_BANK_CODE: 'ACB', PAYMENT_ACCOUNT_NUMBER: '0000000001' };
+    mocks.getValue.mockImplementation(async (key) => {
+      vi.setSystemTime(invoice.expiresAt);
+      return settings[key] ?? '';
+    });
+
+    expect(await buildPaymentInstruction(invoice)).toBeNull();
+    expect(mocks.getValue).toHaveBeenCalled();
+  });
+
+  it('trả null khi đã nhận thừa kể cả hóa đơn vẫn chờ đối soát', async () => {
+    const overpaid = { ...invoice, payments: [{ receivedAmount: invoice.amount + 1000 }] };
+
+    expect(await buildPaymentInstruction(overpaid)).toBeNull();
+    expect(mocks.getValue).not.toHaveBeenCalled();
   });
 
   it('số cần chuyển trừ phần đã nhận sau khi trừ tiền đã hoàn', async () => {
