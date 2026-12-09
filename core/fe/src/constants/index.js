@@ -12,6 +12,7 @@ export const ROUTES = Object.freeze({
   COURSE_SUMMARIES: '/course-summaries',
   COURSE_SUMMARY: '/classes/:id/summary',
   DASHBOARD: '/',
+  WELCOME: '/welcome',
   LOGIN: '/login',
   REGISTER: '/register',
   VERIFY_EMAIL: '/verify-email',
