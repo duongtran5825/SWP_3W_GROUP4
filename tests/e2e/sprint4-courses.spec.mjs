@@ -10,7 +10,7 @@ import {
   newPage,
   openResults,
   viewerToken,
-} from './helpers/sprint4-khai.mjs';
+} from './helpers/sprint4-summaries.mjs';
 let f;
 test.beforeEach(async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'Nghiệm thu tổng kết trên desktop');

@@ -8,7 +8,7 @@ export default defineConfig({
     'ui-refinement.spec.mjs',
     'class-booking-flow.spec.mjs',
     'sepay-online.spec.mjs',
-    'sprint3-khoi.spec.mjs',
+    'sprint3-schedule.spec.mjs',
   ],
   outputDir: '../../test-results/ui-refinement',
   reporter: [
