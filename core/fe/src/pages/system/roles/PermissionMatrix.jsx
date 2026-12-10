@@ -10,12 +10,26 @@ const CATEGORIES = [
 ];
 
 const MODULE_CATEGORY = {
-  schedule: 'schedule', class: 'schedule', attendance: 'schedule', subject: 'schedule',
-  room: 'schedule', coach_profile: 'schedule', member_profile: 'schedule',
-  course_summary: 'schedule', course_rating: 'schedule',
-  member: 'member', membership: 'member', membership_plan: 'member',
-  payment: 'finance', invoice: 'finance', report: 'finance',
-  dashboard: 'system', user: 'system', role: 'system', setting: 'system', audit: 'system',
+  schedule: 'schedule',
+  class: 'schedule',
+  attendance: 'schedule',
+  subject: 'schedule',
+  room: 'schedule',
+  coach_profile: 'schedule',
+  member_profile: 'schedule',
+  course_summary: 'schedule',
+  course_rating: 'schedule',
+  member: 'member',
+  membership: 'member',
+  membership_plan: 'member',
+  payment: 'finance',
+  invoice: 'finance',
+  report: 'finance',
+  dashboard: 'system',
+  user: 'system',
+  role: 'system',
+  setting: 'system',
+  audit: 'system',
 };
 
 function getActionRank(action = '') {
@@ -32,14 +46,21 @@ function CategoryHeader({ cat, selected, disabled, onToggleCat }) {
   const allChecked = allCodes.length > 0 && count === allCodes.length;
 
   return (
-    <Flex align="center" justify="space-between" style={{ width: '100%', paddingRight: 12 }} onClick={(e) => e.stopPropagation()}>
+    <Flex
+      align="center"
+      justify="space-between"
+      style={{ width: '100%', paddingRight: 12 }}
+      onClick={(e) => e.stopPropagation()}
+    >
       <Checkbox
         disabled={disabled}
         checked={allChecked}
         indeterminate={count > 0 && !allChecked}
         onChange={(e) => onToggleCat(cat, e.target.checked)}
       >
-        <Typography.Text strong style={{ fontSize: 15 }}>{cat.label}</Typography.Text>
+        <Typography.Text strong style={{ fontSize: 15 }}>
+          {cat.label}
+        </Typography.Text>
       </Checkbox>
       <Tag color={count > 0 ? 'blue' : 'default'} style={{ borderRadius: 12, fontWeight: 500 }}>
         {count}/{allCodes.length} quyền
@@ -96,7 +117,9 @@ export function PermissionMatrix({ groups, value = [], onChange, disabled = fals
     const catMap = Object.fromEntries(CATEGORIES.map((c) => [c.key, { ...c, modules: [] }]));
     for (const g of groups) {
       const catKey = MODULE_CATEGORY[g.module] || 'system';
-      const sortedPerms = [...g.permissions].sort((a, b) => getActionRank(a.action) - getActionRank(b.action));
+      const sortedPerms = [...g.permissions].sort(
+        (a, b) => getActionRank(a.action) - getActionRank(b.action),
+      );
       catMap[catKey].modules.push({ ...g, permissions: sortedPerms });
     }
     return CATEGORIES.map((c) => catMap[c.key]).filter((c) => c.modules.length > 0);
@@ -120,13 +143,16 @@ export function PermissionMatrix({ groups, value = [], onChange, disabled = fals
 
   const toggleOne = (code, checked) => {
     const next = new Set(selected);
-    if (checked) next.add(code); else next.delete(code);
+    if (checked) next.add(code);
+    else next.delete(code);
     updateSelected(next);
   };
 
   const collapseItems = categorized.map((cat) => ({
     key: cat.key,
-    label: <CategoryHeader cat={cat} selected={selected} disabled={disabled} onToggleCat={toggleCat} />,
+    label: (
+      <CategoryHeader cat={cat} selected={selected} disabled={disabled} onToggleCat={toggleCat} />
+    ),
     children: (
       <Flex vertical gap={SPACING.XS}>
         {cat.modules.map((group) => (

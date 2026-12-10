@@ -13,7 +13,9 @@ import {
 import { PermissionMatrix } from './PermissionMatrix';
 
 const MODAL_WIDTH = 900;
-const MODAL_STYLES = { body: { maxHeight: 'calc(100vh - 220px)', overflowY: 'auto', paddingRight: 8 } };
+const MODAL_STYLES = {
+  body: { maxHeight: 'calc(100vh - 220px)', overflowY: 'auto', paddingRight: 8 },
+};
 const CODE_PATTERN = /^[A-Z][A-Z0-9_]{2,49}$/;
 
 const normalizePayload = ({ code, name, description, permissionCodes = [] }, isEdit) => {
