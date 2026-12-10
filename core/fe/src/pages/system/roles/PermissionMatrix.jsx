@@ -1,64 +1,179 @@
-import { Card, Checkbox, Flex, Typography } from 'antd';
+import { Card, Checkbox, Collapse, Flex, Tag, Typography } from 'antd';
+import { useMemo } from 'react';
 import { SPACING } from '@/theme/theme';
 
+const CATEGORIES = [
+  { key: 'schedule', label: 'Lịch tập' },
+  { key: 'member', label: 'Học viên' },
+  { key: 'finance', label: 'Tài chính' },
+  { key: 'system', label: 'Hệ thống' },
+];
+
+const MODULE_CATEGORY = {
+  schedule: 'schedule',
+  class: 'schedule',
+  attendance: 'schedule',
+  subject: 'schedule',
+  room: 'schedule',
+  coach_profile: 'schedule',
+  member_profile: 'schedule',
+  course_summary: 'schedule',
+  course_rating: 'schedule',
+  member: 'member',
+  membership: 'member',
+  membership_plan: 'member',
+  payment: 'finance',
+  invoice: 'finance',
+  report: 'finance',
+  dashboard: 'system',
+  user: 'system',
+  role: 'system',
+  setting: 'system',
+  audit: 'system',
+};
+
+function getActionRank(action = '') {
+  if (/^(read|view|export)/i.test(action)) return 10;
+  if (/^(create|add|register|purchase|checkout|enroll|check_in|record)/i.test(action)) return 20;
+  if (/^(update|edit|manage|freeze|unblock|reconcile)/i.test(action)) return 30;
+  if (/^(delete|cancel|refund|moderate|reopen)/i.test(action)) return 40;
+  return 25;
+}
+
+function CategoryHeader({ cat, selected, disabled, onToggleCat }) {
+  const allCodes = cat.modules.flatMap((m) => m.permissions.map((p) => p.code));
+  const count = allCodes.filter((c) => selected.has(c)).length;
+  const allChecked = allCodes.length > 0 && count === allCodes.length;
+
+  return (
+    <Flex
+      align="center"
+      justify="space-between"
+      style={{ width: '100%', paddingRight: 12 }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <Checkbox
+        disabled={disabled}
+        checked={allChecked}
+        indeterminate={count > 0 && !allChecked}
+        onChange={(e) => onToggleCat(cat, e.target.checked)}
+      >
+        <Typography.Text strong style={{ fontSize: 15 }}>
+          {cat.label}
+        </Typography.Text>
+      </Checkbox>
+      <Tag color={count > 0 ? 'blue' : 'default'} style={{ borderRadius: 12, fontWeight: 500 }}>
+        {count}/{allCodes.length} quyền
+      </Tag>
+    </Flex>
+  );
+}
+
+function ModuleCard({ group, selected, disabled, onToggleModule, onToggleOne }) {
+  const codes = group.permissions.map((p) => p.code);
+  const checkedCount = codes.filter((c) => selected.has(c)).length;
+  const allChecked = codes.length > 0 && checkedCount === codes.length;
+
+  return (
+    <Card
+      key={group.module}
+      size="small"
+      style={{ marginBottom: SPACING.SM }}
+      title={
+        <Checkbox
+          disabled={disabled}
+          checked={allChecked}
+          indeterminate={checkedCount > 0 && !allChecked}
+          onChange={(e) => onToggleModule(group, e.target.checked)}
+        >
+          <Typography.Text strong>{group.moduleLabel}</Typography.Text>
+        </Checkbox>
+      }
+    >
+      <Flex wrap gap={SPACING.MD}>
+        {group.permissions.map((p) => (
+          <Checkbox
+            key={p.code}
+            disabled={disabled}
+            checked={selected.has(p.code)}
+            onChange={(e) => onToggleOne(p.code, e.target.checked)}
+          >
+            {p.label}
+          </Checkbox>
+        ))}
+      </Flex>
+    </Card>
+  );
+}
+
 /**
- * Ma tran phan quyen: moi module mot the, checkbox tung action + "chon tat ca".
- * Controlled: value = mang permission code, onChange(nextCodes).
- * @param {{ groups: { module: string, moduleLabel: string, permissions: { code: string, label: string }[] }[], value: string[], onChange: (codes: string[]) => void, disabled?: boolean }} props
+ * Ma trận phân quyền theo nhóm menu thu gọn (Lịch tập -> Học viên -> Tài chính -> Hệ thống).
+ * @param {{ groups: object[], value?: string[], onChange?: (codes: string[]) => void, disabled?: boolean }} props
  */
 export function PermissionMatrix({ groups, value = [], onChange, disabled = false }) {
-  const selected = new Set(value);
+  const selected = useMemo(() => new Set(value), [value]);
+
+  const categorized = useMemo(() => {
+    const catMap = Object.fromEntries(CATEGORIES.map((c) => [c.key, { ...c, modules: [] }]));
+    for (const g of groups) {
+      const catKey = MODULE_CATEGORY[g.module] || 'system';
+      const sortedPerms = [...g.permissions].sort(
+        (a, b) => getActionRank(a.action) - getActionRank(b.action),
+      );
+      catMap[catKey].modules.push({ ...g, permissions: sortedPerms });
+    }
+    return CATEGORIES.map((c) => catMap[c.key]).filter((c) => c.modules.length > 0);
+  }, [groups]);
+
+  const updateSelected = (nextSet) => onChange?.([...nextSet]);
+
+  const toggleCat = (cat, checked) => {
+    const codes = cat.modules.flatMap((m) => m.permissions.map((p) => p.code));
+    const next = new Set(selected);
+    codes.forEach((c) => (checked ? next.add(c) : next.delete(c)));
+    updateSelected(next);
+  };
 
   const toggleModule = (group, checked) => {
     const codes = group.permissions.map((p) => p.code);
     const next = new Set(selected);
-    codes.forEach((code) => (checked ? next.add(code) : next.delete(code)));
-    onChange([...next]);
+    codes.forEach((c) => (checked ? next.add(c) : next.delete(c)));
+    updateSelected(next);
   };
 
   const toggleOne = (code, checked) => {
     const next = new Set(selected);
     if (checked) next.add(code);
     else next.delete(code);
-    onChange([...next]);
+    updateSelected(next);
   };
 
-  return (
-    <Flex vertical gap={SPACING.SM}>
-      {groups.map((group) => {
-        const codes = group.permissions.map((p) => p.code);
-        const checkedCount = codes.filter((code) => selected.has(code)).length;
-        const allChecked = checkedCount === codes.length;
-        return (
-          <Card
+  const collapseItems = categorized.map((cat) => ({
+    key: cat.key,
+    label: (
+      <CategoryHeader cat={cat} selected={selected} disabled={disabled} onToggleCat={toggleCat} />
+    ),
+    children: (
+      <Flex vertical gap={SPACING.XS}>
+        {cat.modules.map((group) => (
+          <ModuleCard
             key={group.module}
-            size="small"
-            title={
-              <Checkbox
-                disabled={disabled}
-                checked={allChecked}
-                indeterminate={checkedCount > 0 && !allChecked}
-                onChange={(e) => toggleModule(group, e.target.checked)}
-              >
-                <Typography.Text strong>{group.moduleLabel}</Typography.Text>
-              </Checkbox>
-            }
-          >
-            <Flex wrap gap={SPACING.MD}>
-              {group.permissions.map((permission) => (
-                <Checkbox
-                  key={permission.code}
-                  disabled={disabled}
-                  checked={selected.has(permission.code)}
-                  onChange={(e) => toggleOne(permission.code, e.target.checked)}
-                >
-                  {permission.label}
-                </Checkbox>
-              ))}
-            </Flex>
-          </Card>
-        );
-      })}
-    </Flex>
+            group={group}
+            selected={selected}
+            disabled={disabled}
+            onToggleModule={toggleModule}
+            onToggleOne={toggleOne}
+          />
+        ))}
+      </Flex>
+    ),
+  }));
+
+  return (
+    <Collapse
+      defaultActiveKey={CATEGORIES.map((c) => c.key)}
+      items={collapseItems}
+      className="scms-permission-collapse"
+    />
   );
 }
