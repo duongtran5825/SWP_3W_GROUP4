@@ -81,7 +81,7 @@
 | GET | `/reports/export` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/members` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/members/export` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
-| GET | `/reports/revenue` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
+| GET | `/reports/revenue` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/roles` | ROLE_READ | `core/be/src/modules/role/role.routes.js` |
 | GET | `/roles/:id` | ROLE_READ | `core/be/src/modules/role/role.routes.js` |
 | GET | `/room-types` | ROOM_READ, CLASS_CREATE, CLASS_UPDATE, MEMBERSHIP_PLAN_CREATE, MEMBERSHIP_PLAN_UPDATE, ATTENDANCE_CHECK_IN | `core/be/src/modules/room-type/room-type.routes.js` |

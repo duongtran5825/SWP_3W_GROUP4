@@ -18,7 +18,7 @@ Bộ tài liệu được viết mới theo mã nguồn hiện tại, phục v�
 | Sprint 1–4 | [Task Sprint 1](ke-hoach/SWP391_TaskSheet_Sprint1.xlsx) · [Sprint 2](ke-hoach/SWP391_TaskSheet_Sprint2.xlsx) · [Sprint 3](ke-hoach/SWP391_TaskSheet_Sprint3.xlsx) · [Sprint 4](ke-hoach/SWP391_TaskSheet_Sprint4.xlsx) |
 | Phân công | [Phân chia UC](ke-hoach/SWP391_UCP_Sprint_Role_Split.xlsx) · [Đối chiếu task và Git](ke-hoach/SWP391_DoiChieuTaskGit.xlsx) |
 | Kiểm thử | [Test case](kiem-thu/SWP391_TestCase.xlsx) · [Quy ước ghi kết quả](huong-dan/viet-test-case.md) |
-| Chạy local | [Khởi động](huong-dan/onboarding.md) · [Dữ liệu demo](huong-dan/refresh-course-data.md) |
+| Chạy local | [Khởi động](huong-dan/onboarding.md) · [Dữ liệu demo khóa học](huong-dan/refresh-course-data.md) · [Hồ sơ, kết quả và doanh thu demo](huong-dan/du-lieu-demo-ho-so-khoa-hoc-doanh-thu.md) |
 | Kỹ thuật | [Cấu trúc](huong-dan/cau-truc-du-an.md) · [Phân quyền](huong-dan/rbac-dong.md) · [API](huong-dan/api-convention.md) |
 
 Sơ đồ được dựng bằng **PlantUML + Graphviz**, có nguồn `.puml` và bản SVG/PNG. Toàn bộ chữ bên trong sơ đồ dùng tiếng Anh: UML Use Case/Activity/State và ERD Information Engineering (Crow's Foot). Báo cáo chọn trang ngang hoặc dọc theo tỷ lệ hình. Các sơ đồ miền tập trung vào những FK được nêu trong chú giải; ERD vật lý đầy đủ giữ tất cả FK trong schema.

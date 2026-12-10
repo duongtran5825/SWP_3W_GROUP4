@@ -9,7 +9,7 @@ import { RoleChangeSelect } from './RoleChangeSelect';
 
 /**
  * Cot cho bang tai khoan.
- * @param {{ can: (p: string) => boolean, currentUserId: number, roleOptions: { value: number, label: string }[], onChangeRole: (user, roleId) => void, onToggleStatus: (user) => void }} handlers
+ * @param {{ can: (p: string) => boolean, currentUserId: number, roleOptions: { value: number, label: string }[], onChangeRole: (user, roleId) => void, onToggleStatus: (user) => void, onEditSubjects: (user) => void }} handlers
  */
 export const getUserColumns = ({
   can,
@@ -40,7 +40,12 @@ export const getUserColumns = ({
         <Space wrap size={4}>
           {user.subjects.length ? user.subjects.map((s) => <Tag key={s.id}>{s.name}</Tag>) : '—'}
           {can(PERMISSIONS.USER_UPDATE) && (
-            <Button size="small" type="link" onClick={() => onEditSubjects(user)}>
+            <Button
+              size="small"
+              type="link"
+              aria-label={`Sửa chuyên môn của ${user.fullName}`}
+              onClick={() => onEditSubjects(user)}
+            >
               Sửa
             </Button>
           )}

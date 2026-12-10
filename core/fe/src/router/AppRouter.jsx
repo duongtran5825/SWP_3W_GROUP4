@@ -6,8 +6,10 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
+import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage';
 import { ForbiddenPage } from '@/pages/errors/ForbiddenPage';
 import { NotFoundPage } from '@/pages/errors/NotFoundPage';
+import { WelcomePage } from '@/pages/welcome/WelcomePage';
 import { PermissionRoute } from './PermissionRoute';
 import { ProtectedRoute } from './ProtectedRoute';
 import { routeRegistry } from './routeRegistry';
@@ -29,6 +31,7 @@ const router = createBrowserRouter([
       { path: ROUTES.REGISTER, element: <RegisterPage /> },
       { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
       { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
+      { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
     ],
   },
   {
@@ -40,6 +43,9 @@ const router = createBrowserRouter([
       },
     ],
   },
+  // Trang giới thiệu công khai: nằm ngoài AuthLayout/ProtectedRoute nên ai cũng xem được.
+  { path: ROUTES.WELCOME, element: <WelcomePage /> },
+  { path: ROUTES.WELCOME_LEGACY, element: <WelcomePage /> },
   { path: '*', element: <NotFoundPage /> },
 ]);
 

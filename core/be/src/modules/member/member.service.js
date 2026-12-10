@@ -4,6 +4,7 @@ import { recordAudit } from '../../common/utils/audit.js';
 import { hashPassword } from '../../common/utils/password.js';
 import { prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
+import { verifiedEmailChange } from '../auth/email-token.service.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
 
 /**
@@ -98,10 +99,11 @@ export const update = async (id, data, actor) => {
 
   await ensureUniqueContacts(data, id);
 
-  const emailChanged = data.email !== undefined && data.email !== oldMember.email;
+  const { email, ...fields } = data;
+  const emailChanged = email !== undefined && email !== oldMember.email;
   const member = await prisma.user.update({
     where: { id },
-    data: { ...data, ...(emailChanged && { emailVerifiedAt: data.email ? new Date() : null }) },
+    data: { ...fields, ...(emailChanged && verifiedEmailChange(email, new Date())) },
     include: USER_WITH_ROLE,
   });
 

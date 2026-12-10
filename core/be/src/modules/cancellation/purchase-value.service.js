@@ -93,6 +93,12 @@ export const periodValue = async (db, period, now = new Date()) => {
 /** Giá trị chưa dùng của khóa học: theo buổi chưa diễn ra trên số buổi đã mua. */
 export const enrollmentValue = async (db, enrollment, now = new Date()) => {
   const invoice = await db.invoice.findUniqueOrThrow({ where: { id: enrollment.invoiceId } });
+  if (
+    invoice.status !== Enums.InvoiceStatus.PAID ||
+    invoice.userId !== enrollment.memberId ||
+    invoice.classId !== enrollment.classId
+  )
+    throw ApiError.businessRule('Đăng ký không có hóa đơn đã thanh toán hợp lệ cho khóa học này');
   const paid = await paidValue(db, invoice);
   const sessionCount = invoice.sessionCount ?? 0;
   const unheld = futureSessions(enrollment.gymClass.sessions, now).length;

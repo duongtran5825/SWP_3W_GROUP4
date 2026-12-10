@@ -38,3 +38,12 @@ export const updateUserStatusSchema = {
 export const assignUserRoleSchema = {
   body: z.object({ roleId: z.number().int().positive() }),
 };
+
+export const coachSubjectsSchema = {
+  params: idParam,
+  body: z
+    .object({
+      subjectIds: z.array(z.number().int().positive()).transform((ids) => [...new Set(ids)]),
+    })
+    .strict(),
+};

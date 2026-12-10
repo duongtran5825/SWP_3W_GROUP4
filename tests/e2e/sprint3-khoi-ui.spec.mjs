@@ -155,7 +155,7 @@ test('UI-F1: tổng quan, menu gọn và cấu hình dùng Tabs ở desktop/mobi
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await admin(page);
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByText('Hội viên hoạt động', { exact: true })).toBeVisible();
   await expect(page.getByText('Phiếu đối soát đang mở', { exact: true })).toBeVisible();
   await page.goto('/system/settings');

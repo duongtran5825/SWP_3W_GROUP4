@@ -5,10 +5,21 @@ const mocks = vi.hoisted(() => ({
   findUniqueOrThrow: vi.fn(),
   userUpdate: vi.fn(),
   auditCreate: vi.fn(),
+  profile: vi.fn(),
+  lockAccount: vi.fn(),
+  deleteTokens: vi.fn(),
+  getPendingEmail: vi.fn(),
+  prepareEmailChange: vi.fn(),
+  deliverEmailChange: vi.fn(),
 }));
 
 vi.mock('../../config/db.js', () => ({
+  Enums: {
+    EnrollmentStatus: { BOOKED: 'BOOKED' },
+    EmailTokenPurpose: { CHANGE_EMAIL: 'CHANGE_EMAIL' },
+  },
   prisma: {
+    user: { findUniqueOrThrow: mocks.profile },
     $transaction: (callback) =>
       callback({
         user: {
@@ -16,22 +27,25 @@ vi.mock('../../config/db.js', () => ({
           update: mocks.userUpdate,
         },
         auditLog: { create: mocks.auditCreate },
+        emailVerificationToken: { deleteMany: mocks.deleteTokens },
       }),
   },
 }));
 vi.mock('../../common/utils/account-contacts.js', () => ({
   ensureUniqueContacts: mocks.ensureUniqueContacts,
 }));
+vi.mock('../auth/email-token.service.js', () => ({ lockEmailAccount: mocks.lockAccount }));
+vi.mock('../auth/email-verification.service.js', () => ({
+  getPendingEmail: mocks.getPendingEmail,
+  prepareEmailChange: mocks.prepareEmailChange,
+  deliverEmailChange: mocks.deliverEmailChange,
+}));
 
 const { updateOwn } = await import('./member-own.service.js');
 
 describe('memberOwnService.updateOwn', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('cập nhật hồ sơ chính chủ, ghi audit log before/after và ẩn passwordHash', async () => {
-    mocks.ensureUniqueContacts.mockResolvedValue();
+    vi.resetAllMocks();
     mocks.findUniqueOrThrow.mockResolvedValue({
       fullName: 'Tên Cũ',
       email: 'old@example.com',
@@ -40,16 +54,26 @@ describe('memberOwnService.updateOwn', () => {
     mocks.userUpdate.mockResolvedValue({
       id: 7,
       fullName: 'Tên Mới',
-      email: 'new@example.com',
+      email: 'old@example.com',
       phone: '0902222222',
-      status: 'ACTIVE',
-      passwordHash: 'secret',
-      tokenVersion: 0,
-      roleId: 4,
-      role: { id: 4, code: 'MEMBER', name: 'Hội viên', isDefault: true },
     });
-    mocks.auditCreate.mockResolvedValue({ id: 1 });
+    mocks.profile.mockResolvedValue({
+      id: 7,
+      fullName: 'Tên Mới',
+      email: 'old@example.com',
+      phone: '0902222222',
+      _count: { classEnrollments: 2 },
+      passwordHash: 'test-hash',
+      tokenVersion: 0,
+    });
+    mocks.getPendingEmail.mockResolvedValue(null);
+  });
 
+  it('giữ email gốc, trả email chờ và gửi xác nhận sau khi lưu hồ sơ', async () => {
+    const request = { email: 'new@example.com' };
+    mocks.prepareEmailChange.mockResolvedValue(request);
+    mocks.getPendingEmail.mockResolvedValue(request.email);
+    mocks.deliverEmailChange.mockResolvedValue(true);
     const result = await updateOwn(
       { id: 7 },
       { fullName: 'Tên Mới', phone: '0902222222', email: 'new@example.com' },
@@ -60,11 +84,12 @@ describe('memberOwnService.updateOwn', () => {
       7,
       expect.any(Object),
     );
-    expect(mocks.userUpdate).toHaveBeenCalledWith({
-      where: { id: 7 },
-      data: { fullName: 'Tên Mới', phone: '0902222222', email: 'new@example.com' },
-      include: { role: { select: { id: true, code: true, name: true, isDefault: true } } },
-    });
+    expect(mocks.userUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 7 },
+        data: { fullName: 'Tên Mới', phone: '0902222222' },
+      }),
+    );
     expect(mocks.auditCreate).toHaveBeenCalledWith({
       data: {
         userId: 7,
@@ -73,13 +98,44 @@ describe('memberOwnService.updateOwn', () => {
         entityId: '7',
         meta: {
           before: { fullName: 'Tên Cũ', email: 'old@example.com', phone: '0901111111' },
-          after: { fullName: 'Tên Mới', email: 'new@example.com', phone: '0902222222' },
+          after: { fullName: 'Tên Mới', email: 'old@example.com', phone: '0902222222' },
+          emailChangeRequested: request.email,
         },
       },
     });
-    expect(result.fullName).toBe('Tên Mới');
-    expect(result.email).toBe('new@example.com');
+    expect(mocks.deliverEmailChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 7 }),
+      request,
+    );
+    expect(result).toMatchObject({
+      fullName: 'Tên Mới',
+      email: 'old@example.com',
+      pendingEmail: request.email,
+      registeredCourseCount: 2,
+      emailChangeDeliveryFailed: false,
+    });
     expect(result).not.toHaveProperty('passwordHash');
     expect(result).not.toHaveProperty('tokenVersion');
+  });
+
+  it('chỉ hủy yêu cầu chờ khi gửi lại địa chỉ hiện tại', async () => {
+    await updateOwn({ id: 7 }, { fullName: 'Tên Mới' });
+    expect(mocks.deleteTokens).not.toHaveBeenCalled();
+    await updateOwn({ id: 7 }, { email: 'old@example.com' });
+    expect(mocks.deleteTokens).toHaveBeenCalledWith({
+      where: { userId: 7, purpose: 'CHANGE_EMAIL', usedAt: null },
+    });
+    expect(mocks.deliverEmailChange).not.toHaveBeenCalled();
+  });
+
+  it('báo không gửi được liên kết và giữ địa chỉ gốc nếu mail thất bại', async () => {
+    mocks.prepareEmailChange.mockResolvedValue({ email: 'new@example.com' });
+    mocks.deliverEmailChange.mockResolvedValue(false);
+    const result = await updateOwn({ id: 7 }, { email: 'new@example.com' });
+    expect(result).toMatchObject({
+      email: 'old@example.com',
+      pendingEmail: null,
+      emailChangeDeliveryFailed: true,
+    });
   });
 });

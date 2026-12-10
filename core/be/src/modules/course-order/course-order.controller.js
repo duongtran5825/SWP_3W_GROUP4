@@ -10,13 +10,15 @@ import * as service from './course-order.service.js';
  */
 export const create = async (req, res) => {
   const { memberId, channel, joinWaitlistWhenFull } = req.validated.body;
-  const forMember = Boolean(memberId) && req.permissions.has(P.CLASS_ENROLL_FOR_MEMBER);
-  if (memberId && memberId !== req.user.id && !forMember) throw ApiError.forbidden();
+  const targetMemberId = memberId ?? req.user.id;
+  const forMember = memberId !== undefined && req.permissions.has(P.CLASS_ENROLL_FOR_MEMBER);
+  const forSelf = targetMemberId === req.user.id && req.permissions.has(P.CLASS_ENROLL_SELF);
+  if (!forMember && !forSelf) throw ApiError.forbidden();
   const invoice = await service.createCourseOrder(
     {
       classId: req.validated.params.id,
       joinWaitlistWhenFull,
-      memberId: forMember ? memberId : req.user.id,
+      memberId: targetMemberId,
       channel: forMember ? (channel ?? Enums.InvoiceChannel.COUNTER) : Enums.InvoiceChannel.ONLINE,
     },
     req.user,

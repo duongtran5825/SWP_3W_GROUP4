@@ -83,16 +83,7 @@ export function ProfileEnrolledCourses({ courseSummary, loading }) {
       ) : (
         <Space orientation="vertical" size="small" style={{ width: '100%' }}>
           {items.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 12,
-                paddingBlock: 6,
-              }}
-            >
+            <div key={item.id} className="scms-profile-course-item">
               <Link to={generatePath(ROUTES.OPEN_CLASS_DETAIL, { classId: String(item.id) })}>
                 <Typography.Text strong>{item.name}</Typography.Text>
               </Link>
@@ -138,6 +129,17 @@ export function ProfileForm({ form, profile, mutation }) {
           type="info"
           style={{ marginBottom: 16 }}
           title={`Đang chờ xác nhận email mới: ${profile.pendingEmail}`}
+          action={
+            profile.email && (
+              <Button
+                size="small"
+                loading={mutation.isPending}
+                onClick={() => mutation.mutate({ email: profile.email })}
+              >
+                Hủy yêu cầu
+              </Button>
+            )
+          }
         />
       )}
       <Form
@@ -145,7 +147,10 @@ export function ProfileForm({ form, profile, mutation }) {
         layout="vertical"
         initialValues={profile}
         disabled={mutation.isPending}
-        onFinish={(values) => mutation.mutate(normalizeOwnProfilePayload(values))}
+        onFinish={(values) => {
+          const { email, ...fields } = normalizeOwnProfilePayload(values);
+          mutation.mutate(email === profile.email ? fields : { ...fields, email });
+        }}
       >
         <Row gutter={SPACING.MD}>
           <Col xs={24} md={12}>

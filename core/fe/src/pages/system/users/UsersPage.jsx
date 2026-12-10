@@ -13,6 +13,7 @@ import * as roleService from '@/services/role.service';
 import * as userService from '@/services/user.service';
 import { getApiAvailabilityNotice, shouldRetryApiQuery } from '@/utils/apiAvailability';
 import { UserFilters } from './UserFilters';
+import { CoachSubjectsModal } from './CoachSubjectsModal';
 import { UserFormModal } from './UserFormModal';
 import { useUserLock } from './useUserLock';
 import { getUserColumns } from './UserTableColumns';
@@ -62,6 +63,7 @@ export default function UsersPage() {
   const { user: currentUser } = useAuth();
   const table = useTableQuery();
   const [createOpen, setCreateOpen] = useState(false);
+  const [coach, setCoach] = useState(null);
 
   const usersQuery = useQuery({
     queryKey: [...QUERY_KEYS.USERS, table.params],
@@ -97,6 +99,7 @@ export default function UsersPage() {
         roleOptions,
         onChangeRole: (user, roleId) => changeRole({ user, roleId }),
         onToggleStatus: toggleStatus,
+        onEditSubjects: setCoach,
       }),
     [can, currentUser?.id, roleOptions, changeRole, toggleStatus],
   );
@@ -121,6 +124,7 @@ export default function UsersPage() {
         table={table}
       />
       <UserFormModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      {coach && <CoachSubjectsModal coach={coach} onClose={() => setCoach(null)} />}
     </>
   );
 }

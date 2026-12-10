@@ -1,6 +1,8 @@
+import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Flex, Typography } from 'antd';
+import { Alert, Button, Flex } from 'antd';
 import { Link, useParams } from 'react-router';
+import { PageHeader } from '@/components/common/PageHeader';
 import { PageLoading } from '@/components/common/PageLoading';
 import { QUERY_KEYS, ROUTES } from '@/constants';
 import { getClass } from '@/services/class.service';
@@ -47,12 +49,15 @@ export default function ClassEditorPage() {
   const { classId } = useParams();
   return (
     <Flex vertical gap="large">
-      <div>
-        <Link to={ROUTES.MANAGE_CLASSES}>Quản lý lớp học</Link>
-        <Typography.Title level={2}>
-          {classId ? 'Sửa lớp / đổi lịch' : 'Tạo lớp học'}
-        </Typography.Title>
-      </div>
+      <PageHeader
+        title={classId ? 'Sửa lớp / đổi lịch' : 'Tạo lớp học'}
+        subtitle="Thiết lập thông tin lớp học, bộ môn, phòng tập, huấn luyện viên và lịch buổi học."
+        extra={
+          <Link to={ROUTES.MANAGE_CLASSES}>
+            <Button icon={<ArrowLeftOutlined />}>Quản lý lớp học</Button>
+          </Link>
+        }
+      />
       <EditorContent classId={classId} />
     </Flex>
   );

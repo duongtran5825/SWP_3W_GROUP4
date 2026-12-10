@@ -123,7 +123,18 @@ const canManageClass = (item, context) =>
   context.permissions.has(PERMISSIONS.CLASS_READ_ALL) ||
   (context.permissions.has(PERMISSIONS.SCHEDULE_VIEW_TEACHING) && teaches(item, context.user.id));
 
-/** Lớp không mở chỉ đọc được khi phụ trách, quản lý hoặc đã có đăng ký được phép xử lý. */
+function canViewClassDetail(item, context, enrolled, memberId) {
+  const { user, permissions } = context;
+  if (canManageClass(item, context)) return true;
+  if (enrolled && memberId === user.id && permissions.has(PERMISSIONS.SCHEDULE_VIEW_OWN))
+    return true;
+  if (permissions.has(PERMISSIONS.SCHEDULE_VIEW_TEACHING)) return false;
+  return (
+    permissions.has(PERMISSIONS.CLASS_READ) && (enrolled || item.status === Enums.ClassStatus.OPEN)
+  );
+}
+
+/** Quyền lịch tập cho phép đọc lớp đã đăng ký, kể cả khi lớp đóng đăng ký. */
 export const getById = async (id, context, memberId = context.user.id) => {
   const bookingMemberId = resolveBookingMember(
     memberId === context.user.id ? {} : { memberId },
@@ -134,11 +145,7 @@ export const getById = async (id, context, memberId = context.user.id) => {
   const enrolled = await prisma.classEnrollment.findUnique({
     where: { classId_memberId: { classId: id, memberId: bookingMemberId } },
   });
-  const privileged = canManageClass(item, context);
-  if (context.permissions.has(PERMISSIONS.SCHEDULE_VIEW_TEACHING) && !privileged)
-    throw ApiError.forbidden();
-  if (!privileged && !enrolled && item.status !== Enums.ClassStatus.OPEN)
-    throw ApiError.forbidden();
+  if (!canViewClassDetail(item, context, enrolled, bookingMemberId)) throw ApiError.forbidden();
   const events = await prisma.classEvent.findMany({
     where: { classId: id },
     select: { id: true, kind: true, title: true, message: true, changes: true, createdAt: true },

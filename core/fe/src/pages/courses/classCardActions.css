@@ -1,0 +1,99 @@
+.scms-class-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scms-class-card__enrollment {
+  display: flex;
+  width: 100%;
+}
+
+.scms-class-card__actions > .ant-btn-dangerous {
+  flex: 1 1 auto;
+}
+
+.scms-class-card__detail {
+  display: grid;
+  flex: 1 1 112px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0 12px;
+  color: var(--scms-text);
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-control-radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.scms-class-card__detail:hover {
+  color: var(--scms-blue);
+  border-color: var(--scms-blue-border);
+}
+
+.scms-class-card__booking {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--scms-border-soft);
+}
+
+.scms-class-card__capacity-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--scms-text);
+}
+
+.scms-class-card__capacity-count {
+  color: var(--scms-muted);
+  font-weight: 400;
+}
+
+.scms-class-card__capacity-track {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  background: var(--scms-border);
+  border-radius: 8px;
+}
+
+.scms-class-card__capacity-track > span {
+  display: block;
+  height: 100%;
+  background: var(--scms-action);
+}
+
+.scms-class-card__capacity-track > .scms-class-card__held,
+.scms-class-card__capacity-legend .scms-class-card__held {
+  background: var(--scms-capacity-held);
+}
+
+.scms-class-card__capacity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  color: var(--scms-muted);
+  font-size: 13px;
+}
+
+.scms-class-card__capacity-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scms-class-card__capacity-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--scms-action);
+}

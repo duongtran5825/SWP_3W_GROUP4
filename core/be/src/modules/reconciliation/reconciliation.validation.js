@@ -30,7 +30,7 @@ export const contactSchema = {
     .strict(),
 };
 
-/** Map vào hoá đơn có sẵn, hoặc chọn hội viên + gói để hệ thống tạo/tái sử dụng hoá đơn online. */
+/** Map vào hoá đơn có sẵn, hoặc chọn hội viên + khóa học để lấy hoá đơn online. */
 export const mapSchema = {
   params,
   body: z

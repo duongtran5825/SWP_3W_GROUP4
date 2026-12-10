@@ -13,6 +13,10 @@ import {
   openCase,
   updateCase,
 } from './reconciliation-case.service.js';
+import {
+  assertUnusedBankReference,
+  readUnallocatedTransfer,
+} from './reconciliation-transfer.service.js';
 
 const { ReconciliationStatus: STATUS, ReconciliationReason: REASON } = Enums;
 const TX = { isolationLevel: Enums.TransactionIsolationLevel.ReadCommitted };
@@ -107,7 +111,7 @@ const assertOverpaidAccepted = async (db, kase) => {
     throw ApiError.businessRule('Chấp nhận hoá đơn gốc trước khi dùng phần thừa để gia hạn');
 };
 
-/** Hoá đơn đích: chọn hoá đơn có sẵn, hoặc tạo/tái sử dụng hoá đơn online cho gói đang bán. */
+/** Hoá đơn đích: chọn hoá đơn có sẵn, hoặc tạo/tái sử dụng hoá đơn online cho khóa học. */
 const resolveTargetInvoice = async (tx, { invoiceId, memberId, classId }, actor) =>
   invoiceId ??
   (
@@ -118,19 +122,32 @@ const resolveTargetInvoice = async (tx, { invoiceId, memberId, classId }, actor)
     )
   ).id;
 
+const assertMapTarget = async (tx, invoice) => {
+  if (invoice.channel !== Enums.InvoiceChannel.ONLINE)
+    throw ApiError.conflict('Khoản chuyển khoản chỉ được gán vào hoá đơn online');
+  // Chọn lại khóa để hệ thống xét chỗ theo lịch hiện tại khi hóa đơn cũ đã hủy.
+  if (invoice.classId && invoice.status !== Enums.InvoiceStatus.PENDING)
+    throw ApiError.conflict('Hoá đơn khóa học đã hết hiệu lực. Vui lòng chọn lại đăng ký khóa');
+  const member = await tx.user.findFirst({
+    where: { id: invoice.userId, role: { isDefault: true }, status: Enums.UserStatus.ACTIVE },
+    select: { id: true },
+  });
+  if (!member) throw ApiError.businessRule('Hoá đơn đích phải thuộc hội viên đang hoạt động');
+};
+
 /**
  * UC-PAY-11: gán giao dịch sai mã / tiền về muộn vào hoá đơn của hội viên.
  * @param {number} id phiếu đối soát
- * @param {{ invoiceId?: number, memberId?: number, planId?: number }} body
+ * @param {{ invoiceId?: number, memberId?: number, classId?: number }} body
  */
 export const mapCase = async (id, body, actor) => {
   const out = await prisma.$transaction(async (tx) => {
     const kase = await lockForAction(tx, id, RULES.map);
+    const transfer = await readUnallocatedTransfer(tx, kase.webhookLog);
     const target = await resolveTargetInvoice(tx, body, actor);
     const invoice = await lockPayableInvoice(tx, target);
-    const payload = kase.webhookLog.payload ?? {};
-    const reference = payload.referenceCode ?? kase.webhookLog.providerTransactionId;
-    return settleCase(tx, kase, invoice, { amount: kase.amount, reference, actor, action: 'MAP' });
+    await assertMapTarget(tx, invoice);
+    return settleCase(tx, kase, invoice, { ...transfer, actor, action: 'MAP' });
   }, TX);
   return finish(out, `case:${id}:map`);
 };
@@ -147,9 +164,12 @@ export const confirmCase = async (id, { amount, reference }, actor) => {
         throw ApiError.businessRule(
           'Chỉ xác nhận thủ công cho phiếu báo đã chuyển hoặc chờ chuyển bù',
         );
+      if (item.status === STATUS.REFUND_PENDING)
+        throw ApiError.conflict('Phiếu đang chờ hoàn tiền, không thể xác nhận thanh toán');
       assertContacted(item);
     });
     const invoice = await lockPayableInvoice(tx, kase.invoiceId);
+    await assertUnusedBankReference(tx, reference);
     return settleCase(tx, kase, invoice, { amount, reference, actor, action: 'CONFIRM' });
   }, TX);
   return finish(out, `case:${id}:confirm:${reference}`);

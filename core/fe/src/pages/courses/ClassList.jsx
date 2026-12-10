@@ -1,17 +1,16 @@
+import { PlusOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Space, Typography } from 'antd';
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 import { PERMISSIONS as P } from '@scms/shared';
-import { PageHeader } from '@/components/common/PageHeader';
 import { QUERY_KEYS, ROUTES, TABLE } from '@/constants';
 import { ENROLLMENT_STATUS } from '@/constants/classes';
 import { PermissionGate } from '@/components/common/PermissionGate';
 import { getClassFilters, listClasses } from '@/services/class.service';
 import { ClassListFilters } from './ClassListFilters';
 import { ClassQueryState } from './ClassQueryState';
-import { ManageClassTable } from './ManageClassTable';
-import { OpenClassCards } from './OpenClassCards';
+import { ClassCards } from './ClassCards';
 
 const defaultParams = { page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE };
 const HOLD_REFRESH_MS = 5000;
@@ -41,46 +40,44 @@ function useClassList(management) {
 
 /** Dùng chung cách lọc và phân trang cho danh sách hội viên và quản lý. */
 export function ClassList({ management = false }) {
+  const navigate = useNavigate();
   const { query, filters, onFilter, listProps } = useClassList(management);
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <PageHeader
-        title={management ? 'Quản lý lớp' : 'Lớp đang mở'}
-        subtitle={
-          management
-            ? 'Tạo lớp, điều chỉnh lịch học và theo dõi danh sách học viên.'
-            : 'Khám phá lịch học, học phí và đăng ký vào lớp còn chỗ.'
-        }
-        extra={
-          management && (
+      <div className="scms-class-list-panel">
+        <ClassListFilters
+          management={management}
+          query={filters}
+          params={listProps.params}
+          onFilter={onFilter}
+          extra={
             <PermissionGate permission={P.CLASS_CREATE}>
-              <Link className="scms-sprint-primary-link" to={ROUTES.MANAGE_CLASS_NEW}>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate(ROUTES.MANAGE_CLASS_NEW)}
+              >
                 Tạo lớp
-              </Link>
+              </Button>
             </PermissionGate>
-          )
-        }
-      />
-      <div className="scms-sprint-toolbar">
-        <ClassListFilters management={management} query={filters} onFilter={onFilter} />
-        {query.data?.meta && (
-          <Typography.Text type="secondary">{query.data.meta.total} lớp</Typography.Text>
-        )}
-      </div>
-      {filters.isError && !query.isError && (
-        <Alert
-          type="warning"
-          title="Không tải được bộ môn"
-          action={<Button onClick={() => filters.refetch()}>Thử lại</Button>}
+          }
         />
-      )}
-      <ClassQueryState query={query}>
-        {management ? (
-          <ManageClassTable {...listProps} loading={query.isFetching} />
-        ) : (
-          <OpenClassCards {...listProps} />
+        {query.data?.meta && (
+          <Typography.Text className="scms-class-results" role="status">
+            {query.data.meta.total} lớp học phù hợp
+          </Typography.Text>
         )}
-      </ClassQueryState>
+        {filters.isError && !query.isError && (
+          <Alert
+            type="warning"
+            title="Không tải được bộ môn"
+            action={<Button onClick={() => filters.refetch()}>Thử lại</Button>}
+          />
+        )}
+        <ClassQueryState query={query}>
+          <ClassCards {...listProps} management={management} asOf={query.dataUpdatedAt} />
+        </ClassQueryState>
+      </div>
     </Space>
   );
 }

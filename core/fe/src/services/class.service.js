@@ -18,11 +18,33 @@ export const getClassRoster = (classId) => http.get(`${BASE}/${classId}/roster`)
 export const cancelClass = (classId) => http.delete(`${BASE}/${classId}`);
 
 /** Yêu cầu tạo hóa đơn khóa học, có thể vào hàng chờ khi server báo hết chỗ. */
-export const createCourseOrder = (classId, joinWaitlistWhenFull) =>
-  http.post(`${BASE}/${classId}/orders`, { joinWaitlistWhenFull });
+export const createCourseOrder = (classId, joinWaitlistWhenFull, memberId) =>
+  http.post(`${BASE}/${classId}/orders`, { joinWaitlistWhenFull, memberId });
 
 /** Đăng ký trực tiếp một lớp miễn phí. */
 export const enrollFreeClass = (classId) => http.post(`${BASE}/${classId}/enrollments/me`);
+
+/** Đăng ký lớp miễn phí hộ hội viên. */
+export const enrollClassForMember = (classId, memberId) =>
+  http.post(`${BASE}/${classId}/enrollments`, { memberId });
+
+/** Hủy đăng ký miễn phí hoặc giải phóng chỗ giữ chưa thanh toán. */
+export const cancelClassForMember = (classId, memberId) =>
+  http.delete(`${BASE}/${classId}/enrollments/${memberId}`);
+
+/** Hủy đăng ký hoặc chỗ giữ của tài khoản đang đăng nhập. */
+export const cancelOwnEnrollment = (classId) => http.delete(`${BASE}/${classId}/enrollments/me`);
+
+/** Lấy danh sách các lớp hội viên đã đăng ký, kèm điều kiện hủy. */
+export const listMemberClasses = (memberId) => http.get(`/members/${memberId}/enrollments`);
+
+/** Xem tiền hoàn trước khi hủy hộ khóa đã thanh toán. */
+export const previewPaidEnrollmentCancellation = (enrollmentId) =>
+  http.get(`/enrollments/${enrollmentId}/cancel-preview`);
+
+/** Hủy hộ khóa đã thanh toán và lưu lý do. */
+export const cancelPaidEnrollment = (enrollmentId, reason) =>
+  http.post(`/enrollments/${enrollmentId}/cancel`, { reason });
 
 /** Tham gia hàng chờ lớp miễn phí qua endpoint hàng chờ. */
 export const joinClassWaitlist = (classId) => http.post(`${BASE}/${classId}/waitlist/me`);

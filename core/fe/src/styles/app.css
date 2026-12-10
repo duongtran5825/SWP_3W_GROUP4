@@ -695,7 +695,7 @@ body {
 }
 
 .scms-page-header {
-  margin-bottom: 30px !important;
+  margin-bottom: var(--scms-page-heading-space, 30px) !important;
 }
 .scms-page-header__copy {
   display: flex;
