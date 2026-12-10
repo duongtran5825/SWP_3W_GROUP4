@@ -30,7 +30,9 @@ describe('authService.login failure cases', () => {
     mocks.findFirst.mockResolvedValue(null);
     mocks.loginKey.mockReturnValue('hashed-identifier');
 
-    await expect(login({ email: 'unknown@example.com', password: 'bad-password' })).rejects.toMatchObject({
+    await expect(
+      login({ email: 'unknown@example.com', password: 'bad-password' }),
+    ).rejects.toMatchObject({
       message: 'Email, số điện thoại hoặc mật khẩu không đúng',
     });
 
@@ -43,7 +45,9 @@ describe('authService.login failure cases', () => {
     mocks.comparePassword.mockResolvedValue(true);
     mocks.loginKey.mockReturnValue('account-key');
 
-    await expect(login({ email: 'locked@example.com', password: 'correct-password' })).rejects.toMatchObject({
+    await expect(
+      login({ email: 'locked@example.com', password: 'correct-password' }),
+    ).rejects.toMatchObject({
       message: 'Tài khoản đã bị khoá',
     });
 

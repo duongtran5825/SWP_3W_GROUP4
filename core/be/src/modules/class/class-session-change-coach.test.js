@@ -22,16 +22,24 @@ vi.mock('./class-reschedule-policy.service.js', () => ({
   assertRescheduleNotice: vi.fn(),
   assertRescheduleMembers: vi.fn(),
 }));
-vi.mock('../cancellation/center-cancel.service.js', () => ({ compensateSessionCancelled: vi.fn() }));
+vi.mock('../cancellation/center-cancel.service.js', () => ({
+  compensateSessionCancelled: vi.fn(),
+}));
 vi.mock('../../common/utils/schedule-transaction.js', () => ({
   withScheduleTransaction: mocks.transaction,
   writeScheduleAudit: mocks.writeScheduleAudit,
 }));
-vi.mock('./session-resource.service.js', () => ({ assertSessionResources: mocks.assertSessionResources }));
+vi.mock('./session-resource.service.js', () => ({
+  assertSessionResources: mocks.assertSessionResources,
+}));
 vi.mock('./class-event.service.js', () => ({ queueClassEvent: mocks.queueClassEvent }));
 vi.mock('./class-exception.service.js', () => ({ refreshCancellationExceptions: vi.fn() }));
-vi.mock('../notification/notification.service.js', () => ({ createForUsers: mocks.createForUsers }));
-vi.mock('../operating-frame/operating-frame.service.js', () => ({ assertSessionWithinFrames: vi.fn() }));
+vi.mock('../notification/notification.service.js', () => ({
+  createForUsers: mocks.createForUsers,
+}));
+vi.mock('../operating-frame/operating-frame.service.js', () => ({
+  assertSessionWithinFrames: vi.fn(),
+}));
 vi.mock('./class-schedule.service.js', () => ({
   assertCoachTeachesSubject: mocks.assertCoachTeachesSubject,
   COACH_WITH_SUBJECTS: {},
@@ -56,10 +64,12 @@ describe('changeCoach', () => {
       gymClass: { findUnique: vi.fn().mockResolvedValue(gymClass), update: vi.fn() },
       user: { findFirst: vi.fn().mockResolvedValue({ id: 30, fullName: 'HLV Mới' }) },
       classSession: {
-        findMany: vi.fn().mockResolvedValue([
-          { ...selectedSession, id: 101, startAt: new Date('2026-12-10T03:00:00.000Z') },
-          selectedSession,
-        ]),
+        findMany: vi
+          .fn()
+          .mockResolvedValue([
+            { ...selectedSession, id: 101, startAt: new Date('2026-12-10T03:00:00.000Z') },
+            selectedSession,
+          ]),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
     };

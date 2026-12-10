@@ -9,7 +9,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../config/db.js', () => ({
   Enums: {
-    WaitlistStatus: { WAITING: 'WAITING', OFFERED: 'OFFERED', EXPIRED: 'EXPIRED', CANCELLED: 'CANCELLED' },
+    WaitlistStatus: {
+      WAITING: 'WAITING',
+      OFFERED: 'OFFERED',
+      EXPIRED: 'EXPIRED',
+      CANCELLED: 'CANCELLED',
+    },
     ClassStatus: { OPEN: 'OPEN' },
     NotificationKind: { WAITLIST_OFFER: 'WAITLIST_OFFER' },
   },
@@ -23,7 +28,9 @@ vi.mock('../../common/utils/schedule-transaction.js', () => ({
 }));
 vi.mock('../../config/logger.js', () => ({ logger: { error: vi.fn() } }));
 vi.mock('../setting/setting.service.js', () => ({ getValue: mocks.getValue }));
-vi.mock('../notification/notification.service.js', () => ({ createForUsers: mocks.createForUsers }));
+vi.mock('../notification/notification.service.js', () => ({
+  createForUsers: mocks.createForUsers,
+}));
 
 const { promoteWaitlist } = await import('./class-waitlist.service.js');
 
@@ -48,7 +55,10 @@ describe('promoteWaitlist', () => {
       registrationEndAt: new Date('2026-12-12T12:00:00.000Z'),
       _count: { enrollments: 0 },
     };
-    const waiting = [{ id: 1, memberId: 11 }, { id: 2, memberId: 12 }];
+    const waiting = [
+      { id: 1, memberId: 11 },
+      { id: 2, memberId: 12 },
+    ];
     const db = {
       classWaitlist: {
         updateMany: vi.fn().mockResolvedValue({ count: 0 }),

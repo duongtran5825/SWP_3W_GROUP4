@@ -32,7 +32,9 @@ describe('checkCounterIdentity', () => {
       checkCounterIdentity({ phone: '0901234567' }, new Set([PERMISSIONS.MEMBER_READ])),
     ).rejects.toMatchObject({
       message: 'Đã có hồ sơ dùng email hoặc số điện thoại này',
-      details: { duplicates: [{ id: 4, fullName: 'A Member', status: 'ACTIVE', phone: '*******567' }] },
+      details: {
+        duplicates: [{ id: 4, fullName: 'A Member', status: 'ACTIVE', phone: '*******567' }],
+      },
     });
   });
 });

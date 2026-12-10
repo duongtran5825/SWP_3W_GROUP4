@@ -8,12 +8,12 @@ export default defineConfig({
     'ui-refinement.spec.mjs',
     'class-booking-flow.spec.mjs',
     'sepay-online.spec.mjs',
-    'sprint3-khoi.spec.mjs',
+    'sprint3-features.spec.mjs',
   ],
   outputDir: '../../test-results/ui-refinement',
   reporter: [
     ['list'],
-    ['json', { outputFile: process.cwd() + '/.cache/ui-khai/refinement-results.json' }],
+    ['json', { outputFile: process.cwd() + '/.cache/ui-refinement/refinement-results.json' }],
   ],
   projects: [
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 1000 } } },

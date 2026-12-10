@@ -11,7 +11,9 @@ vi.mock('../../config/db.js', () => ({
   },
 }));
 vi.mock('../setting/setting.service.js', () => ({ getValue: mocks.getValue }));
-vi.mock('../notification/notification.service.js', () => ({ createForUsers: mocks.createForUsers }));
+vi.mock('../notification/notification.service.js', () => ({
+  createForUsers: mocks.createForUsers,
+}));
 vi.mock('../../common/utils/schedule-transaction.js', () => ({
   withScheduleTransaction: vi.fn(),
   writeScheduleAudit: vi.fn(),
@@ -25,12 +27,13 @@ describe('refreshNoShowBlock', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.getValue.mockImplementation(async (key) =>
-      ({
-        [SETTING_KEYS.CLASS_NO_SHOW_LIMIT]: 3,
-        [SETTING_KEYS.CLASS_NO_SHOW_WINDOW_DAYS]: 30,
-        [SETTING_KEYS.CLASS_NO_SHOW_BLOCK_DAYS]: 7,
-      })[key],
+    mocks.getValue.mockImplementation(
+      async (key) =>
+        ({
+          [SETTING_KEYS.CLASS_NO_SHOW_LIMIT]: 3,
+          [SETTING_KEYS.CLASS_NO_SHOW_WINDOW_DAYS]: 30,
+          [SETTING_KEYS.CLASS_NO_SHOW_BLOCK_DAYS]: 7,
+        })[key],
     );
     db = {
       user: {
@@ -44,9 +47,11 @@ describe('refreshNoShowBlock', () => {
   it('blocks bookings at the configured absence threshold and notifies the member', async () => {
     const latestAbsenceEnd = new Date('2026-12-08T10:00:00.000Z');
     db.attendance.findMany.mockResolvedValue(
-      [latestAbsenceEnd, new Date('2026-12-05T10:00:00.000Z'), new Date('2026-12-01T10:00:00.000Z')].map(
-        (endAt) => ({ session: { endAt } }),
-      ),
+      [
+        latestAbsenceEnd,
+        new Date('2026-12-05T10:00:00.000Z'),
+        new Date('2026-12-01T10:00:00.000Z'),
+      ].map((endAt) => ({ session: { endAt } })),
     );
 
     const blockedUntil = await refreshNoShowBlock(db, 27, now);
@@ -57,7 +62,11 @@ describe('refreshNoShowBlock', () => {
       data: { bookingBlockedUntil: blockedUntil },
     });
     expect(mocks.createForUsers).toHaveBeenCalledWith(
-      expect.objectContaining({ db, userIds: [27], eventKey: `no-show:27:${blockedUntil.toISOString()}` }),
+      expect.objectContaining({
+        db,
+        userIds: [27],
+        eventKey: `no-show:27:${blockedUntil.toISOString()}`,
+      }),
     );
   });
 

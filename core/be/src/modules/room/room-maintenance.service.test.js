@@ -27,9 +27,9 @@ describe('room maintenance', () => {
     db = {
       room: { findUnique: vi.fn().mockResolvedValue({ id: 5 }) },
       classSession: {
-        findMany: vi.fn().mockResolvedValue([
-          { id: 42, startAt: new Date('2027-01-10T10:00:00.000Z') },
-        ]),
+        findMany: vi
+          .fn()
+          .mockResolvedValue([{ id: 42, startAt: new Date('2027-01-10T10:00:00.000Z') }]),
       },
       roomMaintenance: { create: vi.fn() },
     };

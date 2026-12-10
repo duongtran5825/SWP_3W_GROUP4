@@ -5,7 +5,7 @@ import { env } from '../../core/be/src/config/env.js';
 import { getValue } from '../../core/be/src/modules/setting/setting.service.js';
 import { vietnamDate } from '../../core/be/src/common/utils/vietnam-date.js';
 import { login, selectTab } from './helpers/ui.mjs';
-import { fixture, cleanup, call, searchClass } from './helpers/khai.mjs';
+import { fixture, cleanup, call, searchClass } from './helpers/e2e-helper.mjs';
 
 let f;
 test.beforeEach(async ({}, info) => {

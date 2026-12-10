@@ -1,6 +1,6 @@
 # Tài liệu báo cáo cuối kỳ
 
-Hệ thống quản lý trung tâm thể thao · SWP391 · Nhóm Nhanh, Bảo, Khôi, Khải.
+Hệ thống quản lý trung tâm thể thao · SWP391 · Dự án Sports Center Management System.
 
 Bộ tài liệu được viết mới theo mã nguồn hiện tại, phục vụ đúng bốn vai trò: **Hội viên, Huấn luyện viên, Quản lí trung tâm, Lễ tân**. Sản phẩm kinh doanh là khóa học theo lịch buổi.
 

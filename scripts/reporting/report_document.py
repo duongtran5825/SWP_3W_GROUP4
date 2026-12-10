@@ -19,7 +19,7 @@ from openpyxl import Workbook
 from doc_layout import ROOT, DOCS, DATE, source_path, new_document, grid, figure, section, save, roles, landscape_figure
 
 def report(snapshot,tasks):
-    doc=new_document('BÁO CÁO ĐỒ ÁN PHẦN MỀM','Hệ thống quản lý trung tâm thể thao\nSWP391 · Nhóm Nhanh, Bảo, Khôi, Khải\n'+DATE)
+    doc=new_document('BÁO CÁO ĐỒ ÁN PHẦN MỀM','Hệ thống quản lý trung tâm thể thao\nSWP391 · Sports Center Management System\n'+DATE)
     doc.add_paragraph('Phạm vi: quản lý và kinh doanh khóa học thể thao theo lịch buổi.')
     doc.add_heading('Nội dung báo cáo',1)
     for title in ['1. Bối cảnh, vấn đề và mục tiêu','2. Phạm vi và bốn vai trò','3. Chức năng và luồng nghiệp vụ','4. Trạng thái đối tượng','5. Mô hình dữ liệu','6. Quy tắc nghiệp vụ','7. Công nghệ và kiến trúc','8. Kế hoạch sprint và đóng góp','9. Kiểm chứng và giới hạn','10. Kế hoạch thuyết trình và demo','Phụ lục A. Đặc tả Use Case và đối chiếu mã nguồn']:
@@ -61,7 +61,6 @@ def report(snapshot,tasks):
     doc.add_paragraph('Kiến trúc hiện tại gồm frontend và backend theo module dùng chung thư viện core/shared; không mô tả thành microservices hay hệ thống hàng đợi độc lập khi mã nguồn không triển khai như vậy.')
     section(doc,'8. Kế hoạch sprint và đóng góp')
     grid(doc,['Sprint','Phạm vi hiện hành'],[[1,'Tài khoản, hội viên, phân quyền, thông báo/cấu hình và nền tảng hóa đơn/thu quầy.'],[2,'Bộ môn, tài nguyên, khóa/lịch, đăng ký, hủy và thao tác hộ.'],[3,'SePay, đối soát, điểm danh/xin nghỉ, hàng chờ, xử lý ngoại lệ, hủy/đổi và UI.'],[4,'Hồ sơ, tổng kết, đánh giá, báo cáo theo thời gian, kiểm thử và demo.']])
-    grid(doc,['Thành viên','Phân công Sprint 4 theo nguồn task'],[['Bảo','Nền dữ liệu, backend tổng kết/đánh giá, báo cáo, seed và tài liệu/demo theo các task được giao.'],['Khôi','Hồ sơ huấn luyện viên/hội viên và kiểm thử hồ sơ.'],['Khải','Frontend tổng kết/đánh giá, báo cáo tổng kết và kiểm thử.'],['Nhanh','Đóng góp ở các sprint trước được giữ theo lịch sử Git; phân công Sprint 4 đã chuyển theo nguồn task.']])
     doc.add_paragraph('Task sheet mới chỉ liệt kê phạm vi còn dùng. ID, người nhận, nhánh, ngày kế hoạch và trạng thái nguồn được lấy từ task sheet đã lưu trong Git; tên/phạm vi task được đối chiếu lại theo mô hình khóa học. Trạng thái nguồn không tự chứng nhận phần thay đổi sau sprint đã được nghiệm thu lại.')
     doc.add_paragraph('SWP391_DoiChieuTaskGit.xlsx tách task được giao, commit có nhắc ID và lịch sử tác giả. Có commit chạm file chưa đủ kết luận một người hoàn tất toàn bộ chức năng; không dùng số commit làm tỷ lệ công sức.')
     section(doc,'9. Kiểm chứng và giới hạn')
