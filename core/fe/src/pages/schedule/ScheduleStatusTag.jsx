@@ -5,6 +5,8 @@ import { SESSION_STATUS } from '@/constants/schedule';
 const STATUS_META = Object.freeze({
   ...SESSION_STATUS_META,
   ...ENROLLMENT_STATUS_META,
+  [SESSION_STATUS.SCHEDULED]: { label: 'Theo lịch', color: 'blue' },
+  [SESSION_STATUS.COMPLETED]: { label: 'Đã hoàn thành', color: 'default' },
 });
 
 /** Hiển thị trạng thái buổi học hoặc đăng ký bằng StatusTag chuẩn DESIGN.md. */

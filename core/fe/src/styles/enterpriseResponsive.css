@@ -83,48 +83,6 @@
     display: grid;
     gap: 10px;
   }
-
-  .scms-auth-shell.scms-auth-experience {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    padding: 16px;
-  }
-
-  .scms-auth-experience .scms-auth-brand {
-    min-height: 0;
-    padding: 8px 4px 16px;
-    background: transparent;
-    border: 0;
-  }
-
-  .scms-auth-experience .scms-auth-brand__content,
-  .scms-auth-experience .scms-auth-brand__copyright,
-  .scms-auth-experience .scms-auth-theme,
-  .scms-auth-experience .scms-auth-mobile-brand {
-    display: none;
-  }
-
-  .scms-auth-experience .scms-auth-brand__top {
-    margin: 0;
-  }
-
-  .scms-auth-experience .scms-auth-form-panel {
-    min-height: 0;
-    padding: 0;
-    background: transparent;
-  }
-
-  .scms-auth-experience .scms-auth-form-wrap {
-    padding: 22px 18px;
-  }
-
-  .scms-auth-experience .ant-form-item {
-    margin-bottom: 14px;
-  }
-
-  .scms-auth-experience .ant-form-item-label {
-    padding-bottom: 4px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,62 @@
+.scms-calendar-title-button.ant-btn {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: normal;
+}
+
+.scms-calendar-title-button.ant-btn:hover {
+  color: var(--scms-blue);
+  text-decoration: underline;
+}
+
+.scms-calendar-class-link {
+  display: grid;
+  min-height: 34px;
+  place-items: center;
+  padding: 5px 4px;
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-control-radius);
+  color: var(--scms-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.scms-schedule-calendar-view .scms-calendar-source {
+  width: min(180px, 100%);
+  min-width: 0;
+}
+
+.scms-calendar-class-link:hover {
+  border-color: var(--scms-blue);
+  color: var(--scms-blue);
+}
+
+.scms-member-schedule-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-control-radius);
+  background: var(--scms-surface);
+}
+
+.scms-member-schedule-tabs a {
+  padding: 8px 12px;
+  border-radius: 7px;
+  color: var(--scms-text);
+}
+
+.scms-member-schedule-tabs a:hover,
+.scms-member-schedule-tabs a[aria-current='page'] {
+  background: var(--scms-soft-blue);
+  color: var(--scms-blue);
+}

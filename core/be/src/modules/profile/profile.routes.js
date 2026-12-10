@@ -7,7 +7,7 @@ import * as controller from './profile.controller.js';
 import { coachIdSchema, coachListSchema } from './coach-directory.validation.js';
 
 const router = Router();
-router.use(authenticate, authorize(P.COACH_PROFILE_READ));
+router.use('/coaches', authenticate, authorize(P.COACH_PROFILE_READ));
 router.get('/coaches/subjects', controller.coachSubjects);
 router.get('/coaches', validate(coachListSchema), controller.listCoaches);
 router.get('/coaches/:id/avatar', validate(coachIdSchema), controller.coachAvatar);

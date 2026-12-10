@@ -5,28 +5,35 @@
  *  - menu: bỏ qua nếu trang không hiện trên sidebar (vd: trang chi tiết /classes/:id).
  */
 import {
-  AppstoreOutlined,
   CalendarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
   SafetyOutlined,
-  ScheduleOutlined,
   SettingOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
 import { PERMISSIONS as P } from '@scms/shared';
 import { lazy } from 'react';
+import { Navigate } from 'react-router';
 import { ROUTES } from '@/constants';
+import {
+  CLASS_READ_PERMISSIONS as classRead,
+  RESOURCE_READ_PERMISSIONS,
+  SCHEDULE_PERMISSIONS,
+} from '@/pages/schedule/scheduleNavigation';
 
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const SchedulePage = lazy(() => import('@/pages/schedule/SchedulePage'));
+const TeachingClassDetailPage = lazy(() => import('@/pages/schedule/TeachingClassDetailPage'));
 const AttendanceHistoryPage = lazy(() => import('@/pages/attendance/AttendanceHistoryPage'));
-const OpenClassesPage = lazy(() => import('@/pages/courses/OpenClassesPage'));
+const CourseAttendancePage = lazy(() => import('@/pages/course-history/CourseAttendancePage'));
+const CourseRatingsPage = lazy(() => import('@/pages/courses/CourseRatingsPage'));
+const CourseSummariesPage = lazy(() => import('@/pages/courses/CourseSummariesPage'));
+const CourseSummaryPage = lazy(() => import('@/pages/courses/CourseSummaryPage'));
+const CoachesPage = lazy(() => import('@/pages/courses/CoachesPage'));
 const OpenClassDetailPage = lazy(() => import('@/pages/courses/OpenClassDetailPage'));
-const ManageClassesPage = lazy(() => import('@/pages/courses/ManageClassesPage'));
 const ManageClassDetailPage = lazy(() => import('@/pages/courses/ManageClassDetailPage'));
 const ClassEditorPage = lazy(() => import('@/pages/courses/ClassEditorPage'));
-const ResourceCatalogPage = lazy(() => import('@/pages/courses/ResourceCatalogPage'));
 const InvoiceListPage = lazy(() => import('@/pages/payments/InvoiceListPage'));
 const InvoiceDetailPage = lazy(() => import('@/pages/payments/InvoiceDetailPage'));
 const MemberListPage = lazy(() => import('@/pages/members/MemberListPage'));
@@ -42,7 +49,7 @@ const GROUP_MEMBER = 'Học viên';
 const GROUP_FINANCE = 'Tài chính';
 const GROUP_SYSTEM = 'Hệ thống';
 
-const classRead = [P.CLASS_READ, P.CLASS_READ_ALL];
+const summaryRead = [P.COURSE_SUMMARY_MANAGE_ASSIGNED, P.COURSE_SUMMARY_VIEW_ALL];
 const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
@@ -50,59 +57,96 @@ export const routeRegistry = [
   { path: ROUTES.CHANGE_PASSWORD, element: <ChangePasswordPage /> },
   { path: ROUTES.NOTIFICATIONS, element: <NotificationsPage /> },
   {
+    path: ROUTES.COURSE_RATINGS,
+    element: <CourseRatingsPage />,
+    permission: [P.COURSE_RATING_MODERATE, P.COURSE_SUMMARY_MANAGE_ASSIGNED],
+    menu: { label: 'Đánh giá khóa học', icon: <SafetyOutlined />, group: GROUP_SCHEDULE },
+  },
+  {
+    path: ROUTES.COURSE_SUMMARIES,
+    element: <CourseSummariesPage />,
+    permission: summaryRead,
+    menu: { label: 'Tổng kết khóa học', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
+  },
+  {
+    path: ROUTES.COURSE_SUMMARY,
+    element: <CourseSummaryPage />,
+    permission: summaryRead,
+    menuParent: ROUTES.COURSE_SUMMARIES,
+  },
+  {
+    path: ROUTES.COACHES,
+    element: <CoachesPage />,
+    permission: P.COACH_PROFILE_READ,
+    menu: { label: 'Huấn luyện viên', icon: <TeamOutlined />, group: GROUP_SCHEDULE },
+  },
+  {
+    path: ROUTES.SCHEDULE,
+    element: <SchedulePage />,
+    permission: SCHEDULE_PERMISSIONS,
+    menu: { label: 'Lớp học và lịch tập', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
+  },
+  {
+    path: ROUTES.ATTENDANCE,
+    element: <CourseAttendancePage />,
+    permission: P.SCHEDULE_VIEW_OWN,
+    menu: { label: 'Điểm danh & nhận xét', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
+  },
+  {
     path: ROUTES.DASHBOARD,
     element: <DashboardPage />,
     menu: { label: 'Tổng quan', icon: <DashboardOutlined /> },
   },
   {
-    path: ROUTES.SCHEDULE,
-    element: <SchedulePage />,
-    permission: [P.SCHEDULE_VIEW_OWN, P.SCHEDULE_VIEW_TEACHING, P.CLASS_READ_ALL],
-    menu: { label: 'Lịch học', icon: <ScheduleOutlined />, group: GROUP_SCHEDULE },
+    path: ROUTES.TEACHING_CLASS_DETAIL,
+    element: <TeachingClassDetailPage />,
+    permission: P.SCHEDULE_VIEW_TEACHING,
+    menuParent: ROUTES.SCHEDULE,
   },
   {
     path: ROUTES.ATTENDANCE_HISTORY,
     element: <AttendanceHistoryPage />,
     permission: P.SCHEDULE_VIEW_OWN,
-    menu: { label: 'Lịch sử điểm danh', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
+    menuParent: ROUTES.ATTENDANCE,
   },
   {
     path: ROUTES.OPEN_CLASSES,
-    element: <OpenClassesPage />,
+    element: <Navigate replace to={`${ROUTES.SCHEDULE}?tab=open`} />,
     permission: classRead,
-    menu: { label: 'Lớp đang mở', icon: <CalendarOutlined />, group: GROUP_SCHEDULE },
   },
   {
     path: ROUTES.OPEN_CLASS_DETAIL,
     element: <OpenClassDetailPage />,
-    permission: classRead,
+    permission: [...classRead, P.SCHEDULE_VIEW_OWN],
+    menuParent: ROUTES.SCHEDULE,
   },
   {
     path: ROUTES.MANAGE_CLASSES,
-    element: <ManageClassesPage />,
+    element: <Navigate replace to={`${ROUTES.SCHEDULE}?tab=manage`} />,
     permission: P.CLASS_READ_ALL,
-    menu: { label: 'Quản lý lớp', icon: <ScheduleOutlined />, group: GROUP_SCHEDULE },
   },
   {
     path: ROUTES.MANAGE_CLASS_NEW,
     element: <ClassEditorPage key="new-class" />,
     permission: P.CLASS_CREATE,
+    menuParent: ROUTES.SCHEDULE,
   },
   {
     path: ROUTES.MANAGE_CLASS_DETAIL,
     element: <ManageClassDetailPage />,
     permission: P.CLASS_READ_ALL,
+    menuParent: ROUTES.SCHEDULE,
   },
   {
     path: ROUTES.MANAGE_CLASS_EDIT,
     element: <ClassEditorPage key="edit-class" />,
     permission: P.CLASS_UPDATE,
+    menuParent: ROUTES.SCHEDULE,
   },
   {
     path: ROUTES.MANAGE_RESOURCES,
-    element: <ResourceCatalogPage />,
-    permission: [P.SUBJECT_READ, P.ROOM_READ],
-    menu: { label: 'Bộ môn và phòng tập', icon: <AppstoreOutlined />, group: GROUP_SCHEDULE },
+    element: <Navigate replace to={`${ROUTES.SCHEDULE}?tab=catalog`} />,
+    permission: RESOURCE_READ_PERMISSIONS,
   },
   {
     path: ROUTES.MEMBERS,
@@ -120,6 +164,7 @@ export const routeRegistry = [
     path: ROUTES.INVOICE_DETAIL,
     element: <InvoiceDetailPage />,
     permission: invoiceRead,
+    menuParent: ROUTES.PAYMENTS,
   },
   {
     path: ROUTES.SYSTEM_USERS,

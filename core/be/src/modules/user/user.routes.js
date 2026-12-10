@@ -6,6 +6,7 @@ import { validate } from '../../common/middlewares/validate.middleware.js';
 import * as controller from './user.controller.js';
 import {
   assignUserRoleSchema,
+  coachSubjectsSchema,
   createUserSchema,
   listUsersSchema,
   updateUserStatusSchema,
@@ -18,6 +19,13 @@ router.use(authenticate);
 
 /** GET /users - Danh sách tài khoản (Màn 8) */
 router.get('/', authorize(PERMISSIONS.USER_READ), validate(listUsersSchema), controller.list);
+router.get('/teaching-subjects', authorize(PERMISSIONS.USER_UPDATE), controller.teachingSubjects);
+router.put(
+  '/:id/subjects',
+  authorize(PERMISSIONS.USER_UPDATE),
+  validate(coachSubjectsSchema),
+  controller.updateSubjects,
+);
 router.patch(
   '/:id/status',
   authorize(PERMISSIONS.USER_DELETE),

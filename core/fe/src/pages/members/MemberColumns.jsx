@@ -1,4 +1,4 @@
-import { EyeOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { Avatar, Button, Space, Typography, Tooltip, Tag } from 'antd';
 
 const MEMBER_COLUMNS = [
@@ -49,8 +49,8 @@ const MEMBER_COLUMNS = [
   { title: 'SỐ KHÓA ĐÃ ĐĂNG KÝ', dataIndex: 'activeCourseCount', render: (value) => value ?? 0 },
 ];
 
-/** Cột CRM dùng chung, giữ các hành động theo permission. */
-export const getMemberColumns = (canManage, canUpdate, onPurchase, onViewDetail) => [
+/** Cột hội viên nhận các thao tác mà trang gọi đã cho phép. */
+export const getMemberColumns = ({ onViewDetail, onEdit, onPurchase, canEditInDrawer = false }) => [
   ...MEMBER_COLUMNS,
   {
     title: 'THAO TÁC',
@@ -59,19 +59,31 @@ export const getMemberColumns = (canManage, canUpdate, onPurchase, onViewDetail)
     width: 230,
     render: (_, member) => (
       <Space size="small" className="scms-member-actions">
-        <Tooltip title={canUpdate ? 'Xem và sửa hồ sơ' : 'Xem hồ sơ'}>
+        <Tooltip title={canEditInDrawer ? 'Xem và sửa hồ sơ' : 'Xem hồ sơ'}>
           <Button
             icon={<EyeOutlined />}
-            aria-label={`${canUpdate ? 'Xem và sửa' : 'Xem'} hồ sơ ${member.fullName}`}
+            aria-label={`${canEditInDrawer ? 'Xem và sửa' : 'Xem'} hồ sơ ${member.fullName}`}
             onClick={(event) => {
               event.stopPropagation();
               onViewDetail(member);
             }}
           >
-            {canUpdate ? 'Xem / sửa' : 'Xem'}
+            {canEditInDrawer ? 'Xem / sửa' : 'Xem'}
           </Button>
         </Tooltip>
-        {canManage && (
+        {onEdit && (
+          <Button
+            icon={<EditOutlined />}
+            aria-label={`Sửa hồ sơ ${member.fullName}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit(member);
+            }}
+          >
+            Sửa
+          </Button>
+        )}
+        {onPurchase && (
           <Button
             type="default"
             icon={<ShoppingCartOutlined />}

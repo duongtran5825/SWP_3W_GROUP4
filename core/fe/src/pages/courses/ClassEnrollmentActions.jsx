@@ -11,9 +11,9 @@ import { formatCurrency, formatDateTime } from '@/utils/format';
 const invoicePath = (invoiceId) =>
   generatePath(ROUTES.INVOICE_DETAIL, { invoiceId: String(invoiceId) });
 
-function ExistingEnrollment({ enrollment, canReadInvoice }) {
+function ExistingEnrollment({ enrollment, canReadInvoice, compact }) {
   if (enrollment.status === ENROLLMENT_STATUS.BOOKED) {
-    return <Alert type="success" showIcon title="Bạn đã đăng ký lớp này" />;
+    return compact ? null : <Alert type="success" showIcon title="Bạn đã đăng ký lớp này" />;
   }
   const deadline = formatDateTime(enrollment.holdExpiresAt);
   return (
@@ -30,31 +30,53 @@ function ExistingEnrollment({ enrollment, canReadInvoice }) {
   );
 }
 
-function Confirmation({ item, waiting, pending, onConfirm }) {
-  const label = waiting ? 'Tham gia danh sách chờ' : 'Đăng ký khóa học';
+function confirmationDetails(item, waiting, compact) {
+  if (waiting) {
+    return {
+      label: 'Tham gia danh sách chờ',
+      title: 'Xác nhận vào danh sách chờ',
+      detail: 'Lớp đã đủ chỗ. Hệ thống sẽ ghi nhận yêu cầu vào danh sách chờ.',
+      okText: 'Tham gia danh sách chờ',
+    };
+  }
   const paid = Number(item.price) > 0;
   const fee = formatCurrency(item.priceForRemaining);
-  const detail = waiting
-    ? 'Lớp đã đủ chỗ. Hệ thống sẽ ghi nhận yêu cầu vào danh sách chờ.'
-    : paid
+  if (paid && !fee) return null;
+  return {
+    label: compact && paid ? `Đăng ký khóa học · ${fee}` : 'Đăng ký khóa học',
+    title: 'Xác nhận đăng ký khóa học',
+    detail: paid
       ? `Học phí cần thanh toán ${fee}. Đơn sẽ giữ chỗ đến hạn ghi trên hóa đơn.`
-      : 'Khóa học này miễn phí.';
+      : 'Khóa học này miễn phí.',
+    okText: paid ? 'Tạo hóa đơn' : 'Xác nhận đăng ký',
+  };
+}
 
-  if (!waiting && paid && !fee) return <Alert type="warning" title="Chưa tải được học phí" />;
-
+function Confirmation({ item, waiting, pending, onConfirm, compact }) {
+  const details = confirmationDetails(item, waiting, compact);
+  if (!details) return <Alert type="warning" title="Chưa tải được học phí" />;
   return (
     <Popconfirm
-      title={waiting ? 'Xác nhận vào danh sách chờ' : 'Xác nhận đăng ký khóa học'}
-      description={detail}
-      okText={waiting ? 'Tham gia danh sách chờ' : paid ? 'Tạo hóa đơn' : 'Xác nhận đăng ký'}
+      title={details.title}
+      description={details.detail}
+      okText={details.okText}
       cancelText="Quay lại"
       disabled={pending}
       onConfirm={onConfirm}
     >
-      <Button type="primary" loading={pending}>
-        {label}
+      <Button type="primary" loading={pending} block={compact}>
+        {details.label}
       </Button>
     </Popconfirm>
+  );
+}
+
+function EnrollmentFee({ item, compact }) {
+  if (compact || !item.canEnroll || Number(item.price) <= 0) return null;
+  return (
+    <Typography.Text>
+      Học phí cần thanh toán {formatCurrency(item.priceForRemaining)}
+    </Typography.Text>
   );
 }
 
@@ -90,16 +112,13 @@ function EnrollmentForm({ item, waiting, mutation, compact }) {
   const Container = compact ? 'div' : Card;
   return (
     <Container title={compact ? undefined : 'Đăng ký khóa học'}>
-      <Space orientation="vertical">
+      <Space orientation="vertical" className={compact ? 'scms-class-card__enrollment' : undefined}>
         {item.canEnroll || waiting ? (
           <>
-            {Number(item.price) > 0 && item.canEnroll && (
-              <Typography.Text>
-                Học phí cần thanh toán {formatCurrency(item.priceForRemaining)}
-              </Typography.Text>
-            )}
+            <EnrollmentFee item={item} compact={compact} />
             <Confirmation
               item={item}
+              compact={compact}
               waiting={waiting}
               pending={mutation.isPending}
               onConfirm={() => mutation.mutate()}
@@ -125,7 +144,13 @@ export function ClassEnrollmentActions({ item, compact = false }) {
   if (!can(P.CLASS_ENROLL_SELF)) return null;
   const enrollment = item.enrollment;
   if ([ENROLLMENT_STATUS.BOOKED, ENROLLMENT_STATUS.PENDING_PAYMENT].includes(enrollment?.status)) {
-    return <ExistingEnrollment enrollment={enrollment} canReadInvoice={canReadInvoice} />;
+    return (
+      <ExistingEnrollment
+        enrollment={enrollment}
+        canReadInvoice={canReadInvoice}
+        compact={compact}
+      />
+    );
   }
   if (item.waitlist?.status === WAITLIST_STATUS.WAITING && !item.canEnroll) {
     return <Alert type="info" showIcon title="Bạn đang trong danh sách chờ" />;

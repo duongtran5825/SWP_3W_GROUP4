@@ -13,3 +13,10 @@ export const updateUserRole = (id, roleId) => http.patch(`${BASE}/${id}/role`, {
 
 /** @param {number} id @param {string} status */
 export const updateUserStatus = (id, status) => http.patch(`${BASE}/${id}/status`, { status });
+
+/** Tùy chọn bộ môn đang hoạt động để phân công cho huấn luyện viên. */
+export const listTeachingSubjects = () => http.get(`${BASE}/teaching-subjects`);
+
+/** Cập nhật các bộ môn huấn luyện viên được dạy. */
+export const updateCoachSubjects = (id, subjectIds) =>
+  http.put(`${BASE}/${id}/subjects`, { subjectIds });

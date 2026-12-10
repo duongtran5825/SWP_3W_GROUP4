@@ -1,6 +1,6 @@
 import { Layout } from 'antd';
 import { Suspense, useMemo, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { matchPath, Outlet, useLocation, useNavigate } from 'react-router';
 import { EmailVerificationBanner } from '@/components/common/EmailVerificationBanner';
 import { MainHeader, MainSidebar } from '@/components/common/MainHeader';
 import { PageLoading } from '@/components/common/PageLoading';
@@ -31,7 +31,10 @@ export function MainLayout() {
     [can],
   );
   const navItems = useMemo(() => menuItems.flatMap((item) => item.children ?? [item]), [menuItems]);
-  const selectedKey = navItems.find((item) => item.key === location.pathname)?.key;
+  const parent = routeRegistry.find(
+    ({ path, menuParent }) => menuParent && matchPath(path, location.pathname),
+  )?.menuParent;
+  const selectedKey = navItems.find((item) => item.key === (parent ?? location.pathname))?.key;
 
   return (
     <Layout className="scms-app-shell">

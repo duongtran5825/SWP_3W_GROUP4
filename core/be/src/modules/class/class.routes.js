@@ -59,7 +59,7 @@ router.get(
 );
 router.get(
   '/:id',
-  authorize(P.CLASS_READ, P.CLASS_READ_ALL),
+  authorize(P.CLASS_READ, P.CLASS_READ_ALL, P.SCHEDULE_VIEW_TEACHING, P.SCHEDULE_VIEW_OWN),
   validate(classDetailSchema),
   controller.getById,
 );

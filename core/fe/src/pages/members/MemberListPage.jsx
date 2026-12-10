@@ -5,18 +5,21 @@ import {
   UsergroupAddOutlined,
 } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, Card, Col, Row, Select, Table, Typography } from 'antd';
-import { useCallback, useMemo, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Alert, Button, Card, Col, Row, Select, Table, Typography } from 'antd';
+import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PermissionGate } from '@/components/common/PermissionGate';
 import { SearchInput } from '@/components/common/SearchInput';
 import { QUERY_KEYS, TABLE } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
-import { createMember, listMembers, updateMember } from '@/services/member.service';
+import { CLASS_READ_PERMISSIONS } from '@/pages/schedule/scheduleNavigation';
+import { listMembers } from '@/services/member.service';
 import { getMemberColumns } from './MemberColumns';
 import { MemberDetail } from './MemberDetail';
+import { MemberBookingDrawer } from './MemberBookingDrawer';
 import { MemberForm } from './MemberForm';
+import { useMemberEditor } from './useMemberEditor';
 import './members.css';
 
 const OPTIONS = [
@@ -126,38 +129,27 @@ function MembersDirectoryCard({ query, params, columns, onFilter, onPage, onSele
 /** Danh sách hội viên và thao tác tại quầy theo phong cách SWP391_Cu. */
 export default function MemberListPage() {
   const { can } = usePermission();
-  const { message } = App.useApp();
-  const client = useQueryClient();
   const [params, setParams] = useState(initialParams);
-  const [editing, setEditing] = useState(null);
+  const { editing, mutation, edit, closeEditor } = useMemberEditor();
   const [detailId, setDetailId] = useState(null);
+  const [bookingMember, setBookingMember] = useState(null);
   const canUpdate = can(PERMISSIONS.MEMBER_UPDATE);
+  const canBook = can(PERMISSIONS.CLASS_ENROLL_FOR_MEMBER) && can(CLASS_READ_PERMISSIONS);
   const query = useQuery({
     queryKey: [...QUERY_KEYS.MEMBERS, 'list', params],
     queryFn: () => listMembers(params),
     placeholderData: keepPreviousData,
   });
-  const mutation = useMutation({
-    mutationFn: ({ id, values }) => (id ? updateMember(id, values) : createMember(values)),
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: QUERY_KEYS.MEMBERS });
-      setEditing(null);
-      void message.success('Đã lưu thông tin hội viên');
-    },
-  });
-  const { reset: resetMutation } = mutation;
-  const edit = useCallback(
-    (member) => {
-      resetMutation();
-      setEditing(member);
-    },
-    [resetMutation],
-  );
   const filter = (values) =>
     setParams((current) => ({ ...current, ...values, page: TABLE.DEFAULT_PAGE }));
   const columns = useMemo(
-    () => getMemberColumns({ canUpdate, onViewDetail: setDetailId, onEdit: edit }),
-    [canUpdate, edit],
+    () =>
+      getMemberColumns({
+        onViewDetail: (member) => setDetailId(member.id),
+        canEditInDrawer: canUpdate,
+        onPurchase: canBook ? setBookingMember : undefined,
+      }),
+    [canUpdate, canBook],
   );
 
   return (
@@ -172,11 +164,6 @@ export default function MemberListPage() {
               size="large"
               icon={<UsergroupAddOutlined />}
               onClick={() => edit({})}
-              style={{
-                borderRadius: 10,
-                fontWeight: 600,
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
-              }}
             >
               Thêm hội viên
             </Button>
@@ -193,9 +180,18 @@ export default function MemberListPage() {
         onSelect={setDetailId}
       />
       {editing && (
-        <MemberForm member={editing} mutation={mutation} onClose={() => setEditing(null)} />
+        <MemberForm member={editing} mutation={mutation} onClose={closeEditor} />
       )}
-      {detailId && <MemberDetail id={detailId} onClose={() => setDetailId(null)} />}
+      {detailId && (
+        <MemberDetail
+          id={detailId}
+          onEdit={canUpdate ? edit : undefined}
+          onClose={() => setDetailId(null)}
+        />
+      )}
+      {bookingMember && (
+        <MemberBookingDrawer member={bookingMember} onClose={() => setBookingMember(null)} />
+      )}
     </div>
   );
 }

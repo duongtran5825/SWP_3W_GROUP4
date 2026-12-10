@@ -45,6 +45,7 @@ const router = createBrowserRouter([
   },
   // Trang giới thiệu công khai: nằm ngoài AuthLayout/ProtectedRoute nên ai cũng xem được.
   { path: ROUTES.WELCOME, element: <WelcomePage /> },
+  { path: ROUTES.WELCOME_LEGACY, element: <WelcomePage /> },
   { path: '*', element: <NotFoundPage /> },
 ]);
 

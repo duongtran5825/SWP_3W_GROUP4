@@ -6,7 +6,7 @@ import { vietnamInput } from '@/utils/schedule';
 const KIND_SUBTITLES = Object.freeze({
   own: 'Giờ Việt Nam · Lịch tập các lớp bạn đã đăng ký',
   teaching: 'Giờ Việt Nam · Lịch dạy các lớp bạn phụ trách',
-  management: 'Giờ Việt Nam · Toàn bộ các buổi học tại trung tâm',
+  management: 'Giờ Việt Nam · Đăng ký và hủy áp dụng cho toàn lớp',
 });
 
 /** Điều hướng ngày/tuần không gắn cố định một tuần demo. */

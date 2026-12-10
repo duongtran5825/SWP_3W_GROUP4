@@ -4,6 +4,8 @@ import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { authorize } from '../../common/middlewares/authorize.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
 import { sendSuccess } from '../../common/utils/api-response.js';
+import { memberEnrollments } from '../class/class-enrollment.controller.js';
+import { memberEnrollmentsSchema } from '../class/class-enrollment.validation.js';
 import * as controller from './member.controller.js';
 import { summary } from './member-summary.service.js';
 import {
@@ -46,6 +48,13 @@ router.get(
   authorize(PERMISSIONS.MEMBER_READ),
   validate(memberIdSchema),
   controller.getById,
+);
+
+router.get(
+  '/:id/enrollments',
+  authorize(PERMISSIONS.CLASS_ENROLL_FOR_MEMBER, PERMISSIONS.CLASS_READ_ALL),
+  validate(memberEnrollmentsSchema),
+  memberEnrollments,
 );
 
 /** PUT /members/:id - Nhân viên cập nhật thông tin hội viên */

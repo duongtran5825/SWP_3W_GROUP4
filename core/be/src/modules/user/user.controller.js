@@ -1,4 +1,5 @@
 import { sendCreated, sendSuccess } from '../../common/utils/api-response.js';
+import { listTeachingSubjects, setCoachSubjects } from './coach-subject.service.js';
 import * as userService from './user.service.js';
 
 /** GET /users - Danh sách tài khoản (Màn 8) */
@@ -37,4 +38,15 @@ export const verifyEmail = async (req, res) => {
 export const create = async (req, res) => {
   const user = await userService.create(req.validated.body, req.user);
   sendCreated(res, user, 'Tạo tài khoản nhân viên thành công');
+};
+
+/** Trả tùy chọn cho hộp thoại chỉnh chuyên môn. */
+export const teachingSubjects = async (_req, res) =>
+  sendSuccess(res, { data: await listTeachingSubjects() });
+
+/** Lưu bộ môn được phân công cho HLV. */
+export const updateSubjects = async (req, res) => {
+  const { params, body } = req.validated;
+  const data = await setCoachSubjects(params.id, body.subjectIds, req.user);
+  sendSuccess(res, { data, message: 'Đã lưu chuyên môn' });
 };

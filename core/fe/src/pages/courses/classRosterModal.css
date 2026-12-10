@@ -1,0 +1,17 @@
+.ant-modal.scms-class-roster-modal {
+  top: 0;
+}
+
+.scms-class-roster-modal :is(.ant-modal-container, .ant-modal-content) {
+  height: calc(100dvh - 48px);
+}
+
+.scms-class-roster-modal .ant-table-tbody > tr > td {
+  padding-block: 24px;
+}
+
+@media (max-width: 767px) {
+  .scms-class-roster-modal .ant-table-tbody > tr > td {
+    padding-block: 16px;
+  }
+}

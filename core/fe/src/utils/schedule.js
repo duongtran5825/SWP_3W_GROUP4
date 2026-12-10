@@ -10,8 +10,9 @@ dayjs.extend(timezone);
 /** Giữ wall time Việt Nam, không lấy offset của máy người dùng. */
 export const vietnamInput = (value) => dayjs(value).tz(VIETNAM_TIME_ZONE);
 
-/** Chuẩn hóa về đầu ngày theo múi giờ Việt Nam để so khớp ô lịch. */
-export const vietnamCalendarDate = (value = dayjs()) => vietnamInput(value).startOf('day');
+/** Giữ đúng ngày được chọn trong lịch Việt Nam, kể cả khi trình duyệt ở múi giờ khác. */
+export const vietnamCalendarDate = (value = vietnamInput(new Date())) =>
+  dayjs.tz(value.format(SCHEDULE_UI.DATE_PATTERN), VIETNAM_TIME_ZONE);
 
 /** Ngày thứ Hai đầu tuần Việt Nam, kể cả Chủ nhật hoặc thời điểm sát UTC midnight. */
 export const vietnamWeekStart = (value = dayjs()) => {

@@ -1,0 +1,23 @@
+.scms-operating-frames {
+  min-width: 0;
+}
+
+.scms-operating-frames .scms-operating-frames__title {
+  margin: 0 0 6px;
+}
+
+.scms-operating-frames .scms-operating-frames__create {
+  min-height: 56px;
+  border-radius: var(--scms-card-radius);
+}
+
+.scms-operating-frames .scms-operating-frames__time {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scms-operating-frames .ant-table-tbody > tr > td {
+  padding-block: 16px;
+}

@@ -1,17 +1,16 @@
+import { PlusOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Space, Typography } from 'antd';
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 import { PERMISSIONS as P } from '@scms/shared';
-import { PageHeader } from '@/components/common/PageHeader';
 import { QUERY_KEYS, ROUTES, TABLE } from '@/constants';
 import { ENROLLMENT_STATUS } from '@/constants/classes';
 import { PermissionGate } from '@/components/common/PermissionGate';
 import { getClassFilters, listClasses } from '@/services/class.service';
 import { ClassListFilters } from './ClassListFilters';
 import { ClassQueryState } from './ClassQueryState';
-import { ManageClassTable } from './ManageClassTable';
-import { OpenClassCards } from './OpenClassCards';
+import { ClassCards } from './ClassCards';
 
 const defaultParams = { page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE };
 const HOLD_REFRESH_MS = 5000;
@@ -41,35 +40,33 @@ function useClassList(management) {
 
 /** Dùng chung cách lọc và phân trang cho danh sách hội viên và quản lý. */
 export function ClassList({ management = false }) {
+  const navigate = useNavigate();
   const { query, filters, onFilter, listProps } = useClassList(management);
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <PageHeader
-        title={management ? 'Quản lý lớp' : 'Lớp đang mở'}
-        subtitle={
-          management
-            ? 'Tạo lớp, điều chỉnh lịch học và theo dõi danh sách học viên.'
-            : 'Khám phá lịch học, học phí và đăng ký vào lớp còn chỗ.'
-        }
-        extra={
-          management && (
-            <PermissionGate permission={P.CLASS_CREATE}>
-              <Link className="scms-sprint-primary-link" to={ROUTES.MANAGE_CLASS_NEW}>
-                Tạo lớp
-              </Link>
-            </PermissionGate>
-          )
-        }
-      />
       <div className="scms-class-list-panel">
-        <div className="scms-class-list-toolbar">
-          <ClassListFilters management={management} query={filters} onFilter={onFilter} />
-          {query.data?.meta && (
-            <Typography.Text className="scms-class-results">
-              {query.data.meta.total} lớp học phù hợp
-            </Typography.Text>
-          )}
-        </div>
+        <ClassListFilters
+          management={management}
+          query={filters}
+          params={listProps.params}
+          onFilter={onFilter}
+          extra={
+            <PermissionGate permission={P.CLASS_CREATE}>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate(ROUTES.MANAGE_CLASS_NEW)}
+              >
+                Tạo lớp
+              </Button>
+            </PermissionGate>
+          }
+        />
+        {query.data?.meta && (
+          <Typography.Text className="scms-class-results" role="status">
+            {query.data.meta.total} lớp học phù hợp
+          </Typography.Text>
+        )}
         {filters.isError && !query.isError && (
           <Alert
             type="warning"
@@ -78,11 +75,7 @@ export function ClassList({ management = false }) {
           />
         )}
         <ClassQueryState query={query}>
-          {management ? (
-            <ManageClassTable {...listProps} loading={query.isFetching} />
-          ) : (
-            <OpenClassCards {...listProps} />
-          )}
+          <ClassCards {...listProps} management={management} asOf={query.dataUpdatedAt} />
         </ClassQueryState>
       </div>
     </Space>

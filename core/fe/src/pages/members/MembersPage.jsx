@@ -48,12 +48,11 @@ export default function MembersPage() {
   const canUpdateMember = can(PERMISSIONS.MEMBER_UPDATE);
   const columns = useMemo(
     () =>
-      getMemberColumns(
-        canManageMembership,
-        canUpdateMember,
-        setSelectedPurchaseMember,
-        setSelectedDetailMember,
-      ),
+      getMemberColumns({
+        onViewDetail: setSelectedDetailMember,
+        onPurchase: canManageMembership ? setSelectedPurchaseMember : undefined,
+        canEditInDrawer: canUpdateMember,
+      }),
     [canManageMembership, canUpdateMember],
   );
 

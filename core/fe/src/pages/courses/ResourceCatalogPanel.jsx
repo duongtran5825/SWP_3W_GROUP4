@@ -1,4 +1,4 @@
-import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { ReloadOutlined } from '@ant-design/icons';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Flex, Modal, Select } from 'antd';
 import { useState } from 'react';
@@ -13,7 +13,9 @@ import {
   saveCatalogItem,
 } from '@/services/catalog.service';
 import { ResourceCatalogForm } from './ResourceCatalogForm';
-import { ResourceCatalogTable } from './ResourceCatalogTable';
+import { ResourceCatalogCards } from './ResourceCatalogCards';
+import { RoomMaintenanceModal } from './RoomMaintenanceModal';
+import './resourceCatalog.css';
 
 const STATUS_OPTIONS = [
   { value: 'true', label: 'Đang hoạt động' },
@@ -23,11 +25,11 @@ const STATUS_OPTIONS = [
 function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
   const { can } = usePermission();
   return (
-    <div className="scms-catalog-filters">
+    <div className="scms-resource-catalog__toolbar">
       <div className="scms-catalog-filters__fields">
         <SearchInput
           aria-label={`Tìm ${catalog.singular}`}
-          placeholder={`Tìm ${catalog.singular}`}
+          placeholder="Tìm tên danh mục"
           maxLength={VALIDATION.NAME_MAX_LENGTH}
           onSearch={(search) => onFilter({ search: search.trim() || undefined })}
         />
@@ -42,13 +44,8 @@ function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
         />
       </div>
       {can(catalog.permissions.create) && (
-        <Button
-          className="scms-catalog-filters__create"
-          type="primary"
-          icon={<PlusOutlined aria-hidden />}
-          onClick={onCreate}
-        >
-          Thêm {catalog.singular}
+        <Button className="scms-catalog-filters__create" type="primary" onClick={onCreate}>
+          Thêm mới
         </Button>
       )}
     </div>
@@ -111,6 +108,7 @@ export function ResourceCatalogPanel({ catalog }) {
   });
   const [editing, setEditing] = useState(null);
   const [retiring, setRetiring] = useState(null);
+  const [maintenanceRoom, setMaintenanceRoom] = useState(null);
   const { resource, singular } = catalog;
   const query = useQuery({
     queryKey: CATALOG_QUERY_KEYS.list(resource, filters),
@@ -131,7 +129,7 @@ export function ResourceCatalogPanel({ catalog }) {
   };
 
   return (
-    <Flex vertical gap="middle">
+    <Flex vertical gap="small">
       <CatalogFilters
         catalog={catalog}
         filters={filters}
@@ -152,7 +150,7 @@ export function ResourceCatalogPanel({ catalog }) {
           }
         />
       )}
-      <ResourceCatalogTable
+      <ResourceCatalogCards
         catalog={catalog}
         data={query.data}
         loading={query.isFetching}
@@ -160,6 +158,7 @@ export function ResourceCatalogPanel({ catalog }) {
         onPage={(page, pageSize) => setFilters((current) => ({ ...current, page, pageSize }))}
         onEdit={onEdit}
         onDeactivate={onDeactivate}
+        onMaintenance={setMaintenanceRoom}
       />
       {editing && (
         <ResourceCatalogForm
@@ -176,6 +175,9 @@ export function ResourceCatalogPanel({ catalog }) {
           mutation={deactivate}
           onClose={() => setRetiring(null)}
         />
+      )}
+      {maintenanceRoom && (
+        <RoomMaintenanceModal room={maintenanceRoom} onClose={() => setMaintenanceRoom(null)} />
       )}
     </Flex>
   );

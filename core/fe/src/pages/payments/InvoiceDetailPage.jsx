@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Descriptions, Empty, Flex, Typography } from 'antd';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
+import { PageHeader } from '@/components/common/PageHeader';
 import { PageLoading } from '@/components/common/PageLoading';
 import {
   INVOICE_CHANNEL,
@@ -92,15 +93,11 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
   });
   return (
     <>
-      <header className="scms-page-header">
-        <Flex justify="space-between" align="center" gap="middle" wrap>
-          <Flex vertical gap="small">
-            <Typography.Title level={2}>Hóa đơn {invoice.code}</Typography.Title>
-            <div>
-              <InvoiceStatusTag status={invoice.status} />
-            </div>
-          </Flex>
-          <Flex gap="small" wrap>
+      <PageHeader
+        title={`Hóa đơn ${invoice.code}`}
+        subtitle={<InvoiceStatusTag status={invoice.status} />}
+        extra={
+          <>
             <InvoiceTransferClaim invoice={invoice} viewerId={viewerId} />
             {showCash && (
               <Button type="primary" icon={<DollarOutlined />} onClick={onCollectCash}>
@@ -110,9 +107,9 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
             {canIssueReceipt({ invoice, viewerId, can }) && (
               <InvoiceReceiptActions key={invoice.id} invoice={invoice} viewerId={viewerId} />
             )}
-          </Flex>
-        </Flex>
-      </header>
+          </>
+        }
+      />
       {cashCollected && invoice.status === INVOICE_STATUS.PAID && (
         <Alert
           type="success"

@@ -1,11 +1,13 @@
 .scms-class-list-panel {
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
 .scms-class-list-toolbar {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -66,7 +68,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -107,32 +108,35 @@
 
 .scms-class-card__summary {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
 .scms-class-card__schedule {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 12px;
   background: var(--scms-surface-soft);
   border: 1px solid var(--scms-border-soft);
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--scms-control-radius);
   color: var(--scms-muted);
+  font-size: 13px;
 }
 
-.scms-class-card__schedule-range {
+.scms-class-card__slot {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 8px;
-  min-width: 0;
+  align-items: center;
 }
 
-.scms-class-card__schedule-icon {
-  display: inline-flex;
+.scms-class-card__slot strong {
+  color: var(--scms-text);
+  font-size: 14px;
+}
+
+.scms-class-card__slot .anticon {
   color: var(--scms-blue);
 }
 
@@ -162,97 +166,14 @@
   color: var(--scms-blue);
 }
 
-.scms-class-card__price {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 4px;
-}
-
-.scms-class-card__price-label {
-  color: var(--scms-muted);
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.scms-class-card__price-value {
-  color: var(--scms-blue);
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.scms-class-card__price-value--free {
-  color: var(--scms-success);
-}
-
-.scms-class-card__booking {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid var(--scms-border-soft);
-}
-
-.scms-class-card__capacity-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--scms-text);
-}
-
-.scms-class-card__capacity-count {
-  color: var(--scms-muted);
-  font-weight: 400;
-}
-
-.scms-class-card__capacity-track {
-  display: flex;
-  height: 6px;
+.scms-class-card__description {
+  display: -webkit-box;
   overflow: hidden;
-  background: var(--scms-border);
-  border-radius: 8px;
-}
-
-.scms-class-card__capacity-track > span {
-  display: block;
-  height: 100%;
-  background: var(--scms-action);
-}
-
-.scms-class-card__capacity-track > .scms-class-card__held,
-.scms-class-card__capacity-legend .scms-class-card__held {
-  background: var(--scms-capacity-held);
-}
-
-.scms-class-card__capacity-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-top: 8px;
+  margin: 0;
   color: var(--scms-muted);
-  font-size: 12px;
-}
-
-.scms-class-card__capacity-legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.scms-class-card__capacity-legend i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--scms-action);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 @container (max-width: 1023px) {
