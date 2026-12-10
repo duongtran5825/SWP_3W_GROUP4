@@ -28,7 +28,7 @@ import roomTypeRoutes from './modules/room-type/room-type.routes.js';
 import roomRoutes from './modules/room/room.routes.js';
 import scheduleRoutes from './modules/schedule/schedule.routes.js';
 import settingRoutes from './modules/setting/setting.routes.js';
-import sprint3Routes from './modules/sprint3/sprint3.routes.js';
+import membershipFreezeRoutes from './modules/membership-freeze/membership-freeze.routes.js';
 import subjectRoutes from './modules/subject/subject.routes.js';
 import userRoutes from './modules/user/user.routes.js';
 
@@ -62,6 +62,6 @@ router.use('/reconciliations', reconciliationRoutes);
 router.use('/refunds', refundRoutes);
 router.use('/schedule', scheduleRoutes);
 router.use('/', courseOrderRoutes);
-router.use('/', sprint3Routes);
+router.use('/', membershipFreezeRoutes);
 
 export default router;

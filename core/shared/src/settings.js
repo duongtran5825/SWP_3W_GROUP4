@@ -5,8 +5,8 @@
  * không đọc trực tiếp từ file này.
  */
 
-import { SPRINT4_SETTINGS } from './settings-sprint4.js';
-import { SPRINT3_SETTINGS } from './settings-sprint3.js';
+import { SUMMARY_SETTINGS } from './settings-summary.js';
+import { FREEZE_MAINTENANCE_SETTINGS } from './settings-freeze-maintenance.js';
 import { PAYMENT_SETTINGS } from './settings-payment.js';
 import { SETTING_GROUPS, SETTING_TYPES } from './setting-constants.js';
 
@@ -28,8 +28,8 @@ export { SETTING_GROUPS, SETTING_TYPES };
 /** @type {SettingDefinition[]} */
 export const SETTING_DEFINITIONS = [
   ...PAYMENT_SETTINGS,
-  ...SPRINT3_SETTINGS,
-  ...SPRINT4_SETTINGS,
+  ...FREEZE_MAINTENANCE_SETTINGS,
+  ...SUMMARY_SETTINGS,
   {
     key: 'CENTER_NAME',
     type: SETTING_TYPES.STRING,
