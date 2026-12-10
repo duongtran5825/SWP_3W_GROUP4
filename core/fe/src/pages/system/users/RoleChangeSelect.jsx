@@ -18,7 +18,7 @@ export function RoleChangeSelect({ user, options, onChange }) {
     >
       <Select
         size="small"
-        style={{ width: 180 }}
+        style={{ width: '100%', maxWidth: 135 }}
         value={pending ?? user.role.id}
         options={options}
         onChange={(id) => {
