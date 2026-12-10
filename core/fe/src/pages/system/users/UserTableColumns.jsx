@@ -20,7 +20,7 @@ function renderSubjectsCell(user, can, onEditSubjects) {
     return <span style={{ color: 'var(--scms-subtle)' }}>—</span>;
   }
   return (
-    <Flex align="center" justify="space-between" gap={4} style={{ minWidth: 0, width: '100%' }}>
+    <Flex align="center" justify="space-between" gap={6} style={{ minWidth: 0, width: '100%' }}>
       <Flex wrap gap={4} style={{ flex: 1, minWidth: 0 }}>
         {user.subjects?.length ? (
           user.subjects.map((s) => (
@@ -71,7 +71,7 @@ function renderActionsCell(user, ctx) {
 }
 
 /**
- * Cột cho bảng tài khoản tự động khớp khung màn hình khi resize/zoom.
+ * Cột cho bảng tài khoản tự động khớp khung màn hình khi resize/zoom, ghim cột Thao tác cố định bên phải.
  * @param {{ can: (p: string) => boolean, currentUserId: number, roleOptions: { value: number, label: string }[], onChangeRole: (user, roleId) => void, onToggleStatus: (user) => void, onEditSubjects: (user) => void }} handlers
  */
 export const getUserColumns = ({
@@ -82,39 +82,46 @@ export const getUserColumns = ({
   onToggleStatus,
   onEditSubjects,
 }) => [
-  { title: 'Họ tên', dataIndex: 'fullName', key: 'fullName', width: '18%', ellipsis: true },
-  { title: 'Email', dataIndex: 'email', key: 'email', width: '21%', ellipsis: true },
-  { title: 'SĐT', dataIndex: 'phone', key: 'phone', width: '11%', render: (v) => v || '—' },
+  {
+    title: 'Họ tên',
+    dataIndex: 'fullName',
+    key: 'fullName',
+    width: 180,
+    render: (v) => <span style={{ fontWeight: 600 }}>{v}</span>,
+  },
+  { title: 'Email', dataIndex: 'email', key: 'email', width: 210 },
+  { title: 'SĐT', dataIndex: 'phone', key: 'phone', width: 120, render: (v) => v || '—' },
   {
     title: 'Vai trò',
     key: 'role',
-    width: '15%',
+    width: 150,
     render: (_v, user) => renderRoleCell(user, { currentUserId, can, roleOptions, onChangeRole }),
   },
   {
     title: 'Chuyên môn',
     key: 'subjects',
-    width: '19%',
+    width: 200,
     render: (_v, user) => renderSubjectsCell(user, can, onEditSubjects),
   },
   {
     title: 'Trạng thái',
     dataIndex: 'status',
     key: 'status',
-    width: '9%',
+    width: 110,
     render: (status) => <StatusTag value={status} meta={USER_STATUS_META} />,
   },
   {
     title: 'Tạo lúc',
     dataIndex: 'createdAt',
     key: 'createdAt',
-    width: '11%',
+    width: 140,
     render: formatDateTime,
   },
   {
     title: 'Thao tác',
     key: 'actions',
-    width: '6%',
+    width: 90,
+    fixed: 'right',
     render: (_v, user) => renderActionsCell(user, { currentUserId, can, onToggleStatus }),
   },
 ];

@@ -48,6 +48,7 @@ function UsersTableCard({ query, columns, roleOptions, table }) {
           loading={query.isPending}
           pagination={table.paginationProps(query.data?.meta)}
           onChange={table.onTableChange}
+          scroll={{ x: 1100 }}
         />
       )}
     </Card>
