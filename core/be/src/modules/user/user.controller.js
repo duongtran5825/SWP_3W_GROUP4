@@ -14,6 +14,7 @@ export const updateStatus = async (req, res) => {
     req.validated.params.id,
     req.validated.body.status,
     req.user,
+    req.validated.body.confirmed,
   );
   sendSuccess(res, { data: user, message: 'Cập nhật trạng thái tài khoản thành công' });
 };
