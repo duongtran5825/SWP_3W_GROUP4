@@ -6,7 +6,11 @@ import { settingService } from '../setting/setting.service.js';
 
 const DAYS_PER_WEEK = 7;
 const MONTHS_PER_QUARTER = 3;
+const MONTHS_PER_YEAR = 12;
 const DATE_LENGTH = 10;
+const YEAR_LENGTH = 4;
+const PAD_LENGTH = 2;
+const pad = (n) => String(n).padStart(PAD_LENGTH, '0');
 const midnightUtc = (date) => new Date(`${date}T00:00:00Z`);
 const midnightVietnam = (date) => new Date(`${date}T00:00:00+07:00`);
 const dateKey = (date) => date.toISOString().slice(0, DATE_LENGTH);
@@ -67,3 +71,34 @@ export const periodKeys = ({ from, to, groupBy }) => {
   }
   return [...keys];
 };
+
+function nextPeriod(start, group) {
+  if (group === 'day' || group === 'week')
+    return new Date(start.getTime() + (group === 'week' ? DAYS_PER_WEEK : 1) * TIME.MS_PER_DAY);
+  const d = midnightUtc(vietnamDate(start));
+  const months = { month: 1, quarter: MONTHS_PER_QUARTER, year: MONTHS_PER_YEAR };
+  d.setUTCMonth(d.getUTCMonth() + months[group]);
+  return midnightVietnam(dateKey(d));
+}
+
+/** Biên kỳ dùng cho đếm hội viên/đăng ký, cắt theo khoảng lọc. */
+export const bucketRanges = (query) =>
+  periodKeys(query).map((key) => {
+    const group = query.groupBy ?? 'day';
+    const makeStart = {
+      day: () => key,
+      week: () => key,
+      month: () => `${key}-01`,
+      quarter: () =>
+        `${key.slice(0, YEAR_LENGTH)}-${pad((Number(key.at(-1)) - 1) * MONTHS_PER_QUARTER + 1)}-01`,
+      year: () => `${key}-01-01`,
+    };
+    const natural = midnightVietnam(makeStart[group]());
+    const end = nextPeriod(natural, group);
+    const range = reportRange(query);
+    return {
+      key,
+      start: new Date(Math.max(natural.getTime(), range.gte.getTime())),
+      end: new Date(Math.min(end.getTime(), range.lt.getTime())),
+    };
+  });
