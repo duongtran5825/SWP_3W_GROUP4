@@ -11,8 +11,9 @@ export const createUser = (payload) => http.post(BASE, payload);
 /** @param {number} id @param {number} roleId */
 export const updateUserRole = (id, roleId) => http.patch(`${BASE}/${id}/role`, { roleId });
 
-/** @param {number} id @param {string} status */
-export const updateUserStatus = (id, status) => http.patch(`${BASE}/${id}/status`, { status });
+/** @param {number} id @param {string} status @param {boolean} [confirmed] */
+export const updateUserStatus = (id, status, confirmed) =>
+  http.patch(`${BASE}/${id}/status`, { status, confirmed });
 
 /** Tùy chọn bộ môn đang hoạt động để phân công cho huấn luyện viên. */
 export const listTeachingSubjects = () => http.get(`${BASE}/teaching-subjects`);

@@ -179,7 +179,17 @@ export default function MemberListPage() {
         onPage={(page, pageSize) => setParams((current) => ({ ...current, page, pageSize }))}
         onSelect={setDetailId}
       />
-      {editing && <MemberForm member={editing} mutation={mutation} onClose={closeEditor} />}
+      {editing && (
+        <MemberForm
+          member={editing}
+          mutation={mutation}
+          onClose={closeEditor}
+          onOpenDuplicate={(id) => {
+            closeEditor();
+            setDetailId(id);
+          }}
+        />
+      )}
       {detailId && (
         <MemberDetail
           id={detailId}
