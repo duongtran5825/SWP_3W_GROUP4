@@ -67,7 +67,10 @@ export function CoachChangeModal({ item, onClose }) {
                     !item.subjectId) &&
                   c.id !== item.coachId,
               )
-              .map((c) => ({ value: c.id, label: `${c.fullName}${c.phone ? ` (${c.phone})` : ''}` }))}
+              .map((c) => ({
+                value: c.id,
+                label: `${c.fullName}${c.phone ? ` (${c.phone})` : ''}`,
+              }))}
           />
         </Form.Item>
         <Form.Item name="from" label="Từ ngày (để trống: áp dụng cho tất cả buổi tương lai)">

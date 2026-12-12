@@ -1,14 +1,6 @@
 import { EditOutlined, SaveOutlined } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
-import {
-  App,
-  Button,
-  Drawer,
-  Form,
-  Input,
-  Space,
-  Tabs,
-} from 'antd';
+import { App, Button, Drawer, Form, Input, Space, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants';

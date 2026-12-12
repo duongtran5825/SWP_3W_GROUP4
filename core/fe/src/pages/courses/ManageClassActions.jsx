@@ -24,7 +24,15 @@ function useCancelClass(item) {
   });
 }
 
-function ManageClassMenu({ editPath, canUpdate, canDelete, cancel, setCoachOpen, title, description }) {
+function ManageClassMenu({
+  editPath,
+  canUpdate,
+  canDelete,
+  cancel,
+  setCoachOpen,
+  title,
+  description,
+}) {
   const { modal } = App.useApp();
   const items = [
     canUpdate && { key: 'edit', label: <Link to={editPath}>Sửa lớp</Link> },
@@ -58,7 +66,15 @@ function ManageClassMenu({ editPath, canUpdate, canDelete, cancel, setCoachOpen,
   );
 }
 
-function ManageClassButtons({ editPath, canUpdate, canDelete, cancel, setCoachOpen, title, description }) {
+function ManageClassButtons({
+  editPath,
+  canUpdate,
+  canDelete,
+  cancel,
+  setCoachOpen,
+  title,
+  description,
+}) {
   return (
     <Space wrap>
       {canUpdate && <Link to={editPath}>Sửa lớp</Link>}

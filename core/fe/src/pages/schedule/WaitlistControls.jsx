@@ -37,7 +37,10 @@ function WaitlistMenu({ mutation }) {
 export function WaitlistNotice({ item, allowed, booked, memberId }) {
   if (getWaitlistAction({ item, allowed, booked, memberId }) !== 'leave') return null;
   return (
-    <p className="scms-booking-note scms-booking-note--waitlist" style={{ fontSize: 13, color: 'var(--scms-subtle)' }}>
+    <p
+      className="scms-booking-note scms-booking-note--waitlist"
+      style={{ fontSize: 13, color: 'var(--scms-subtle)' }}
+    >
       {item.waitlist?.status === WAITLIST_STATUS.OFFERED
         ? `Giữ chỗ cho bạn đến ${formatDateTime(item.waitlist.offeredUntil)}`
         : 'Sẽ thông báo khi có chỗ trống.'}
