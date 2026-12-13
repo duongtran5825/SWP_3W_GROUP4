@@ -1,4 +1,6 @@
 import { TIME } from '../../constants/index.js';
+import { wholeSecond } from './course-payment-window.service.js';
+
 const bankFormat = new Intl.DateTimeFormat('sv-SE', {
   timeZone: TIME.VIETNAM_ZONE,
   year: 'numeric',
@@ -9,7 +11,9 @@ const bankFormat = new Intl.DateTimeFormat('sv-SE', {
   second: '2-digit',
   hourCycle: 'h23',
 });
-import { wholeSecond } from './course-payment-window.service.js';
+
+/** Định dạng bộ lọc ngày giờ theo cùng múi giờ với giao dịch ngân hàng. */
+export const formatSepayTime = (value) => bankFormat.format(value);
 
 const BANK_TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u;
 /** SePay cung cấp YYYY-MM-DD HH:mm:ss theo giờ Việt Nam, không theo timezone của server. */
@@ -17,7 +21,7 @@ export const parseSepayTime = (value) => {
   if (typeof value !== 'string' || !BANK_TIME.test(value)) return null;
   const date = new Date(`${value.replace(' ', 'T')}+07:00`);
   if (!Number.isFinite(date.getTime())) return null;
-  return bankFormat.format(date) === value ? date : null;
+  return formatSepayTime(date) === value ? date : null;
 };
 
 /** Thiếu timestamp chỉ dùng giờ nhận nếu còn hạn; timestamp sai không tự ghi nhận tiền. */
