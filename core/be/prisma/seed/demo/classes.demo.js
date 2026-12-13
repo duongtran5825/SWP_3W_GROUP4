@@ -1,11 +1,12 @@
 import { ApiError } from '../../../src/common/errors/api-error.js';
-import { prisma } from '../../../src/config/db.js';
+import { Enums, prisma } from '../../../src/config/db.js';
 import { logger } from '../../../src/config/logger.js';
 import { TIME } from '../../../src/constants/index.js';
 import * as classService from '../../../src/modules/class/class.service.js';
 import { enroll } from '../../../src/modules/class/class-enrollment.service.js';
 import { DEMO_CLASS_WEEKS, DEMO_CLASSES } from './class-schedule.demo.js';
 import { buyCourseAtCounter } from './payments.demo.js';
+import { TARGET_CAPACITY_RATIO } from './open-class-import.data.js';
 
 const VN_OFFSET_MS = 7 * TIME.MS_PER_HOUR;
 const vnDate = (ms) => new Date(ms + VN_OFFSET_MS).toISOString().slice(0, 10);
@@ -57,15 +58,26 @@ export const seedDemoClasses = async (catalog) => {
  * tiếp, giống thực tế có người đăng ký không thành.
  */
 export const enrollMembers = async (gymClass, members, staff) => {
+  const targetCount = Math.ceil(gymClass.capacity * TARGET_CAPACITY_RATIO);
+  const existing = await prisma.classEnrollment.findMany({
+    where: { classId: gymClass.id, status: Enums.EnrollmentStatus.BOOKED },
+    select: { memberId: true },
+  });
+  const enrolled = new Set(existing.map(({ memberId }) => memberId));
+
   for (const member of members) {
+    if (enrolled.size >= targetCount) break;
+    if (enrolled.has(member.id)) continue;
     try {
       if (gymClass.price > 0) await buyCourseAtCounter(member, gymClass, staff);
       else await enroll(gymClass.id, member.id, staff);
+      enrolled.add(member.id);
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
       logger.debug({ class: gymClass.name, member: member.email, reason: err.message }, 'Bỏ qua');
     }
   }
+  return enrolled.size;
 };
 
 /**

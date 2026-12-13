@@ -76,6 +76,13 @@ describe('TC-PAY-TIME: biên mili giây, timezone và deadline cố định', ()
     expect(bankPaymentTime({ transactionDate: '2030-01-01 10:14:59' }, invoice, deadline)).toEqual({
       paidAt: bankPaidAt,
     });
+    const beforeDeadline = { transactionDate: '2030-01-01 10:14:59' };
+    expect(bankPaymentTime(beforeDeadline, invoice, new Date('2030-01-01T03:13:59Z'))).toEqual({
+      paidAt: bankPaidAt,
+    });
+    expect(
+      bankPaymentTime(beforeDeadline, invoice, new Date('2030-01-01T03:13:58Z')).error,
+    ).toBeTruthy();
     expect(
       bankPaymentTime({ transactionDate: '2030-01-01 10:15:01' }, invoice, deadline).error,
     ).toBeTruthy();

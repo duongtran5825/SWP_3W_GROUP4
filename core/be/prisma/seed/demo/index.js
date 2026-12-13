@@ -1,14 +1,16 @@
 /**
  * Dựng dữ liệu demo "giống thật" sau khi reset (chạy qua service nghiệp vụ, không cần bật server):
  *  - 5 bộ môn, 5 phòng, 9 gói tự tập (khung giờ + khu vực; 1 gói ngừng bán), 8 nhân viên, 45 hội viên
- *  - 8 lớp (5 lớp có học phí bán theo khóa, 3 lớp miễn phí) trong 6 tuần tới, hội viên đã đăng ký
+ *  - 13 lớp (9 lớp có học phí bán theo khóa, 4 lớp miễn phí) trong 6 tuần tới; 12 lớp khoảng 60% sức chứa,
+ *    riêng lớp Boxing 2 chỗ tiếp tục đầy để minh họa danh sách chờ
  *  - lịch sử mua gói 4 tuần gần nhất (online + tại quầy) để báo cáo/biểu đồ có số liệu
  *  - một buổi "Sức mạnh cơ bản" đang diễn ra để HLV điểm danh ngay
  *  - member1–15: các tình huống của tài liệu demo (chuyển thiếu/thừa/2 lần, bảo lưu, khoá...)
  *  - member16–21: tình huống góp ý GV (số dư sau hủy khóa, giữ chỗ chờ thanh toán, kỳ nối tiếp,
  *    gói sáng sớm, đổi gói chờ thu chênh lệch, báo nghỉ buổi)
  *
- * Chạy: npm run db:demo  (= reset + seed nền + seed demo). Từ chối khi NODE_ENV=production.
+ * Chạy từ core/be sau khi chuẩn bị DB demo trống: node prisma/seed/demo/index.js.
+ * Từ chối khi NODE_ENV=production.
  */
 import { prisma } from '../../../src/config/db.js';
 import { env } from '../../../src/config/env.js';
@@ -48,19 +50,18 @@ const seedPurchaseHistory = async ({ users, plans }) => {
   return members;
 };
 
-/** Đăng ký hội viên vào lớp đến sức chứa; service từ chối trùng giờ như thực tế. */
+/** Đăng ký khoảng 60% sức chứa; lớp nhỏ dùng kịch bản hàng chờ riêng. */
 const seedEnrollments = async (classes, members, staff) => {
   const list = Object.values(classes).filter((item) => item.capacity > 2);
   for (const item of list) {
-    const picked = members.slice(0, item.capacity);
-    await enrollMembers(item, picked, staff);
+    await enrollMembers(item, members, staff);
   }
 };
 
 const run = async () => {
   // Demo dựng trên DB trống: chạy lại khi còn lớp cũ sẽ trùng lịch phòng/HLV.
   if (await prisma.gymClass.count()) {
-    logger.error('DB còn dữ liệu cũ. Dùng "npm run db:demo" để reset rồi dựng lại.');
+    logger.error('DB còn lớp. Hãy chạy seed trên DB demo đã được chuẩn bị trống.');
     process.exitCode = 1;
     return;
   }
