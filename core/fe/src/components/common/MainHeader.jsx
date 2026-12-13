@@ -25,7 +25,6 @@ function Brand() {
       </span>
       <span>
         <Typography.Text className="scms-brand__name">{env.APP_NAME}</Typography.Text>
-        <Typography.Text className="scms-brand__caption">SPORTS CENTER</Typography.Text>
       </span>
     </Link>
   );

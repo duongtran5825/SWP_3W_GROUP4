@@ -1,4 +1,4 @@
-import { Button, Card, DatePicker, Flex, Form, Select, TimePicker, Typography } from 'antd';
+import { Button, DatePicker, Flex, Form, Select, TimePicker, Typography } from 'antd';
 import { DATE_FORMATS } from '@/constants';
 import { CLASS_WEEKDAYS } from './classEditorValues';
 
@@ -73,21 +73,18 @@ function ClassWeeklySchedule({ frames }) {
       {(fields, { add, remove }, { errors }) => (
         <Flex vertical gap="middle">
           {fields.map(({ key, name }, index) => (
-            <Card
-              key={key}
-              title={`Buổi ${index + 1} trong tuần`}
-              size="small"
-              extra={
+            <section key={key}>
+              <Flex align="center" justify="space-between" wrap>
+                <Typography.Text strong>Buổi {index + 1} trong tuần</Typography.Text>
                 <Button type="text" danger onClick={() => remove(name)}>
                   Xóa buổi
                 </Button>
-              }
-            >
+              </Flex>
               <Form.Item name={[name, 'dayOfWeek']} label="Ngày học trong tuần" rules={REQUIRED}>
                 <Select options={CLASS_WEEKDAYS} placeholder="Chọn ngày học" />
               </Form.Item>
               <WeeklyHoursFields name={name} frames={frames} />
-            </Card>
+            </section>
           ))}
           <Form.ErrorList errors={errors} />
           <Button

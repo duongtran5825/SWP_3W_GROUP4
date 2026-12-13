@@ -44,3 +44,14 @@
   min-height: 36px;
   line-height: 36px;
 }
+
+.scms-sidebar-nav.ant-menu-inline:not(.ant-menu-inline-collapsed) .ant-menu-item {
+  height: auto;
+  padding-block: 8px;
+  line-height: 1.5;
+}
+
+.scms-sidebar-nav.ant-menu-inline:not(.ant-menu-inline-collapsed) .ant-menu-title-content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

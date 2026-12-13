@@ -96,7 +96,7 @@
   background: var(--scms-action);
   color: var(--scms-on-accent);
   font-weight: 600;
-  box-shadow: 0 4px 12px rgb(37 99 235 / 26%);
+  box-shadow: none;
 }
 
 .scms-sprint-primary-link:hover {

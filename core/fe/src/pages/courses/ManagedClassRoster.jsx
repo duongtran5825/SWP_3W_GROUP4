@@ -1,3 +1,4 @@
+import { StudentLink } from '@/pages/members/StudentLink';
 import { useQuery } from '@tanstack/react-query';
 import { Card, Table } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
@@ -10,7 +11,7 @@ import { ClassQueryState } from './ClassQueryState';
 import { ClassStatusTag } from './ClassStatusTag';
 
 const columns = [
-  { title: 'Họ và tên', dataIndex: ['member', 'fullName'] },
+  { title: 'Họ và tên', render: (_, { member }) => <StudentLink member={member} /> },
   { title: 'Email', dataIndex: ['member', 'email'] },
   { title: 'Điện thoại', dataIndex: ['member', 'phone'] },
   { title: 'Ngày đăng ký', dataIndex: 'enrolledAt', render: formatDateTime },

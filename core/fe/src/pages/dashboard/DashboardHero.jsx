@@ -8,14 +8,10 @@ export function DashboardHero({ user, primary, today }) {
   return (
     <section className="scms-dashboard-hero">
       <div className="scms-dashboard-hero__copy">
-        <Typography.Text className="scms-dashboard-hero__eyebrow">SPORTS CENTER</Typography.Text>
         <Typography.Title level={1}>
           <span className="scms-dashboard-hero__greeting">Chào mừng trở lại,</span>
           <span className="scms-dashboard-hero__name">{user?.fullName || 'bạn'}</span>
         </Typography.Title>
-        <Typography.Paragraph>
-          Lớp học, lịch tập và những cập nhật bạn cần — sẵn sàng để tiếp tục ngày hôm nay.
-        </Typography.Paragraph>
         <Space wrap>
           <Link
             className="scms-dashboard-action scms-dashboard-action--primary"
@@ -33,7 +29,7 @@ export function DashboardHero({ user, primary, today }) {
       <div className="scms-dashboard-date">
         <CalendarOutlined aria-hidden="true" />
         <span>
-          <small>HÔM NAY</small>
+          <small>Hôm nay</small>
           <strong>{today.format(DATE_FORMATS.DATE)}</strong>
           <small>Giờ Việt Nam</small>
         </span>

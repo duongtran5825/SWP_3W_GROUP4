@@ -1,7 +1,7 @@
 import { PERMISSIONS as P } from '@scms/shared';
 import { PlusOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Flex, Table, Tag, Typography } from 'antd';
+import { Button, Card, Flex, Table, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { QUERY_KEYS } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
@@ -65,7 +65,7 @@ function FramesHeader({ rows, showCounts, createButton }) {
     <>
       <Flex justify="space-between" align="start" gap="middle" wrap>
         <div>
-          <Typography.Title level={4} className="scms-operating-frames__title">
+          <Typography.Title level={3} className="scms-operating-frames__title">
             Khung giờ hoạt động
           </Typography.Title>
           <Typography.Text type="secondary">
@@ -81,12 +81,10 @@ function FramesHeader({ rows, showCounts, createButton }) {
           <Tag>{rows.length - activeCount} ngừng hoạt động</Tag>
         </Flex>
       )}
-      <Alert
-        type="info"
-        showIcon
-        title="Mỗi buổi học phải nằm trọn trong một khung giờ hoạt động."
-        description="Các khung được phép tiếp giáp, nhưng không được chồng lấn."
-      />
+      <Typography.Text type="secondary">
+        Mỗi buổi học phải nằm trọn trong một khung giờ hoạt động. Các khung giờ có thể tiếp giáp
+        nhưng không được chồng lấn.
+      </Typography.Text>
     </>
   );
 }

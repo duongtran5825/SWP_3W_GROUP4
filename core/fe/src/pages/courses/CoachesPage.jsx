@@ -1,6 +1,8 @@
+import { Portrait } from '@/pages/members/Portrait';
+import { coachDetail, coachSubjects } from '@/services/training.service';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Avatar,
+  Select,
   Button,
   Card,
   Col,
@@ -22,11 +24,29 @@ import { SPACING } from '@/theme/theme';
 import { CoachRatingsPanel } from './CoachRatingsPanel';
 import { ClassQueryState } from './ClassQueryState';
 
-function CoachDetail({ coach, onClose }) {
+function CoachDetail({ coach: selected, onClose }) {
+  const query = useQuery({
+    queryKey: ['directory-detail', selected.id],
+    queryFn: () => coachDetail(selected.id),
+    gcTime: 0,
+  });
+  const coach = query.data?.data;
+  if (!coach || query.isError)
+    return (
+      <Modal open footer={null} onCancel={onClose} title={selected.fullName}>
+        <ClassQueryState query={query} />
+      </Modal>
+    );
   const { bio, experienceYears, publicPhone, publicEmail } = coach.profile;
   return (
     <Modal open title={coach.fullName} footer={null} width="min(880px, 100%)" onCancel={onClose}>
       <Flex vertical gap="middle">
+        <Portrait id={coach.id} available={coach.profile.avatarAvailable} name={coach.fullName} />
+        <div>{coach.subjects.map((s) => s.name).join(' · ')}</div>
+        {coach.profile.certifications.length > 0 && (
+          <div>Chứng chỉ · {coach.profile.certifications.join(', ')}</div>
+        )}
+        {coach.profile.zalo && <div>Zalo {coach.profile.zalo}</div>}
         {bio && <Typography.Paragraph>{bio}</Typography.Paragraph>}
         {experienceYears > 0 && <div>{experienceYears} năm kinh nghiệm</div>}
         {publicPhone && <div>Điện thoại {publicPhone}</div>}
@@ -41,8 +61,8 @@ function CoachCard({ coach, onView }) {
   return (
     <Card className="scms-coach-card">
       <Flex vertical gap={SPACING.SM} align="start">
-        <Avatar size={56}>{coach.fullName?.trim().charAt(0)}</Avatar>
-        <Typography.Title level={4}>{coach.fullName}</Typography.Title>
+        <Portrait id={coach.id} available={coach.profile.avatarAvailable} name={coach.fullName} />
+        <Typography.Title level={3}>{coach.fullName}</Typography.Title>
         <Flex wrap gap={SPACING.XS}>
           {coach.subjects.map(({ id, name }) => (
             <Tag key={id} color="blue">
@@ -67,6 +87,7 @@ export default function CoachesPage() {
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const [coach, setCoach] = useState(null);
+  const subjects = useQuery({ queryKey: ['coach-subjects'], queryFn: coachSubjects });
   const filters = { ...table.params, search: search.trim() || undefined };
   const query = useQuery({
     queryKey: ['coaches', filters],
@@ -80,16 +101,30 @@ export default function CoachesPage() {
         subtitle="Tìm huấn luyện viên phù hợp với bộ môn và mục tiêu tập luyện."
       />
       <Flex vertical gap={SPACING.MD}>
-        <SearchInput
-          key={search}
-          aria-label="Tên huấn luyện viên"
-          placeholder="Tìm theo tên HLV"
-          defaultValue={search}
-          onSearch={(value) => {
-            table.setFilters({});
-            setParams(value.trim() ? { search: value.trim() } : {});
-          }}
-        />
+        <Flex gap="small" wrap>
+          <SearchInput
+            style={{ flex: '1 1 280px' }}
+            key={search}
+            aria-label="Tên huấn luyện viên"
+            placeholder="Tìm theo tên HLV"
+            defaultValue={search}
+            onSearch={(value) => {
+              table.setFilters({});
+              setParams(value.trim() ? { search: value.trim() } : {});
+            }}
+          />
+          <Select
+            aria-label="Bộ môn"
+            style={{ minWidth: 220 }}
+            placeholder="Tất cả bộ môn"
+            allowClear
+            loading={subjects.isPending}
+            options={subjects.data?.data}
+            fieldNames={{ label: 'name', value: 'id' }}
+            onChange={(subjectId) => table.setFilters({ subjectId })}
+          />
+        </Flex>
+        {subjects.isError && <Button onClick={() => subjects.refetch()}>Tải lại bộ môn</Button>}
         <ClassQueryState query={query}>
           {coaches.length === 0 ? (
             <Empty description="Không tìm thấy huấn luyện viên" />

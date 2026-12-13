@@ -81,7 +81,7 @@ export default function AttendanceHistoryPage() {
           />
         </div>
         <div className="scms-attendance-history__heading">
-          <Typography.Title level={5} style={{ margin: 0 }}>
+          <Typography.Title level={3} style={{ margin: 0, fontSize: 16 }}>
             Lịch sử các buổi học
           </Typography.Title>
           {query.isSuccess && (

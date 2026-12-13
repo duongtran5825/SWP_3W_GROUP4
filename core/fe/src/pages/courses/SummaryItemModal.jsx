@@ -1,20 +1,33 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Form, Input, Modal, Rate, Select } from 'antd';
 import { COURSE_KEYS, COURSE_LIMITS, RESULT_LABELS } from '@/constants/courses';
-import { saveSummaryItem } from '@/services/course.service';
+import { getSummary, saveSummaryItem } from '@/services/course.service';
 
 function useSaveItem({ item, classId, onClose, form }) {
   const { message } = App.useApp();
   const client = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (data) => saveSummaryItem(classId, item.id, data),
+    mutationFn: async (data) => {
+      const { data: latest } = await getSummary(classId);
+      const current = latest.items.find((row) => row.id === item.id);
+      if (
+        !current ||
+        ['result', 'progress', 'comment', 'nextCourse', 'updatedAt'].some(
+          (key) => current[key] !== item[key],
+        )
+      )
+        throw new Error(
+          'Kết quả đã thay đổi ở cửa sổ khác. Hãy sao chép nội dung cần giữ rồi mở lại học viên.',
+        );
+      return saveSummaryItem(classId, item.id, data);
+    },
     onSuccess: () => {
       message.success('Đã lưu nháp kết quả');
       client.invalidateQueries({ queryKey: COURSE_KEYS.SUMMARIES });
       onClose();
     },
     onError: (error) => {
-      form.setFields(error.toFormFields());
+      if (error.toFormFields) form.setFields(error.toFormFields());
       message.error(error.message);
       client.invalidateQueries({ queryKey: COURSE_KEYS.SUMMARIES });
     },

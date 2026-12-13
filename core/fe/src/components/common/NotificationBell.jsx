@@ -57,7 +57,7 @@ export function NotificationBell() {
       open={open}
       onOpenChange={handleOpenChange}
     >
-      <Badge count={unreadCount} size="small" offset={[-3, 4]}>
+      <Badge count={unreadCount} offset={[-4, 6]}>
         <Button type="default" shape="circle" icon={<BellOutlined />} aria-label="Thông báo" />
       </Badge>
     </Popover>

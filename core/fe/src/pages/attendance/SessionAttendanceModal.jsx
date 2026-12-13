@@ -1,3 +1,4 @@
+import { StudentLink } from '@/pages/members/StudentLink';
 import { PERMISSIONS as P } from '@scms/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
@@ -39,7 +40,7 @@ function AttendanceTable({ items, recorded, changes, disabled, onChange }) {
       scroll={{ y: 360 }}
       locale={{ emptyText: 'Không có hội viên trong danh sách buổi này' }}
       columns={[
-        { title: 'Hội viên', dataIndex: ['member', 'fullName'] },
+        { title: 'Hội viên', render: (_, { member }) => <StudentLink member={member} /> },
         {
           title: 'Điểm danh',
           width: 175,

@@ -24,7 +24,7 @@ function renderSubjectsCell(user, can, onEditSubjects) {
       <Flex wrap gap={4} style={{ flex: 1, minWidth: 0 }}>
         {user.subjects?.length ? (
           user.subjects.map((s) => (
-            <Tag key={s.id} color="blue" style={{ margin: 0, fontSize: 11, paddingInline: 4 }}>
+            <Tag key={s.id} color="blue" style={{ margin: 0, fontSize: 13, paddingInline: 4 }}>
               {s.name}
             </Tag>
           ))

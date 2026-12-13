@@ -5,6 +5,7 @@
  *  - menu: bỏ qua nếu trang không hiện trên sidebar (vd: trang chi tiết /classes/:id).
  */
 import {
+  BarChartOutlined,
   CalendarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
@@ -22,6 +23,7 @@ import {
   SCHEDULE_PERMISSIONS,
 } from '@/pages/schedule/scheduleNavigation';
 
+const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'));
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const SchedulePage = lazy(() => import('@/pages/schedule/SchedulePage'));
 const TeachingClassDetailPage = lazy(() => import('@/pages/schedule/TeachingClassDetailPage'));
@@ -53,6 +55,12 @@ const summaryRead = [P.COURSE_SUMMARY_MANAGE_ASSIGNED, P.COURSE_SUMMARY_VIEW_ALL
 const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
+  {
+    path: ROUTES.REPORTS,
+    element: <ReportsPage />,
+    permission: [P.REPORT_VIEW, P.COURSE_SUMMARY_VIEW_ALL],
+    menu: { label: 'Báo cáo', icon: <BarChartOutlined />, group: GROUP_FINANCE },
+  },
   { path: ROUTES.PROFILE, element: <ProfilePage /> },
   { path: ROUTES.CHANGE_PASSWORD, element: <ChangePasswordPage /> },
   { path: ROUTES.NOTIFICATIONS, element: <NotificationsPage /> },
