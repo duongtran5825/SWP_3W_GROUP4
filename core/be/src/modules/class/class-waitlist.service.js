@@ -9,21 +9,17 @@ import { logger } from '../../config/logger.js';
 import { AUDIT_ACTIONS, SPRINT3, TIME } from '../../constants/index.js';
 import { createForUsers } from '../notification/notification.service.js';
 import * as settings from '../setting/setting.service.js';
-import { getClassActions } from './class-booking-policy.service.js';
+import { getBookingActions } from './class-booking-policy.service.js';
 import { CLASS_INCLUDE } from './class.mapper.js';
 import { heldSeats } from './class-member-eligibility.service.js';
 import { vietnamDateTime } from '../../common/utils/vietnam-date.js';
 
 const W = Enums.WaitlistStatus;
 const eligibleState = (db, item, memberId, now) =>
-  getClassActions(db, { ...item, capacity: Number.MAX_SAFE_INTEGER }, memberId, now);
+  getBookingActions(db, { ...item, capacity: Number.MAX_SAFE_INTEGER }, memberId, now);
 
 /** BR-2.16: expire và giữ chỗ FIFO dưới cùng schedule lock với enroll/cancel. */
 export const promoteWaitlist = async (db, classId, now = new Date()) => {
-  await db.classWaitlist.updateMany({
-    where: { classId, status: W.OFFERED, offeredUntil: { lte: now } },
-    data: { status: W.EXPIRED },
-  });
   const item = await db.gymClass.findUnique({ where: { id: classId }, include: CLASS_INCLUDE });
   if (!item) return;
   if (item.status !== Enums.ClassStatus.OPEN || item.registrationEndAt <= now) {
@@ -33,8 +29,14 @@ export const promoteWaitlist = async (db, classId, now = new Date()) => {
     });
     return;
   }
+  await db.classWaitlist.updateMany({
+    where: { classId, status: W.OFFERED, offeredUntil: { lte: now } },
+    data: { status: W.EXPIRED },
+  });
+  if (item.registrationStartAt > now) return;
   const held = await heldSeats(db, classId, now);
   let seats = item.capacity - item._count.enrollments - held;
+  if (seats <= 0) return;
   const waiting = await db.classWaitlist.findMany({
     where: { classId, status: W.WAITING },
     orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }],
@@ -68,21 +70,22 @@ export const promoteWaitlist = async (db, classId, now = new Date()) => {
 
 /** Chỉ vào hàng chờ khi lớp đã đầy (bao gồm các chỗ đang giữ). */
 export const joinWithDb = async (db, classId, actor, performedBy = actor) => {
-  await promoteWaitlist(db, classId);
+  const now = new Date();
+  await promoteWaitlist(db, classId, now);
   const item = await db.gymClass.findUnique({ where: { id: classId }, include: CLASS_INCLUDE });
   if (!item) throw ApiError.notFound('Không tìm thấy lớp');
   const existing = await db.classWaitlist.findUnique({
     where: { classId_memberId: { classId, memberId: actor.id } },
   });
   if (existing && [W.WAITING, W.OFFERED].includes(existing.status)) return existing;
-  const state = await eligibleState(db, item, actor.id, new Date());
+  const state = await eligibleState(db, item, actor.id, now);
   if (!state.canEnroll) throw ApiError.businessRule(state.enrollReason);
-  if (item._count.enrollments + (await heldSeats(db, classId, new Date())) < item.capacity)
+  if (item._count.enrollments + (await heldSeats(db, classId, now)) < item.capacity)
     throw ApiError.conflict('Lớp còn chỗ, hãy đăng ký trực tiếp');
   const row = await db.classWaitlist.upsert({
     where: { classId_memberId: { classId, memberId: actor.id } },
-    create: { classId, memberId: actor.id },
-    update: { status: W.WAITING, joinedAt: new Date(), offeredUntil: null },
+    create: { classId, memberId: actor.id, joinedAt: now },
+    update: { status: W.WAITING, joinedAt: now, offeredUntil: null },
   });
   await writeScheduleAudit(db, performedBy, {
     action: AUDIT_ACTIONS.CREATE,

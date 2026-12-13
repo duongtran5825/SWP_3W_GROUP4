@@ -1,5 +1,6 @@
 import { deliverCourseEmail } from '../course-summary/course-email.service.js';
 import { COURSE_EVENTS } from '../course-summary/course.constants.js';
+import { skipSupersededPublication } from '../course-summary/course-publication-event.service.js';
 import { Enums, prisma } from '../../config/db.js';
 import { logger } from '../../config/logger.js';
 import { CLASS_LIMITS } from '../../constants/index.js';
@@ -48,7 +49,9 @@ async function deliverEvent(id) {
     const needsEmail = await prisma.$transaction(async (db) => {
       await db.$queryRaw`SELECT id FROM class_events WHERE id = ${id} FOR UPDATE`;
       const event = await db.classEvent.findUnique({ where: { id } });
-      if (event.sentAt) return;
+      if (!event || event.sentAt) return;
+      const published = event.changes.type === COURSE_EVENTS.PUBLISHED;
+      if (published && (await skipSupersededPublication(db, event))) return;
       await notificationService.createForUsers({
         userIds: event.recipientIds,
         kind: event.kind,
@@ -57,7 +60,7 @@ async function deliverEvent(id) {
         eventKey: `class-event:${event.id}`,
         db,
       });
-      if (event.changes.type === COURSE_EVENTS.PUBLISHED) return true;
+      if (published) return true;
       await db.classEvent.update({
         where: { id },
         data: { sentAt: new Date(), attempts: { increment: 1 }, lastError: null },

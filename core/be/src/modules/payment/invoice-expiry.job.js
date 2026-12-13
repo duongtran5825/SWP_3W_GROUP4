@@ -118,8 +118,18 @@ export const expireOverdueInvoices = async (now = new Date()) => {
 
 /** Chạy job trong tiến trình BE như outbox lớp học; trả hàm dừng để tắt server gọn. */
 export const startInvoiceExpiryWorker = () => {
-  const tick = () =>
-    expireOverdueInvoices().catch((err) => logger.error({ err }, 'Job hết hạn hoá đơn lỗi'));
+  let running = false;
+  const tick = async () => {
+    if (running) return;
+    running = true;
+    try {
+      await expireOverdueInvoices();
+    } catch (err) {
+      logger.error({ err }, 'Job hết hạn hoá đơn lỗi');
+    } finally {
+      running = false;
+    }
+  };
   const timer = setInterval(tick, PAYMENT_LIMITS.EXPIRY_INTERVAL_MS);
   timer.unref();
   tick();

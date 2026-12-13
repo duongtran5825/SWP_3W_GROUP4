@@ -68,6 +68,74 @@ describe('S3-35: báo cáo hội viên và xuất file', () => {
     });
   });
 
+  it('S3-09: giữ lớp chưa có đăng ký và dùng biên kỳ theo giờ Việt Nam', async () => {
+    const start = new Date('2026-12-05T17:00:00Z');
+    const monday = new Date('2026-12-06T17:00:00Z');
+    const registered = { enrolledAt: start, cancelledAt: monday };
+    prisma.user.findMany.mockResolvedValue([{ createdAt: start }, { createdAt: monday }]);
+    prisma.classEnrollment.findMany.mockResolvedValue([registered]);
+    prisma.gymClass.findMany.mockResolvedValue([
+      {
+        capacity: 10,
+        sessions: [{ startAt: start }, { startAt: monday }],
+        enrollments: [registered],
+      },
+      { capacity: 8, sessions: [{ startAt: monday }], enrollments: [] },
+    ]);
+    const res = await supertest(app)
+      .get(`${env.API_PREFIX}/reports/members`)
+      .set('Authorization', `Bearer ${token}`)
+      .query({ from: '2026-12-06', to: '2026-12-07', groupBy: 'week' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.rows).toMatchObject([
+      {
+        date: '2026-11-30',
+        newMembers: 1,
+        activeCourses: 1,
+        newEnrollments: 1,
+        cancelledEnrollments: 0,
+        seats: 10,
+        booked: 1,
+        occupancyPercent: 10,
+      },
+      {
+        date: '2026-12-07',
+        newMembers: 1,
+        activeCourses: 2,
+        newEnrollments: 0,
+        cancelledEnrollments: 1,
+        seats: 18,
+        booked: 0,
+        occupancyPercent: 0,
+      },
+    ]);
+  });
+
+  it('S3-09: chỉ lấy đăng ký đã xác nhận và vẫn lọc được lớp chưa có học viên', async () => {
+    prisma.user.findMany.mockResolvedValue([]);
+    prisma.classEnrollment.findMany.mockResolvedValue([]);
+    prisma.gymClass.findMany.mockResolvedValue([]);
+    const res = await supertest(app)
+      .get(`${env.API_PREFIX}/reports/members`)
+      .set('Authorization', `Bearer ${token}`)
+      .query({ from: '2026-12-07', to: '2026-12-07', classId: 42 });
+    expect(res.status).toBe(200);
+    const confirmed = [
+      { status: 'BOOKED' },
+      {
+        status: 'CANCELLED',
+        cancelledAt: { not: null },
+        OR: [{ invoiceId: null }, { invoice: { status: { in: ['PAID', 'REFUNDED'] } } }],
+      },
+    ];
+    const [classQuery] = prisma.gymClass.findMany.mock.calls[0];
+    expect(classQuery.where).toMatchObject({ id: 42 });
+    expect(classQuery.where).not.toHaveProperty('enrollments');
+    expect(classQuery.select.enrollments.where.OR).toEqual(confirmed);
+    expect(prisma.classEnrollment.findMany.mock.calls[0][0].where.OR).toEqual(confirmed);
+    expect(prisma.user.findMany.mock.calls[0][0].where.classEnrollments.some.OR).toEqual(confirmed);
+  });
+
   it('xuất báo cáo hội viên định dạng CSV hợp lệ', async () => {
     prisma.user.findMany.mockResolvedValue([]);
     prisma.classEnrollment.findMany.mockResolvedValue([]);

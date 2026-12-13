@@ -9,6 +9,7 @@ import { prisma } from '../../config/db.js';
 import { PASSWORD_RESET, TIME } from '../../constants/index.js';
 import { settingService } from '../setting/setting.service.js';
 import { lockEmailAccount } from './email-token.service.js';
+import { resetLoginThrottle } from './login-lock.service.js';
 
 const TOKEN_INVALID_MESSAGE = 'Liên kết đặt lại không hợp lệ hoặc đã hết hạn';
 const hashResetToken = (token) => createHash('sha256').update(token).digest('hex');
@@ -125,5 +126,6 @@ export const confirmPasswordReset = async ({ token, password }) => {
       where: { user_id: record.user_id, id: { not: record.id }, used_at: null },
       data: { used_at: now },
     });
+    await resetLoginThrottle(tx, record.user_id);
   });
 };

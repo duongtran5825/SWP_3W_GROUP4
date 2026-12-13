@@ -16,6 +16,7 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
     rolePermission: { findMany: vi.fn() },
     systemSetting: { findUnique: vi.fn(), findMany: vi.fn(async () => []) },
     gymClass: { findUnique: vi.fn() },
+    attendance: { findMany: vi.fn() },
     classEnrollment: { findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), upsert: vi.fn() },
     classWaitlist: { count: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
     invoice: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
@@ -75,6 +76,7 @@ beforeEach(() => {
     },
   ]);
   prisma.gymClass.findUnique.mockResolvedValue(course);
+  prisma.attendance.findMany.mockResolvedValue([]);
   prisma.classEnrollment.count.mockResolvedValue(0);
   prisma.classEnrollment.findMany.mockResolvedValue([]);
   prisma.classEnrollment.upsert.mockResolvedValue(hold);
@@ -92,6 +94,18 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('S2-01: POST /classes/:id/orders', () => {
+  it('blocks staff booking when the member reached the no-show threshold', async () => {
+    prisma.attendance.findMany.mockResolvedValue([
+      { session: { endAt: now } },
+      { session: { endAt: new Date('2029-12-30T12:00:00Z') } },
+      { session: { endAt: new Date('2029-12-28T12:00:00Z') } },
+    ]);
+    const response = await order(staff, { memberId: member.id });
+    expect(response.status).toBe(422);
+    expect(response.body.message).toMatch(/Tạm chặn đăng ký/u);
+    expect(prisma.invoice.create).not.toHaveBeenCalled();
+  });
+
   it('creates a course invoice priced by remaining sessions and links a pending hold', async () => {
     const response = await order(member, { channel: 'COUNTER' });
 

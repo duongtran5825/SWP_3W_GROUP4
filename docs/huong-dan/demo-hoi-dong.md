@@ -2,6 +2,8 @@
 
 Bộ hiện hành gồm kịch bản 30 phút, lời thuyết trình cho bốn người, bộ dữ liệu Excel và manifest ID thực trong `docs/bao-cao`.
 
+[Mô hình dữ liệu khóa học và kịch bản S3-10](s3-10-mo-hinh-khoa-hoc-va-demo.md) nối các bước trên giao diện với bản ghi và API cần đối chiếu khi trình bày.
+
 Tại thư mục gốc, `npm run demo:prepare` xem trước. `npm run demo:prepare -- --apply` lấy đồng hồ máy theo Asia/Ho_Chi_Minh, thêm một namespace ccl_ riêng và tự sinh lại Word/PDF/Excel/slide. Lệnh giữ dữ liệu cũ và các phiên demo chưa được thực hiện. Không cần gõ ngày cố định hoặc đổi giờ hệ thống.
 
 Backend cần đã migrate/seed nền, có khung hoạt động và tài khoản quản lý từ cấu hình máy. Phần tài liệu cần Python với `scripts/reporting/requirements.txt`, PlantUML/Graphviz và LibreOffice. Chọn Python bằng SWP_REPORT_PYTHON, JAR bằng PLANTUML_JAR khi cần, và LibreOffice bằng SWP_LIBREOFFICE trong cấu hình máy.
