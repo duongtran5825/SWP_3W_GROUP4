@@ -8,12 +8,14 @@ import { env, isDev } from '../../config/env.js';
 import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { recordAudit } from '../../common/utils/audit.js';
 import { signAccessToken } from '../../common/utils/jwt.js';
-import { comparePassword, hashPassword } from '../../common/utils/password.js';
+import { comparePassword, DUMMY_PASSWORD_HASH, hashPassword } from '../../common/utils/password.js';
 import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES, PASSWORD_RESET, TIME } from '../../constants/index.js';
 import { USER_WITH_ROLE, toPublicUser } from '../user/user.mapper.js';
 import { settingService } from '../setting/setting.service.js';
-import { checkLoginAttempt, loginKey } from './login-lock.service.js';
+import { assertLoginNotLocked, checkLoginAttempt, loginKey } from './login-lock.service.js';
+
+const INVALID_LOGIN_MESSAGE = 'Email, số điện thoại hoặc mật khẩu không đúng';
 
 /**
  * Đăng nhập bằng email hoặc số điện thoại và mật khẩu (Màn 1 - Task S1-01).
@@ -26,13 +28,11 @@ export const login = async ({ email, password }, { ip } = {}) => {
     where: { OR: [{ email }, { phone: email }] },
     include: USER_WITH_ROLE,
   });
-  const passwordOk = user && (await comparePassword(password, user.passwordHash));
-  await checkLoginAttempt(loginKey(user, email), Boolean(passwordOk));
-  if (!passwordOk) {
-    throw ApiError.unauthorized(
-      'Email, số điện thoại hoặc mật khẩu không đúng',
-      ERROR_CODES.INVALID_CREDENTIALS,
-    );
+  const key = loginKey(user, email);
+  await assertLoginNotLocked(key);
+  const matches = await comparePassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+  if (!(await checkLoginAttempt(key, Boolean(user && matches), user))) {
+    throw ApiError.unauthorized(INVALID_LOGIN_MESSAGE, ERROR_CODES.INVALID_CREDENTIALS);
   }
   if (user.status !== Enums.UserStatus.ACTIVE) {
     throw ApiError.forbidden('Tài khoản đã bị khoá', ERROR_CODES.ACCOUNT_INACTIVE);
