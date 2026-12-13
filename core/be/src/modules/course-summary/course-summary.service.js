@@ -8,7 +8,7 @@ import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS } from '../../constants/index.js';
 import { getValue } from '../setting/setting.service.js';
 import { loadAttendance } from './course-attendance.service.js';
-import { COURSE_EVENTS } from './course.constants.js';
+import { COURSE_EVENTS, COURSE_LIMITS } from './course.constants.js';
 
 export const SUMMARY_INCLUDE = Object.freeze({
   items: { include: { member: { select: { id: true, fullName: true } } }, orderBy: { id: 'asc' } },
@@ -58,6 +58,22 @@ function assertDraft(summary) {
   if (summary.status !== Enums.CourseSummaryStatus.DRAFT)
     throw ApiError.conflict('Tổng kết đã công bố, cần quản lý mở lại');
 }
+
+function assertReadyToPublish(summary) {
+  assertDraft(summary);
+  if (summary.gymClass.status !== Enums.ClassStatus.COMPLETED)
+    throw ApiError.conflict('Chỉ công bố tổng kết khi khóa học đã kết thúc');
+  if (!summary.items.length) throw ApiError.businessRule('Tổng kết chưa có học viên');
+  const incomplete = summary.items.some(
+    ({ result, progress }) =>
+      !result ||
+      !Number.isInteger(progress) ||
+      progress < COURSE_LIMITS.MIN_STARS ||
+      progress > COURSE_LIMITS.MAX_STARS,
+  );
+  if (incomplete) throw ApiError.businessRule('Cần đủ kết quả và mức tiến bộ của mọi học viên');
+}
+
 function validateResult(data, attendance, threshold) {
   const suggested =
     attendance.percent >= threshold ? Enums.CourseResult.PASS : Enums.CourseResult.NOT_PASSED;
@@ -92,14 +108,10 @@ export const updateItem = (classId, itemId, data, context) =>
 export const publish = (classId, data, context) =>
   withScheduleTransaction(async (db) => {
     const summary = await loadSummary(db, classId, context, true);
-    assertDraft(summary);
+    assertReadyToPublish(summary);
     const attendance = await loadAttendance(db, summary);
     const threshold = await getValue(K.COURSE_PASS_MIN_ATTENDANCE_PERCENT);
-    for (const item of summary.items) {
-      if (!item.result || !item.progress)
-        throw ApiError.businessRule('Cần đủ kết quả và mức tiến bộ của mọi học viên');
-      validateResult(item, attendance.get(item.id), threshold);
-    }
+    for (const item of summary.items) validateResult(item, attendance.get(item.id), threshold);
     const missing = summary.items
       .filter((item) => attendance.get(item.id).missing > 0)
       .map((item) => item.id);
@@ -159,7 +171,12 @@ export const reopen = (classId, reason, actor) =>
       action: AUDIT_ACTIONS.UPDATE,
       entity: 'CourseSummary',
       entityId: summary.id,
-      meta: { reopened: true, reason, revision: summary.revision },
+      meta: {
+        reopened: true,
+        reason,
+        revision: summary.revision,
+        publishedAt: summary.publishedAt,
+      },
     });
     return result;
   });

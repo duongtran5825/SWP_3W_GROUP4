@@ -1,6 +1,7 @@
 import { Enums, prisma } from '../../config/db.js';
 import { CLASS_LIMITS } from '../../constants/index.js';
 import { sendMail } from '../../common/mail/mailer.js';
+import { skipSupersededPublication } from './course-publication-event.service.js';
 
 /** Một email/lần khoá: lưu receipt sau từng người để retry không gửi lại cả lớp. */
 export const deliverCourseEmail = (id) =>
@@ -8,7 +9,7 @@ export const deliverCourseEmail = (id) =>
     async (db) => {
       await db.$queryRaw`SELECT id FROM class_events WHERE id = ${id} FOR UPDATE`;
       const event = await db.classEvent.findUnique({ where: { id } });
-      if (event.sentAt) return;
+      if (!event || event.sentAt || (await skipSupersededPublication(db, event))) return;
       const sent = event.changes.emailDeliveredTo ?? [];
       const users = await db.user.findMany({
         where: {
