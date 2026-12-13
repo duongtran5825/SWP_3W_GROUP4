@@ -1,30 +1,17 @@
 import { expect, test as base } from '@playwright/test';
 import { prisma } from '../../core/be/src/config/db.js';
 import { env } from '../../core/be/src/config/env.js';
+import { authenticated, call, login } from './helpers/api-request.mjs';
 import { cleanupPaymentFixture, createPaymentFixture } from './helpers/payment-reconciliation.mjs';
-
-const apiRoot = `http://127.0.0.1:${process.env.E2E_API_PORT || '3100'}${env.API_PREFIX}`;
-
-async function call(request, method, path, { data, headers, status = 200 } = {}) {
-  const response = await request.fetch(apiRoot + path, { method, data, headers });
-  const body = await response.json();
-  expect(response.status(), `${method} ${path}: ${body.message ?? ''}`).toBe(status);
-  return body.data;
-}
-
-const authenticated = (request, token) => (method, path, data, status) =>
-  call(request, method, path, { data, status, headers: { Authorization: `Bearer ${token}` } });
 
 const test = base.extend({
   checkout: async ({ request }, use) => {
     const fixture = await createPaymentFixture();
     try {
-      const login = (email, password) =>
-        call(request, 'POST', '/auth/login', { data: { email, password } });
-      const member = await login(fixture.member.email, fixture.password);
-      const manager = await login(env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
-      const asMember = authenticated(request, member.accessToken);
-      const asManager = authenticated(request, manager.accessToken);
+      const member = await login(request, fixture.member.email, fixture.password);
+      const manager = await login(request, env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
+      const asMember = authenticated(request, member);
+      const asManager = authenticated(request, manager);
       const invoice = await asMember('POST', `/classes/${fixture.course.id}/orders`, {}, 201);
       const send = (id, amount = invoice.amount, code = invoice.code) =>
         call(request, 'POST', '/payments/sepay/webhook', {

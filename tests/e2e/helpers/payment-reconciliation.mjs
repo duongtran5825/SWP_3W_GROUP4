@@ -3,8 +3,8 @@ import { hashPassword } from '../../../core/be/src/common/utils/password.js';
 import { prisma } from '../../../core/be/src/config/db.js';
 import { TIME } from '../../../core/be/src/constants/index.js';
 
-export async function createPaymentFixture() {
-  const tag = `e2e-s311-${randomUUID()}`;
+export async function createPaymentFixture(prefix = 'e2e-s311') {
+  const tag = `${prefix}-${randomUUID()}`;
   const password = `Test-${randomUUID()}`;
   const passwordHash = await hashPassword(password);
   const now = Date.now();
