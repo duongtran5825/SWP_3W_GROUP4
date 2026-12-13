@@ -73,5 +73,5 @@ export const coachSubjects = async (_req, res) =>
 /** GET /coaches/:id/avatar: trả ảnh đại diện riêng, không nhúng blob vào JSON. */
 export const coachAvatar = async (req, res) => {
   const result = await directory.getCoachAvatar(req.validated.params.id);
-  res.type(result.mime).set('Cache-Control', 'private, max-age=300').send(result.data);
+  res.type(result.mime).set('Cache-Control', 'private, no-store').send(result.data);
 };

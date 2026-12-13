@@ -3,12 +3,11 @@ import { ApiError } from '../../common/errors/api-error.js';
 import { buildPageMeta, toPrismaPage } from '../../common/utils/pagination.js';
 import { Enums, prisma } from '../../config/db.js';
 
-const TEACHING_PERMISSION = { code: P.SCHEDULE_VIEW_TEACHING };
-const ACTIVE_COACH = {
+const ACTIVE_TEACHER = {
   status: Enums.UserStatus.ACTIVE,
-  role: { permissions: { some: { permission: TEACHING_PERMISSION } } },
-  coachSubjects: { some: {} },
+  role: { permissions: { some: { permission: { code: P.SCHEDULE_VIEW_TEACHING } } } },
 };
+const ACTIVE_SUBJECT = { isActive: true };
 const COACH_SELECT = {
   id: true,
   fullName: true,
@@ -25,12 +24,12 @@ const COACH_SELECT = {
     },
   },
   coachSubjects: {
-    where: { subject: { isActive: true } },
+    where: { subject: ACTIVE_SUBJECT },
     select: { subject: { select: { id: true, name: true } } },
   },
 };
 
-const publicCoach = ({ coachProfile, coachSubjects, ...user }) => {
+const publicCoach = ({ id, fullName, coachProfile, coachSubjects }) => {
   const profile = coachProfile ?? {};
   const contact = profile.showContact
     ? {
@@ -40,7 +39,8 @@ const publicCoach = ({ coachProfile, coachSubjects, ...user }) => {
       }
     : {};
   return {
-    ...user,
+    id,
+    fullName,
     subjects: coachSubjects.map(({ subject }) => subject),
     profile: {
       bio: profile.bio ?? '',
@@ -54,8 +54,8 @@ const publicCoach = ({ coachProfile, coachSubjects, ...user }) => {
 };
 
 const coachWhere = ({ search, subjectId } = {}) => ({
-  ...ACTIVE_COACH,
-  ...(subjectId && { coachSubjects: { some: { subjectId } } }),
+  ...ACTIVE_TEACHER,
+  coachSubjects: { some: { subject: ACTIVE_SUBJECT, ...(subjectId && { subjectId }) } },
   ...(search && { fullName: { contains: search } }),
 });
 
@@ -80,7 +80,7 @@ export const listCoaches = async (query) => {
 /** Hồ sơ công khai của một HLV đang hoạt động; không trả trường đăng nhập. */
 export const getCoach = async (id) => {
   const coach = await prisma.user.findFirst({
-    where: { id, ...ACTIVE_COACH },
+    where: { id, ...coachWhere() },
     select: COACH_SELECT,
   });
   if (!coach) throw ApiError.notFound('Không tìm thấy hồ sơ huấn luyện viên');
@@ -91,15 +91,8 @@ export const getCoach = async (id) => {
 export const listCoachSubjects = () =>
   prisma.subject.findMany({
     where: {
-      isActive: true,
-      coaches: {
-        some: {
-          coach: {
-            status: Enums.UserStatus.ACTIVE,
-            role: { permissions: { some: { permission: TEACHING_PERMISSION } } },
-          },
-        },
-      },
+      ...ACTIVE_SUBJECT,
+      coaches: { some: { coach: ACTIVE_TEACHER } },
     },
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
@@ -108,11 +101,11 @@ export const listCoachSubjects = () =>
 /** Ảnh được phục vụ riêng để danh sách hồ sơ không tải blob cùng dữ liệu JSON. */
 export const getCoachAvatar = async (id) => {
   const coach = await prisma.user.findFirst({
-    where: { id, ...ACTIVE_COACH },
+    where: { id, ...coachWhere() },
     select: { coachProfile: { select: { avatarData: true, avatarMime: true } } },
   });
   const avatar = coach?.coachProfile;
-  if (!avatar?.avatarData || !['image/jpeg', 'image/png'].includes(avatar.avatarMime))
+  if (!avatar?.avatarData?.length || !['image/jpeg', 'image/png'].includes(avatar.avatarMime))
     throw ApiError.notFound('Huấn luyện viên chưa có ảnh đại diện');
-  return { data: avatar.avatarData, mime: avatar.avatarMime };
+  return { data: Buffer.from(avatar.avatarData), mime: avatar.avatarMime };
 };
