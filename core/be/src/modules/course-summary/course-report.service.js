@@ -1,47 +1,55 @@
 import ExcelJS from 'exceljs';
+import { nextDay } from '../../common/utils/vietnam-date.js';
 import { Enums, prisma } from '../../config/db.js';
-import { TIME } from '../../constants/index.js';
 import { loadAttendance } from './course-attendance.service.js';
 
+const PERCENT = 100;
 const average = (rows, field) =>
   rows.length ? rows.reduce((sum, row) => sum + (row[field] ?? 0), 0) / rows.length : 0;
-/** Cùng một builder dùng cho màn hình và Excel, bao gồm lớp chưa nộp tổng kết. */
+
+const buildReportRow = async (db, summary, now) => {
+  const submitted = summary.status === Enums.CourseSummaryStatus.PUBLISHED;
+  const snapshotPercent = (item) => {
+    const percent = item.attendanceSnapshot?.percent;
+    return submitted && Number.isFinite(percent) ? percent : undefined;
+  };
+  const needsAttendance = summary.items.some((item) => snapshotPercent(item) === undefined);
+  const live = needsAttendance ? await loadAttendance(db, summary, now) : null;
+  const students = summary.items.map((item) => ({
+    result: item.result,
+    percent: snapshotPercent(item) ?? live.get(item.id).percent,
+  }));
+  const passed = students.filter((item) => item.result === Enums.CourseResult.PASS).length;
+
+  return {
+    id: summary.id,
+    classId: summary.classId,
+    className: summary.gymClass.name,
+    coach: summary.coach,
+    subjectName: summary.gymClass.subject.name,
+    status: summary.status,
+    deadlineAt: summary.deadlineAt,
+    submitted,
+    overdue: !submitted && summary.deadlineAt <= now,
+    studentCount: students.length,
+    passed,
+    passPercent: students.length ? (passed / students.length) * PERCENT : 0,
+    attendancePercent: average(students, 'percent'),
+    courseStars: average(summary.gymClass.courseRatings, 'courseStars'),
+    coachStars: average(summary.gymClass.courseRatings, 'coachStars'),
+  };
+};
+
+/** Cùng một báo cáo cho màn hình và Excel, bao gồm tổng kết đang là bản nháp. */
 export const courseReport = (query) =>
   prisma.$transaction(
     async (db) => {
+      const now = new Date();
       const start = new Date(`${query.from}T00:00:00+07:00`);
-      const end = new Date(new Date(`${query.to}T00:00:00+07:00`).getTime() + TIME.MS_PER_DAY);
+      const end = nextDay(new Date(`${query.to}T00:00:00+07:00`));
       const summaries = await loadSummaries(db, query, { start, end });
       const items = [];
-      for (const summary of summaries) {
-        const live = await loadAttendance(db, summary);
-        const students = summary.items.map((item) => ({
-          ...item,
-          percent:
-            summary.status === Enums.CourseSummaryStatus.PUBLISHED
-              ? item.attendanceSnapshot.percent
-              : live.get(item.id).percent,
-        }));
-        const passed = students.filter((item) => item.result === Enums.CourseResult.PASS).length;
-        items.push({
-          id: summary.id,
-          classId: summary.classId,
-          className: summary.gymClass.name,
-          coach: summary.coach,
-          subjectName: summary.gymClass.subject.name,
-          status: summary.status,
-          deadlineAt: summary.deadlineAt,
-          submitted: summary.status === Enums.CourseSummaryStatus.PUBLISHED,
-          overdue:
-            summary.status === Enums.CourseSummaryStatus.DRAFT && summary.deadlineAt < new Date(),
-          studentCount: students.length,
-          passed,
-          passPercent: students.length ? (passed / students.length) * PERCENT : 0,
-          attendancePercent: average(students, 'percent'),
-          courseStars: average(summary.gymClass.courseRatings, 'courseStars'),
-          coachStars: average(summary.gymClass.courseRatings, 'coachStars'),
-        });
-      }
+      for (const summary of summaries) items.push(await buildReportRow(db, summary, now));
       const published = items.filter((item) => item.submitted).length;
       return {
         filters: query,
@@ -53,7 +61,6 @@ export const courseReport = (query) =>
     },
     { isolationLevel: Enums.TransactionIsolationLevel.RepeatableRead },
   );
-const PERCENT = 100;
 
 /** Không tính lại chỉ số trong exporter. */
 export const courseReportExcel = async (query) => {
@@ -86,6 +93,14 @@ export const courseReportExcel = async (query) => {
       r.coachStars,
     ]),
   );
+  const overview = book.addWorksheet('Tình trạng công bố');
+  overview.addRows([
+    ['Từ ngày', report.filters.from],
+    ['Đến ngày', report.filters.to],
+    ['Tổng số bản tổng kết', report.total],
+    ['Đã công bố', report.published],
+    ['Tỷ lệ công bố (%)', report.completionPercent],
+  ]);
   return Buffer.from(await book.xlsx.writeBuffer());
 };
 
@@ -104,10 +119,21 @@ function loadSummaries(db, query, { start, end }) {
         },
       },
     },
-    include: {
-      gymClass: { include: { subject: true, courseRatings: true } },
+    select: {
+      id: true,
+      classId: true,
+      status: true,
+      deadlineAt: true,
+      gymClass: {
+        select: {
+          name: true,
+          createdAt: true,
+          subject: { select: { name: true } },
+          courseRatings: { select: { courseStars: true, coachStars: true } },
+        },
+      },
       coach: { select: { id: true, fullName: true } },
-      items: true,
+      items: { select: { id: true, memberId: true, result: true, attendanceSnapshot: true } },
     },
     orderBy: { id: 'desc' },
   });
