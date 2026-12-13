@@ -1,6 +1,6 @@
 import { ApiError } from '../../common/errors/api-error.js';
 import { Enums } from '../../config/db.js';
-import { getClassActions } from '../class/class-booking-policy.service.js';
+import { getBookingActions } from '../class/class-booking-policy.service.js';
 import { CLASS_INCLUDE, coursePricing } from '../class/class.mapper.js';
 
 /** Gói đích phải đang bán và khác gói của kỳ đang dùng. */
@@ -23,7 +23,7 @@ export const loadTargetClass = async (db, classId, enrollment) => {
   if (!target) throw ApiError.notFound('Không tìm thấy lớp');
   if (target.subjectId !== enrollment.gymClass.subjectId)
     throw ApiError.businessRule('Chỉ được đổi sang khóa học cùng bộ môn');
-  const state = await getClassActions(
+  const state = await getBookingActions(
     db,
     { ...target, ignoreClassIds: [enrollment.classId] },
     enrollment.memberId,

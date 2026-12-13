@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  getClassActions: vi.fn(),
+  getBookingActions: vi.fn(),
   heldSeats: vi.fn(),
   getValue: vi.fn(),
   createForUsers: vi.fn(),
@@ -19,7 +19,9 @@ vi.mock('../../config/db.js', () => ({
     NotificationKind: { WAITLIST_OFFER: 'WAITLIST_OFFER' },
   },
 }));
-vi.mock('./class-booking-policy.service.js', () => ({ getClassActions: mocks.getClassActions }));
+vi.mock('./class-booking-policy.service.js', () => ({
+  getBookingActions: mocks.getBookingActions,
+}));
 vi.mock('./class-member-eligibility.service.js', () => ({ heldSeats: mocks.heldSeats }));
 vi.mock('./class.mapper.js', () => ({ CLASS_INCLUDE: {} }));
 vi.mock('../../common/utils/schedule-transaction.js', () => ({
@@ -58,7 +60,7 @@ describe('promoteWaitlist', () => {
     vi.clearAllMocks();
     mocks.heldSeats.mockResolvedValue(0);
     mocks.getValue.mockResolvedValue(24);
-    mocks.getClassActions.mockImplementation(async (_db, _item, memberId) => ({
+    mocks.getBookingActions.mockImplementation(async (_db, _item, memberId) => ({
       canEnroll: memberId !== 11,
       enrollReason: 'Không đủ điều kiện đăng ký',
     }));

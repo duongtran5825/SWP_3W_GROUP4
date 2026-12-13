@@ -5,6 +5,7 @@ import { app } from './app.js';
 import { prisma } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
+import { startNoShowWorker } from './modules/attendance/no-show.job.js';
 import { startClassEventWorker } from './modules/class/class-event.service.js';
 import { startWaitlistWorker } from './modules/class/class-waitlist.service.js';
 import { startCourseCompletionWorker } from './modules/course-summary/course-completion.job.js';
@@ -18,6 +19,7 @@ const stopClassEventWorker = startClassEventWorker();
 const stopCourseCompletionWorker = startCourseCompletionWorker();
 const stopWaitlistWorker = startWaitlistWorker();
 const stopInvoiceExpiryWorker = startInvoiceExpiryWorker();
+const stopNoShowWorker = startNoShowWorker();
 
 /**
  * Tat server nhe nhang: ngung nhan request moi, dong ket noi DB.
@@ -29,6 +31,7 @@ const shutdown = async (signal) => {
   stopCourseCompletionWorker();
   stopWaitlistWorker();
   stopInvoiceExpiryWorker();
+  stopNoShowWorker();
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

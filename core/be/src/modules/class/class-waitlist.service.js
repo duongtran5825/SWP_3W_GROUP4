@@ -9,14 +9,14 @@ import { logger } from '../../config/logger.js';
 import { AUDIT_ACTIONS, SPRINT3, TIME } from '../../constants/index.js';
 import { createForUsers } from '../notification/notification.service.js';
 import * as settings from '../setting/setting.service.js';
-import { getClassActions } from './class-booking-policy.service.js';
+import { getBookingActions } from './class-booking-policy.service.js';
 import { CLASS_INCLUDE } from './class.mapper.js';
 import { heldSeats } from './class-member-eligibility.service.js';
 import { vietnamDateTime } from '../../common/utils/vietnam-date.js';
 
 const W = Enums.WaitlistStatus;
 const eligibleState = (db, item, memberId, now) =>
-  getClassActions(db, { ...item, capacity: Number.MAX_SAFE_INTEGER }, memberId, now);
+  getBookingActions(db, { ...item, capacity: Number.MAX_SAFE_INTEGER }, memberId, now);
 
 /** BR-2.16: expire và giữ chỗ FIFO dưới cùng schedule lock với enroll/cancel. */
 export const promoteWaitlist = async (db, classId, now = new Date()) => {
