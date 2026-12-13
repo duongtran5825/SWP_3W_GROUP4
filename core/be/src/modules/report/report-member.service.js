@@ -1,6 +1,6 @@
 import { Enums, prisma } from '../../config/db.js';
 import { loadMemberReportData } from './report-member-query.service.js';
-import { assertReportRange, bucketRanges, periodKey, reportRange } from './report-periods.js';
+import { assertReportRange, bucketRanges, reportRange } from './report-periods.js';
 
 const PERCENT = 100;
 const inside = (value, range) => value && value >= range.start && value < range.end;
@@ -19,17 +19,13 @@ export const memberReport = async (query) => {
           (sum, c) =>
             sum +
             c.enrollments.filter(
-              (e) =>
-                e.enrolledAt < bucket.end &&
-                (!e.cancelledAt || e.cancelledAt > bucket.start) &&
-                e.status !== Enums.EnrollmentStatus.PENDING_PAYMENT,
+              (e) => e.enrolledAt < bucket.end && (!e.cancelledAt || e.cancelledAt > bucket.start),
             ).length,
           0,
         );
         return {
           date: bucket.key,
-          newMembers: members.filter((m) => periodKey(m.createdAt, query.groupBy) === bucket.key)
-            .length,
+          newMembers: members.filter((m) => inside(m.createdAt, bucket)).length,
           activeCourses: scheduled.length,
           newEnrollments: enrollments.filter((e) => inside(e.enrolledAt, bucket)).length,
           cancelledEnrollments: enrollments.filter((e) => inside(e.cancelledAt, bucket)).length,

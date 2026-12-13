@@ -1,7 +1,26 @@
 import { Enums } from '../../config/db.js';
 
+// Bỏ giữ chỗ cũng chuyển sang CANCELLED. Chỉ đếm hủy của đăng ký từng được xác nhận.
+const confirmedEnrollment = {
+  OR: [
+    { status: Enums.EnrollmentStatus.BOOKED },
+    {
+      status: Enums.EnrollmentStatus.CANCELLED,
+      cancelledAt: { not: null },
+      OR: [
+        { invoiceId: null },
+        {
+          invoice: { status: { in: [Enums.InvoiceStatus.PAID, Enums.InvoiceStatus.REFUNDED] } },
+        },
+      ],
+    },
+  ],
+};
+
 const cohort = (query) => ({
-  ...(query.classId && { classEnrollments: { some: { classId: query.classId } } }),
+  ...(query.classId && {
+    classEnrollments: { some: { classId: query.classId, ...confirmedEnrollment } },
+  }),
   ...(query.memberId && { id: query.memberId }),
 });
 
@@ -12,19 +31,24 @@ const enrollmentScope = (query) => ({
 
 function loadClasses(db, query, range) {
   const scope = enrollmentScope(query);
+  const scheduled = { startAt: range, status: { not: Enums.SessionStatus.CANCELLED } };
   return db.gymClass.findMany({
     where: {
+      ...(query.classId && { id: query.classId }),
       status: { not: Enums.ClassStatus.CANCELLED },
-      sessions: { some: { startAt: range, status: { not: Enums.SessionStatus.CANCELLED } } },
-      ...((query.memberId || query.classId) && { enrollments: { some: scope } }),
+      sessions: { some: scheduled },
+      ...(query.memberId && { enrollments: { some: { ...scope, ...confirmedEnrollment } } }),
     },
     select: {
       capacity: true,
       sessions: {
-        where: { status: { not: Enums.SessionStatus.CANCELLED } },
+        where: scheduled,
         select: { startAt: true },
       },
-      enrollments: { where: scope, select: { enrolledAt: true, cancelledAt: true, status: true } },
+      enrollments: {
+        where: { ...scope, ...confirmedEnrollment, enrolledAt: { lt: range.lt } },
+        select: { enrolledAt: true, cancelledAt: true },
+      },
     },
   });
 }
@@ -37,8 +61,12 @@ export const loadMemberReportData = (db, query, range) =>
       select: { createdAt: true },
     }),
     db.classEnrollment.findMany({
-      where: { ...enrollmentScope(query), OR: [{ enrolledAt: range }, { cancelledAt: range }] },
-      select: { enrolledAt: true, cancelledAt: true, status: true },
+      where: {
+        ...enrollmentScope(query),
+        ...confirmedEnrollment,
+        AND: [{ OR: [{ enrolledAt: range }, { cancelledAt: range }] }],
+      },
+      select: { enrolledAt: true, cancelledAt: true },
     }),
     loadClasses(db, query, range),
   ]);
