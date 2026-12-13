@@ -17,14 +17,26 @@ import { CoachSubjectsModal } from './CoachSubjectsModal';
 import { UserFormModal } from './UserFormModal';
 import { useUserLock } from './useUserLock';
 import { getUserColumns } from './UserTableColumns';
+import './usersPage.css';
 
-function UsersTableCard({ query, columns, roleOptions, table }) {
+function UsersTableCard({ query, columns, roleOptions, table, onCreate }) {
   const errorNotice = query.isError
     ? getApiAvailabilityNotice(query.error, 'Danh sách tài khoản')
     : null;
   return (
-    <Card className="scms-data-card">
-      <div className="scms-data-card__toolbar">
+    <Card className="scms-data-card scms-users-panel">
+      <div className="scms-users-panel__top">
+        <PageHeader
+          title="Tài khoản"
+          subtitle="Quản lý tài khoản, phân vai trò và khóa hoặc mở khóa tài khoản."
+          extra={
+            <PermissionGate permission={PERMISSIONS.USER_CREATE}>
+              <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
+                Tạo tài khoản
+              </Button>
+            </PermissionGate>
+          }
+        />
         <UserFilters roleOptions={roleOptions} onChange={table.setFilters} />
       </div>
       {errorNotice ? (
@@ -48,7 +60,7 @@ function UsersTableCard({ query, columns, roleOptions, table }) {
           loading={query.isPending}
           pagination={table.paginationProps(query.data?.meta)}
           onChange={table.onTableChange}
-          scroll={{ x: 1100 }}
+          tableLayout="fixed"
         />
       )}
     </Card>
@@ -106,22 +118,12 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader
-        title="Tài khoản"
-        subtitle="Quản lý danh sách tài khoản, tạo tài khoản nhân viên, khóa mở khóa và phân vai trò"
-        extra={
-          <PermissionGate permission={PERMISSIONS.USER_CREATE}>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-              Tạo tài khoản
-            </Button>
-          </PermissionGate>
-        }
-      />
       <UsersTableCard
         query={usersQuery}
         columns={columns}
         roleOptions={roleOptions}
         table={table}
+        onCreate={() => setCreateOpen(true)}
       />
       <UserFormModal open={createOpen} onClose={() => setCreateOpen(false)} />
       {coach && <CoachSubjectsModal coach={coach} onClose={() => setCoach(null)} />}
