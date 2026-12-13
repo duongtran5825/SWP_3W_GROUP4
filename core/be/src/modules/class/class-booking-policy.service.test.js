@@ -49,6 +49,9 @@ describe('BR-2.5: hạn huỷ do server đánh giá', () => {
 
 it('chặn đặt lớp và vào hàng chờ ngay khi buổi vắng cuối vừa kết thúc', async () => {
   const member = { id: 27, status: 'ACTIVE', bookingBlockedUntil: null };
+  const absences = ['2026-10-06', '2026-10-05', '2026-10-04'].map((date) => ({
+    session: { endAt: new Date(date) },
+  }));
   const db = {
     classEnrollment: {
       findUnique: vi.fn().mockResolvedValue(null),
@@ -57,15 +60,7 @@ it('chặn đặt lớp và vào hàng chờ ngay khi buổi vắng cuối vừa
     },
     classWaitlist: { count: vi.fn().mockResolvedValue(0) },
     user: { findUnique: vi.fn().mockResolvedValue(member) },
-    attendance: {
-      findMany: vi
-        .fn()
-        .mockResolvedValue(
-          ['2026-10-06', '2026-10-05', '2026-10-04'].map((date) => ({
-            session: { endAt: new Date(date) },
-          })),
-        ),
-    },
+    attendance: { findMany: vi.fn().mockResolvedValue(absences) },
   };
   const item = {
     id: 10,
