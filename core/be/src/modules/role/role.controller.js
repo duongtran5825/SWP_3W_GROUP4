@@ -33,6 +33,13 @@ export const remove = async (req, res) => {
 
 /** PATCH /roles/:id/default */
 export const setDefault = async (req, res) => {
-  const data = await roleService.setDefault(req.validated.params.id, req.user);
-  sendSuccess(res, { data, message: 'Đã đặt làm vai trò mặc định' });
+  const data = await roleService.setDefault(
+    req.validated.params.id,
+    req.user,
+    req.validated.body?.enabled,
+  );
+  const message = data.registrationEnabled
+    ? 'Đã bật đăng ký trực tuyến'
+    : 'Đã tắt đăng ký trực tuyến';
+  sendSuccess(res, { data, message });
 };

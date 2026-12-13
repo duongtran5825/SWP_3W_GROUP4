@@ -4,7 +4,12 @@ import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { authorize } from '../../common/middlewares/authorize.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
 import * as controller from './role.controller.js';
-import { createRoleSchema, roleIdSchema, updateRoleSchema } from './role.validation.js';
+import {
+  createRoleSchema,
+  defaultRoleSchema,
+  roleIdSchema,
+  updateRoleSchema,
+} from './role.validation.js';
 
 const router = Router();
 
@@ -29,7 +34,7 @@ router.delete(
 router.patch(
   '/:id/default',
   authorize(PERMISSIONS.ROLE_UPDATE),
-  validate(roleIdSchema),
+  validate(defaultRoleSchema),
   controller.setDefault,
 );
 

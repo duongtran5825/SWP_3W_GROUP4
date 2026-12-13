@@ -11,6 +11,14 @@ const roleFields = {
 
 export const roleIdSchema = { params: idParam };
 
+export const defaultRoleSchema = {
+  ...roleIdSchema,
+  body: z
+    .object({ enabled: z.boolean().default(true) })
+    .strict()
+    .optional(),
+};
+
 export const createRoleSchema = {
   body: z.object({
     code: z

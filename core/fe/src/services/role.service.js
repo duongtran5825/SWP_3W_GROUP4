@@ -19,5 +19,6 @@ export const updateRole = (id, payload) => http.put(`${BASE}/${id}`, payload);
 /** @param {number} id */
 export const deleteRole = (id) => http.delete(`${BASE}/${id}`);
 
-/** @param {number} id */
-export const setDefaultRole = (id) => http.patch(`${BASE}/${id}/default`);
+/** Bật hoặc tắt đăng ký trực tuyến cho vai trò hội viên. */
+export const setDefaultRole = (id, enabled = true) =>
+  http.patch(`${BASE}/${id}/default`, { enabled });

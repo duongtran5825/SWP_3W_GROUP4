@@ -35,10 +35,12 @@ describe('role & permission services', () => {
     expect(http.put).toHaveBeenCalledWith('/roles/5', updatePayload);
   });
 
-  it('deletes and sets default role', () => {
+  it('deletes roles and sends both public registration switch states', () => {
     deleteRole(5);
-    setDefaultRole(5);
+    setDefaultRole(5, true);
+    setDefaultRole(5, false);
     expect(http.delete).toHaveBeenCalledWith('/roles/5');
-    expect(http.patch).toHaveBeenCalledWith('/roles/5/default');
+    expect(http.patch).toHaveBeenNthCalledWith(1, '/roles/5/default', { enabled: true });
+    expect(http.patch).toHaveBeenNthCalledWith(2, '/roles/5/default', { enabled: false });
   });
 });

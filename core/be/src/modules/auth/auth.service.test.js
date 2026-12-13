@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   ensureUniqueContacts: vi.fn(),
   roleFindFirst: vi.fn(),
+  roleFindUnique: vi.fn(),
+  lockRole: vi.fn(),
   userFindUnique: vi.fn(),
   userCreate: vi.fn(),
   userUpdate: vi.fn(),
@@ -15,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../config/db.js', () => ({
+  Enums: { TransactionIsolationLevel: { ReadCommitted: 'ReadCommitted' } },
   prisma: {
     $transaction: mocks.transaction,
     role: { findFirst: mocks.roleFindFirst },
@@ -67,11 +70,25 @@ describe('authService.logout', () => {
 describe('authService.register', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.transaction.mockImplementation((callback) =>
+      callback({
+        $queryRaw: mocks.lockRole,
+        role: { findFirst: mocks.roleFindFirst, findUnique: mocks.roleFindUnique },
+        user: { create: mocks.userCreate },
+      }),
+    );
   });
 
   it('tạo user với role mặc định, ẩn passwordHash và ghi audit log', async () => {
     mocks.ensureUniqueContacts.mockResolvedValue();
     mocks.roleFindFirst.mockResolvedValue({ id: 4, code: 'MEMBER', isDefault: true });
+    mocks.roleFindUnique.mockResolvedValue({
+      id: 4,
+      isDefault: true,
+      isSystem: true,
+      registrationEnabled: true,
+      permissions: [],
+    });
     mocks.hashPassword.mockResolvedValue('hashed-pw');
     mocks.userCreate.mockResolvedValue({
       id: 10,
@@ -111,7 +128,23 @@ describe('authService.register', () => {
 
     await expect(
       register({ email: 'an@example.com', password: 'Password@123', fullName: 'Nguyễn Văn An' }),
-    ).rejects.toThrow('Hệ thống chưa cấu hình vai trò mặc định cho đăng ký');
+    ).rejects.toThrow('Đăng ký hội viên trực tuyến đang tắt');
+    expect(mocks.userCreate).not.toHaveBeenCalled();
+  });
+
+  it('từ chối cấp quyền vượt phạm vi hội viên dù công tắc đang bật', async () => {
+    mocks.roleFindFirst.mockResolvedValue({ id: 4 });
+    mocks.roleFindUnique.mockResolvedValue({
+      id: 4,
+      isDefault: true,
+      isSystem: true,
+      registrationEnabled: true,
+      permissions: [{ permission: { code: 'role.update' } }],
+    });
+    await expect(register({ email: 'an@example.com', password: 'Password@123' })).rejects.toThrow(
+      'Đăng ký hội viên trực tuyến đang tắt',
+    );
+    expect(mocks.userCreate).not.toHaveBeenCalled();
   });
 });
 

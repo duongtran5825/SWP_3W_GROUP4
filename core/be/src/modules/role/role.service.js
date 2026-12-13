@@ -3,6 +3,7 @@ import { recordAudit } from '../../common/utils/audit.js';
 import { prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { invalidateRoleCache } from '../permission/permission.service.js';
+import { canEnablePublicRegistration, lockRegistrationRole } from './public-registration-policy.js';
 
 const ROLE_INCLUDE = {
   permissions: { select: { permission: { select: { code: true } } } },
@@ -14,6 +15,7 @@ const toRoleDto = ({ permissions, _count, ...role }) => ({
   ...role,
   userCount: _count.users,
   permissionCodes: permissions.map((item) => item.permission.code),
+  canEnableRegistration: canEnablePublicRegistration({ ...role, permissions }),
 });
 
 /**
@@ -82,13 +84,21 @@ export const update = async (id, { permissionCodes, ...data }, actor) => {
   const permissionIds = permissionCodes ? await resolvePermissionIds(permissionCodes) : null;
 
   const role = await prisma.$transaction(async (tx) => {
+    await lockRegistrationRole(tx, id);
     if (permissionIds) {
       await tx.rolePermission.deleteMany({ where: { roleId: id } });
       await tx.rolePermission.createMany({
         data: permissionIds.map((permissionId) => ({ roleId: id, permissionId })),
       });
     }
-    return tx.role.update({ where: { id }, data, include: ROLE_INCLUDE });
+    const updated = await tx.role.update({ where: { id }, data, include: ROLE_INCLUDE });
+    if (updated.registrationEnabled && !canEnablePublicRegistration(updated))
+      return tx.role.update({
+        where: { id },
+        data: { registrationEnabled: false },
+        include: ROLE_INCLUDE,
+      });
+    return updated;
   });
 
   invalidateRoleCache(id);
@@ -126,22 +136,35 @@ export const remove = async (id, actor) => {
 };
 
 /**
- * Dat role mac dinh cho tai khoan tu dang ky (chi mot role duoc isDefault).
+ * Bật hoặc tắt đăng ký công khai cho vai trò hội viên hệ thống.
  * @param {number} id
  * @param {{ id: number }} actor
+ * @param {boolean} [enabled]
  */
-export const setDefault = async (id, actor) => {
-  await getById(id);
-  await prisma.$transaction([
-    prisma.role.updateMany({ where: { isDefault: true }, data: { isDefault: false } }),
-    prisma.role.update({ where: { id }, data: { isDefault: true } }),
-  ]);
-  recordAudit({
-    userId: actor.id,
-    action: AUDIT_ACTIONS.UPDATE,
-    entity: ENTITIES.ROLE,
-    entityId: id,
-    meta: { isDefault: true },
+export const setDefault = (id, actor, enabled = true) =>
+  prisma.$transaction(async (tx) => {
+    await lockRegistrationRole(tx, id);
+    const role = await tx.role.findUnique({ where: { id }, include: ROLE_INCLUDE });
+    if (!role) throw ApiError.notFound('Không tìm thấy vai trò');
+    if (enabled && !canEnablePublicRegistration(role))
+      throw ApiError.businessRule(
+        'Đăng ký trực tuyến chỉ dùng vai trò Hội viên có quyền tự phục vụ',
+      );
+    if (role.registrationEnabled === enabled) return toRoleDto(role);
+
+    const updated = await tx.role.update({
+      where: { id },
+      data: { registrationEnabled: enabled },
+      include: ROLE_INCLUDE,
+    });
+    await tx.auditLog.create({
+      data: {
+        userId: actor.id,
+        action: AUDIT_ACTIONS.UPDATE,
+        entity: ENTITIES.ROLE,
+        entityId: String(id),
+        meta: { registrationEnabled: enabled },
+      },
+    });
+    return toRoleDto(updated);
   });
-  return getById(id);
-};

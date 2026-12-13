@@ -32,14 +32,19 @@ export default function RolesPage() {
     onError,
   });
 
-  const setDefaultMutation = useMutation({
-    mutationFn: (role) => roleService.setDefaultRole(role.id),
-    onSuccess: ({ message: msg }) => {
+  const {
+    mutate: setRegistration,
+    isPending: registrationPending,
+    variables,
+  } = useMutation({
+    mutationFn: ({ id, enabled }) => roleService.setDefaultRole(id, enabled),
+    onSuccess: async ({ message: msg }) => {
       message.success(msg);
-      refresh();
+      await refresh();
     },
     onError,
   });
+  const pendingRegistrationId = registrationPending ? variables?.id : null;
 
   const columns = useMemo(
     () =>
@@ -47,9 +52,10 @@ export default function RolesPage() {
         can,
         onEdit: (role) => setModal({ open: true, role }),
         onDelete: deleteMutation.mutate,
-        onSetDefault: setDefaultMutation.mutate,
+        onSetDefault: (role, enabled) => setRegistration({ id: role.id, enabled }),
+        pendingRegistrationId,
       }),
-    [can, deleteMutation.mutate, setDefaultMutation.mutate],
+    [can, deleteMutation.mutate, setRegistration, pendingRegistrationId],
   );
 
   return (

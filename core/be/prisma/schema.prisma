@@ -384,9 +384,11 @@ model Role {
 
   isSystem Boolean @default(false) @map("is_system")
 
-  /// Role gan cho tai khoan tu dang ky. Chi mot role duoc isDefault = true
+  /// Dau hieu nhan dien vai tro hoi vien cho cac nghiep vu.
 
   isDefault Boolean @default(false) @map("is_default")
+
+  registrationEnabled Boolean @default(false) @map("registration_enabled")
 
   permissions RolePermission[]
 
