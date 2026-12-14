@@ -569,10 +569,23 @@ a {
 }
 .scms-notification-panel {
   max-width: calc(100vw - 32px);
-  max-height: min(480px, calc(100dvh - 128px));
+  max-height: min(460px, calc(100dvh - 128px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  padding-right: 4px;
+}
+.scms-notification-panel::-webkit-scrollbar {
+  width: 5px;
+}
+.scms-notification-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scms-notification-panel::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+.scms-notification-panel::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 .scms-notification-item {
   display: flex;
