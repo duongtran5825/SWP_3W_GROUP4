@@ -77,6 +77,20 @@ export default function InvoiceEnrollment({ invoice, viewerId }) {
     queryFn: () => getClass(classId, own ? undefined : { memberId: invoice.userId }),
     enabled,
   });
+  if (!classId && invoice.kind === 'MEMBERSHIP' && invoice.membership) {
+    return (
+      <Card title="Kỳ gói tập">
+        <Descriptions column={1}>
+          <Descriptions.Item label="Bắt đầu">
+            {formatDateTime(invoice.membership.startDate)}
+          </Descriptions.Item>
+          <Descriptions.Item label="Kết thúc">
+            {formatDateTime(invoice.membership.endDate)}
+          </Descriptions.Item>
+        </Descriptions>
+      </Card>
+    );
+  }
   if (!classId) return null;
 
   const course = enabled ? query.data?.data : null;

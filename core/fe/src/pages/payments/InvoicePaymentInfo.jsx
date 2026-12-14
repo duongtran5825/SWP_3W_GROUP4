@@ -8,15 +8,24 @@ const DEADLINE_CHECK_MS = 1000;
 const QR_WIDTH = 160;
 
 function TransferDetails({ instruction, currency }) {
+  const [failedUrl, setFailedUrl] = useState(null);
   return (
     <Card title="Thông tin chuyển khoản">
       <Flex align="center" gap="large" wrap>
-        {instruction.qrUrl && (
+        {instruction.qrUrl && failedUrl === instruction.qrUrl && (
+          <Alert
+            type="warning"
+            showIcon
+            title="Không tải được mã QR. Bạn có thể nhập thông tin chuyển khoản bên dưới."
+          />
+        )}
+        {instruction.qrUrl && failedUrl !== instruction.qrUrl && (
           <Image
             src={instruction.qrUrl}
             alt="Mã QR chuyển khoản"
             width={QR_WIDTH}
             preview={false}
+            onError={() => setFailedUrl(instruction.qrUrl)}
           />
         )}
         <Descriptions
@@ -74,6 +83,15 @@ export default function InvoicePaymentInfo({ invoice }) {
   if (invoice.channel === INVOICE_CHANNEL.COUNTER) {
     return <Alert type="info" showIcon title="Thanh toán hóa đơn tại quầy lễ tân" />;
   }
+  if (invoice.receivedAmount >= invoice.amount) {
+    return (
+      <Alert
+        type="info"
+        showIcon
+        title="Đã nhận đủ số tiền. Vui lòng chờ đối soát và không chuyển thêm."
+      />
+    );
+  }
   if (invoice.paymentInstruction) {
     return <TransferDetails instruction={invoice.paymentInstruction} currency={invoice.currency} />;
   }
@@ -81,7 +99,7 @@ export default function InvoicePaymentInfo({ invoice }) {
     <Alert
       type="info"
       showIcon
-      title="Chưa có thông tin chuyển khoản"
+      title="Thanh toán chuyển khoản hiện chưa khả dụng"
       description="Liên hệ lễ tân nếu bạn cần hỗ trợ thanh toán hóa đơn này."
     />
   );

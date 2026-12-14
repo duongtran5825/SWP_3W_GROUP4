@@ -1,3 +1,4 @@
+import { receivingSettings, recipient } from './helpers/sepay.js';
 import supertest from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
@@ -21,7 +22,7 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
     reconciliationCase: { create: vi.fn() },
     user: { findMany: vi.fn() },
     notification: { createMany: vi.fn() },
-    systemSetting: { findUnique: vi.fn() },
+    systemSetting: { findUnique: vi.fn(), findMany: vi.fn() },
   },
 }));
 
@@ -36,19 +37,21 @@ const invoice = {
 const operatorId = 21;
 const payload = {
   code: invoice.code,
+  ...recipient,
   transferType: SEPAY.TRANSFER_IN,
   transferAmount: 200000,
   referenceCode: 'BANK-5',
 };
 const logs = new Map();
-const sendBankTransfer = (id) =>
+const sendBankTransfer = (id, overrides = {}) =>
   supertest(app)
     .post(`${env.API_PREFIX}/payments/sepay/webhook`)
     .set('Authorization', `Apikey ${env.SEPAY_WEBHOOK_API_KEY}`)
-    .send({ ...payload, id });
+    .send({ ...payload, id, ...overrides });
 
 beforeEach(() => {
   vi.resetAllMocks();
+  prisma.systemSetting.findMany.mockResolvedValue(receivingSettings);
   logs.clear();
   prisma.$transaction.mockImplementation((work) => work(prisma));
   prisma.$queryRaw.mockResolvedValue([{ id: invoice.id }]);
@@ -65,6 +68,50 @@ beforeEach(() => {
     return row;
   });
   prisma.reconciliationCase.create.mockImplementation(async ({ data }) => ({ id: 20, ...data }));
+});
+
+describe('Xác thực và tài khoản nhận SePay', () => {
+  it('chỉ chấp nhận đúng API key, các API nội bộ vẫn yêu cầu JWT', async () => {
+    const url = `${env.API_PREFIX}/payments/sepay/webhook`;
+    for (const header of ['Apikey wrong', `Bearer ${env.SEPAY_WEBHOOK_API_KEY}`]) {
+      const result = await supertest(app).post(url).set('Authorization', header).send(payload);
+      expect(result.status).toBe(401);
+    }
+    for (const path of ['/coaches', '/payments/me', '/invoices/me']) {
+      const result = await supertest(app).get(env.API_PREFIX + path);
+      expect(result.status).toBe(401);
+    }
+    expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
+  });
+
+  it.each([{ transferType: 'out' }, { gateway: 'VCB' }, { accountNumber: '1234567' }])(
+    'không cộng tiền cho %o',
+    async (overrides) => {
+      const result = await sendBankTransfer(324, overrides);
+      expect(result.status).toBe(200);
+      expect(result.body).toMatchObject({ success: true, data: { status: LOG.IGNORED } });
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    { transferAmount: 0 },
+    { transferAmount: true },
+    { transferAmount: 1.5 },
+    { transferAmount: 2147483648 },
+    { id: ' ' },
+    { accountNumber: null },
+    { transferType: 'invalid' },
+  ])('từ chối payload sai %o', async (overrides) => {
+    expect((await sendBankTransfer(123, overrides)).status).toBe(400);
+    expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
+  });
+
+  it('trả 503 để gửi lại khi thiếu cấu hình tài khoản', async () => {
+    prisma.systemSetting.findMany.mockResolvedValue([]);
+    expect((await sendBankTransfer(123)).status).toBe(503);
+    expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
+  });
 });
 
 describe('S2-12: chuyển lặp sau khi hóa đơn đã PAID', () => {

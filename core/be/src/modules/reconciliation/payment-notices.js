@@ -23,7 +23,7 @@ export const outcomeNotices = (invoice, result, key) => {
         title: `Hoá đơn ${invoice.code} còn thiếu ${fmtMoney(result.missing)}`,
         message:
           `Trung tâm đã nhận ${fmtMoney(result.received)} / ${fmtMoney(invoice.amount)}. ` +
-          `Vui lòng chuyển bù ${fmtMoney(result.missing)} với nội dung ${invoice.code} ` +
+          `Vui lòng chuyển bù ${fmtMoney(result.missing)} với nội dung ${invoice.code.replace(/[-_]/g, '')} ` +
           `trước ${fmtTime(result.expiresAt)} để xác nhận giao dịch.`,
       }),
     ];

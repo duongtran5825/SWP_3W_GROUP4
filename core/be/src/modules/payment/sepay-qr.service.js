@@ -3,6 +3,8 @@ import { env } from '../../config/env.js';
 import { getSepayReceivingAccount } from '../setting/setting.service.js';
 import { invoiceTotals } from './invoice.service.js';
 
+const hasSepayConnection = () => Boolean(env.SEPAY_WEBHOOK_API_KEY || env.SEPAY_API_TOKEN);
+
 /**
  * Thông tin hội viên cần để chuyển khoản cho hoá đơn online còn chờ.
  * Tài khoản nhận tiền đọc từ system_settings để mỗi môi trường/thành viên tự cấu hình qua UI;
@@ -12,6 +14,8 @@ import { invoiceTotals } from './invoice.service.js';
  */
 export const buildPaymentInstruction = async (invoice) => {
   const deadline = new Date(invoice.expiresAt).getTime();
+  // Không mời chuyển tiền khi cả webhook và kênh đối soát SePay đều chưa cấu hình.
+  if (!hasSepayConnection()) return null;
   if (
     invoice.channel !== Enums.InvoiceChannel.ONLINE ||
     invoice.status !== Enums.InvoiceStatus.PENDING ||
@@ -30,14 +34,16 @@ export const buildPaymentInstruction = async (invoice) => {
   qr.searchParams.set('bank', bankCode);
   const amount = invoice.amount - receivedAmount;
   qr.searchParams.set('amount', String(amount));
-  qr.searchParams.set('des', invoice.code);
+  // VietQR loại bỏ dấu gạch trong tiền tố. Hiển thị và mã hoá cùng một nội dung.
+  const content = invoice.code.replace(/[-_]/g, '');
+  qr.searchParams.set('des', content);
   return {
     bankCode,
     accountNumber,
     accountName: accountName || null,
     amount,
     receivedAmount,
-    content: invoice.code,
+    content,
     qrUrl: qr.toString(),
     expiresAt: invoice.expiresAt,
   };

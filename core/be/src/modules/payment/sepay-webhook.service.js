@@ -1,5 +1,6 @@
 import { withScheduleTransaction } from '../../common/utils/schedule-transaction.js';
 import { checkCourseTransfer } from './sepay-course-policy.service.js';
+import { matchesSepayAccount } from './sepay-bank.js';
 import { SETTING_KEYS } from '@scms/shared';
 import { Enums, prisma } from '../../config/db.js';
 import { PRISMA_ERROR, SEPAY } from '../../constants/index.js';
@@ -15,22 +16,23 @@ import {
 import { applyTransfer, lockInvoice, PAYMENT_OUTCOME } from './payment-apply.service.js';
 
 const { ReconciliationReason: REASON, WebhookLogStatus: LOG } = Enums;
+const MAX_INVOICE_CODE_LENGTH = 50;
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const findWebhookLog = (db, id) =>
   db.paymentWebhookLog.findUnique({ where: { providerTransactionId: id } });
 
 /** Only accept a single configured invoice code; fall back to the original bank memo. */
 export const extractInvoiceCode = ({ code, content }, prefix) => {
-  const pattern = `${escapeRegex(prefix)}\\d+`;
+  const normalized = prefix.replace(/[-_]/g, '');
+  if (!normalized) return null;
+  const pattern = `(?:${escapeRegex(prefix)}|${escapeRegex(normalized)})(\\d+)`;
   const recognized = typeof code === 'string' ? code.trim() : '';
-  const memoCodes = [
-    ...new Set(
-      (content ?? '').match(new RegExp(pattern, 'gi'))?.map((value) => value.toUpperCase()) ?? [],
-    ),
-  ];
-  if (new RegExp(`^${pattern}$`, 'i').test(recognized)) memoCodes.push(recognized.toUpperCase());
-  const candidates = [...new Set(memoCodes)];
-  return candidates.length === 1 ? candidates[0] : null;
+  const matches = [...(content ?? '').matchAll(new RegExp(pattern, 'gi'))];
+  const exact = recognized.match(new RegExp(`^${pattern}$`, 'i'));
+  if (exact) matches.push(exact);
+  const candidates = new Set(matches.map((match) => prefix + match[1]));
+  const [candidate] = candidates;
+  return candidates.size === 1 && candidate.length <= MAX_INVOICE_CODE_LENGTH ? candidate : null;
 };
 
 const writeLog = (tx, payload, { status, reason, invoiceCode, invoiceId }) =>
@@ -39,7 +41,7 @@ const writeLog = (tx, payload, { status, reason, invoiceCode, invoiceId }) =>
       providerTransactionId: payload.id,
       invoiceCode,
       transferType: payload.transferType,
-      transferAmount: Math.round(payload.transferAmount),
+      transferAmount: payload.transferAmount,
       status,
       reason,
       payload,
@@ -80,7 +82,7 @@ const toReview = async (tx, payload, { invoiceCode, invoice, reason, note }) => 
 const handleTransfer = async (tx, payload, invoice, timing) => {
   const invoiceCode = invoice.code;
   const result = await applyTransfer(tx, invoice, {
-    amount: Math.round(payload.transferAmount),
+    amount: payload.transferAmount,
     provider: Enums.PaymentProvider.SEPAY,
     reference: payload.referenceCode?.trim() || payload.id,
     paidAt: timing.paidAt,
@@ -136,14 +138,14 @@ const handle = async (tx, payload, invoiceCode) => {
   return handleTransfer(tx, payload, invoice, timing);
 };
 
-const logIgnored = (payload) =>
+const logIgnored = (payload, reason) =>
   prisma.paymentWebhookLog.create({
     data: {
       providerTransactionId: payload.id,
       transferType: payload.transferType,
-      transferAmount: Math.round(payload.transferAmount),
+      transferAmount: payload.transferAmount,
       status: LOG.IGNORED,
-      reason: 'Giao dịch tiền ra',
+      reason,
       payload,
     },
   });
@@ -152,18 +154,22 @@ const logIgnored = (payload) =>
  * Xử lý webhook SePay. Luôn trả kết quả (không throw nghiệp vụ) để SePay không gửi lại vô hạn;
  * trường hợp không tự khớp được mở phiếu đối soát. Idempotent theo `id` giao dịch (BR-PAY-04).
  * Thông báo gửi sau commit nên lỗi gửi không làm mất giao dịch (BR-PAY-09).
- * @param {{ id: string, transferType: string, transferAmount: number, code?: string|null, content?: string|null, referenceCode?: string|null }} payload
+ * @param {{ id: string, gateway: string, accountNumber: string, transferType: string, transferAmount: number, code?: string|null, content?: string|null, referenceCode?: string|null }} payload
  * @returns {Promise<{ status: string, reason?: string, outcome?: string }>}
  */
 export const processSepayWebhook = async (payload) => {
   const existing = await findWebhookLog(prisma, payload.id);
   if (existing) return { status: LOG.DUPLICATE };
-  const prefix = await settingService.getValue(SETTING_KEYS.INVOICE_CODE_PREFIX);
   try {
     if (payload.transferType !== SEPAY.TRANSFER_IN) {
-      await logIgnored(payload);
+      await logIgnored(payload, 'Giao dịch tiền ra');
       return { status: LOG.IGNORED };
     }
+    if (!(await matchesSepayAccount(payload))) {
+      await logIgnored(payload, 'Giao dịch không thuộc tài khoản nhận tiền của trung tâm');
+      return { status: LOG.IGNORED };
+    }
+    const prefix = await settingService.getValue(SETTING_KEYS.INVOICE_CODE_PREFIX);
     const handled = await withScheduleTransaction((tx) =>
       handle(tx, payload, extractInvoiceCode(payload, prefix)),
     );

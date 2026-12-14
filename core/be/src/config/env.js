@@ -70,7 +70,7 @@ const schema = z.object({
 
   // SePay (Test mode khi dev). Bo trong SEPAY_WEBHOOK_API_KEY => webhook tra 503, khong nhan tien online.
   SEPAY_WEBHOOK_API_KEY: emptyToUndefined(z.string().min(MIN_SEPAY_KEY_LENGTH)),
-  SEPAY_QR_BASE_URL: z.url().default('https://qr.sepay.vn/img'),
+  SEPAY_QR_BASE_URL: z.url().default('https://vietqr.app/img'),
   SEPAY_API_TOKEN: emptyToUndefined(z.string()),
   SEPAY_API_BASE_URL: z.url().default('https://my.sepay.vn/userapi'),
 

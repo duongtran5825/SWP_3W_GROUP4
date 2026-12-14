@@ -6,12 +6,12 @@ import { bankPaymentTime } from './sepay-time.js';
 
 /** Tiền đã vào ngân hàng nhưng không thể nhận vào khóa thì lưu đối soát, không throw mất log. */
 export const checkCourseTransfer = async (db, invoice, payload) => {
-  if (
-    invoice.kind !== Enums.InvoiceKind.COURSE &&
-    !(invoice.kind === Enums.InvoiceKind.ADJUSTMENT && invoice.classId)
-  )
-    return {};
   const decisionAt = new Date();
+  if (invoice.kind !== Enums.InvoiceKind.COURSE && decisionAt >= invoice.expiresAt) {
+    return {
+      rejection: { reason: Enums.ReconciliationReason.LATE, note: 'Hoá đơn đã hết hạn thanh toán' },
+    };
+  }
   const timing = bankPaymentTime(payload, invoice, decisionAt);
   if (timing.error)
     return { rejection: { reason: Enums.ReconciliationReason.LATE, note: timing.error } };

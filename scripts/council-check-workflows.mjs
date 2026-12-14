@@ -22,6 +22,8 @@ export async function workflow2(context) {
   assert.ok(detail.paymentInstruction.qrUrl);
   const payload = {
     id: `council-check-${m.tag}`,
+    gateway: detail.paymentInstruction.bankCode,
+    accountNumber: detail.paymentInstruction.accountNumber,
     transferType: 'in',
     transferAmount: invoice.amount,
     code: 'SEV123',

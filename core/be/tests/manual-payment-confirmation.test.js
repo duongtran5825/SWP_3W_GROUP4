@@ -1,4 +1,5 @@
 import { PERMISSIONS as P, SETTING_KEYS as K } from '@scms/shared';
+import { receivingSettings, recipient } from './helpers/sepay.js';
 import supertest from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
@@ -41,7 +42,7 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
     paymentWebhookLog: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn() },
     notification: { createMany: vi.fn(async () => ({ count: 1 })) },
     auditLog: { create: vi.fn() },
-    systemSetting: { findUnique: vi.fn() },
+    systemSetting: { findUnique: vi.fn(), findMany: vi.fn() },
   },
 }));
 
@@ -76,6 +77,7 @@ const recordedPayments = () => prisma.payment.create.mock.calls.map(([{ data }])
 
 beforeEach(() => {
   vi.resetAllMocks();
+  prisma.systemSetting.findMany.mockResolvedValue(receivingSettings);
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2030-01-01T12:00:00Z'));
   invalidateRoleCache();
@@ -166,24 +168,20 @@ describe('S2-06: manual confirmation of a bank transfer', () => {
       .set('Authorization', `Apikey ${env.SEPAY_WEBHOOK_API_KEY}`)
       .send({
         id: 'TEST-SEPAY-ID-1',
+        ...recipient,
         transferType: 'in',
         transferAmount: firstTransfer.amount,
         code: invoice.code,
         referenceCode: firstTransfer.reference,
       });
 
-    expect(response.status).toBe(200);
-    expect(response.body.data.status).toBe('DUPLICATE');
+    expect(response).toMatchObject({ status: 200, body: { data: { status: 'DUPLICATE' } } });
     expect(prisma.payment.create).toHaveBeenCalledOnce();
-    expect(prisma.paymentWebhookLog.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          providerTransactionId: 'TEST-SEPAY-ID-1',
-          invoiceId: invoice.id,
-          status: 'DUPLICATE',
-        }),
-      }),
-    );
+    expect(prisma.paymentWebhookLog.create.mock.lastCall[0].data).toMatchObject({
+      providerTransactionId: 'TEST-SEPAY-ID-1',
+      invoiceId: invoice.id,
+      status: 'DUPLICATE',
+    });
     expect(prisma.reconciliationCase.create).not.toHaveBeenCalled();
   });
 

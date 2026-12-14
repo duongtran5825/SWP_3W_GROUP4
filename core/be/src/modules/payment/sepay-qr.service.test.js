@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ getSepayReceivingAccount: vi.fn() }));
 
+vi.mock('../../config/env.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return { ...original, env: { ...original.env, SEPAY_WEBHOOK_API_KEY: 'sepay-key-for-test' } };
+});
+
 vi.mock('../../config/db.js', () => ({
   Enums: {
     ReconciliationReason: { UNDERPAID: 'UNDERPAID', OVERPAID: 'OVERPAID' },
@@ -44,6 +49,13 @@ describe('buildPaymentInstruction', () => {
     expect(qr.searchParams.get('des')).toBe('INV000012');
     expect(result.accountName).toBe('SCMS TEST');
     expect(mocks.getSepayReceivingAccount).toHaveBeenCalledOnce();
+  });
+
+  it('QR và nội dung hiển thị cùng loại bỏ dấu gạch trong tiền tố', async () => {
+    configure({ bankCode: 'VCB', accountNumber: '0000000001' });
+    const result = await buildPaymentInstruction({ ...invoice, code: 'GY-M_000012' });
+    expect(result.content).toBe('GYM000012');
+    expect(new URL(result.qrUrl).searchParams.get('des')).toBe(result.content);
   });
 
   it('trả null khi chưa cấu hình tài khoản nhận tiền', async () => {

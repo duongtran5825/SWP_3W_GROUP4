@@ -5,7 +5,7 @@ const { prisma } = await import('../core/be/src/config/db.js');
 const { SETTING_KEYS } = await import('@scms/shared');
 const { HEALTH_PATH } = await import('../core/be/src/constants/index.js');
 try {
-  const health = await fetch(`http://127.0.0.1:${env.PORT}${HEALTH_PATH}`, {
+  const health = await fetch(`http://127.0.0.1:${env.PORT}${env.API_PREFIX}${HEALTH_PATH}`, {
     signal: AbortSignal.timeout(3000),
   })
     .then((response) => response.status)

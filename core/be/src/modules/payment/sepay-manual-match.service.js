@@ -10,7 +10,7 @@ const { ReconciliationReason: REASON, ReconciliationStatus: STATUS } = Enums;
 export const findManualPaymentForTransfer = async (tx, payload, invoice) => {
   const reference = payload.referenceCode?.trim();
   if (!reference) return null;
-  const amount = Math.round(payload.transferAmount);
+  const amount = payload.transferAmount;
   // Mã hóa đơn trong nội dung chuyển khoản có thể khác hóa đơn được quản lý gán tay.
   const payment = await tx.payment.findFirst({
     where: { provider: Enums.PaymentProvider.MANUAL, reference, receivedAmount: amount },

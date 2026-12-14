@@ -19,7 +19,10 @@ export const authenticateSepay = (req, _res, next) => {
   }
   const header = req.get(AUTH.HEADER) ?? '';
   const prefix = `${SEPAY.AUTH_SCHEME} `;
-  const provided = header.startsWith(prefix) ? header.slice(prefix.length) : '';
+  const provided =
+    header.slice(0, prefix.length).toLowerCase() === prefix.toLowerCase()
+      ? header.slice(prefix.length).trim()
+      : '';
   if (!timingSafeEqual(digest(provided), digest(env.SEPAY_WEBHOOK_API_KEY))) {
     throw ApiError.unauthorized('API key webhook không hợp lệ');
   }

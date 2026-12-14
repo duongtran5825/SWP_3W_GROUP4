@@ -8,6 +8,11 @@ import { env } from '../src/config/env.js';
 import { buildPaymentInstruction } from '../src/modules/payment/sepay-qr.service.js';
 import { invalidateRoleCache } from '../src/modules/permission/permission.service.js';
 
+vi.mock('../src/config/env.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return { ...original, env: { ...original.env, SEPAY_WEBHOOK_API_KEY: 'sepay-key-for-test' } };
+});
+
 vi.mock('../src/config/db.js', async (importOriginal) => ({
   ...(await importOriginal()),
   prisma: {

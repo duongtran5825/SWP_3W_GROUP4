@@ -53,8 +53,8 @@ export const getSettingValidationError = (setting, value) => {
   if (typeError) return typeError;
   if (setting.format === 'currency' && !Intl.supportedValuesOf('currency').includes(value))
     return 'Mã tiền tệ không được hỗ trợ';
-  if (setting.format === 'invoicePrefix' && !/^[A-Za-z0-9_-]+$/.test(value))
-    return 'Tiền tố chỉ chứa chữ, số, gạch ngang hoặc gạch dưới';
+  if (setting.format === 'invoicePrefix' && !/^(?=.*[A-Za-z0-9])[A-Za-z0-9_-]+$/.test(value))
+    return 'Tiền tố cần ít nhất một chữ hoặc số, có thể kèm gạch ngang hoặc gạch dưới';
   // Cấu hình tuỳ chọn được để trống (chưa dùng); chỉ kiểm tra định dạng khi đã nhập.
   if (setting.format === 'bankCode' && value !== '' && !/^[A-Za-z0-9]{2,20}$/.test(value))
     return 'Mã ngân hàng chỉ gồm chữ và số';

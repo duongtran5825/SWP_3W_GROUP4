@@ -87,7 +87,8 @@ try {
   );
   const payload = {
     id: transactionId,
-    gateway: 'ACB',
+    gateway: instruction.bankCode,
+    accountNumber: instruction.accountNumber,
     transferType: 'in',
     transferAmount: invoice.amount,
     code: 'SEV12345',

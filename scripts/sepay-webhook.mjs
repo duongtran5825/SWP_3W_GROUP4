@@ -7,25 +7,20 @@
  * Đọc SEPAY_WEBHOOK_API_KEY, PORT, API_PREFIX từ core/be/.env; không in khoá ra màn hình.
  */
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BE_DIR } from './lib.mjs';
 
-const env = Object.fromEntries(
-  readFileSync(path.join(BE_DIR, '.env'), 'utf8')
-    .split(/\r?\n/)
-    .filter((line) => /^[A-Z_]+=/.test(line))
-    .map((line) => {
-      const index = line.indexOf('=');
-      return [
-        line.slice(0, index),
-        line
-          .slice(index + 1)
-          .trim()
-          .replace(/^(['"])(.*)\1$/, '$2'),
-      ];
-    }),
+process.loadEnvFile(path.join(BE_DIR, '.env'));
+const { env, isProd } = await import('../core/be/src/config/env.js');
+if (isProd || !env.SEPAY_WEBHOOK_API_KEY)
+  throw new Error('Cần cấu hình webhook trong môi trường dev/test');
+const { getSepayReceivingAccount } =
+  await import('../core/be/src/modules/setting/setting.service.js');
+const { prisma } = await import('../core/be/src/config/db.js');
+const { bankCode, accountNumber } = await getSepayReceivingAccount().finally(() =>
+  prisma.$disconnect(),
 );
+if (!bankCode || !accountNumber) throw new Error('Cần cấu hình tài khoản nhận SePay');
 
 const [code, amountText, flag] = process.argv.slice(2);
 const amount = Number(amountText);
@@ -44,7 +39,8 @@ const send = async () => {
     },
     body: JSON.stringify({
       id: randomUUID(),
-      gateway: 'ACB',
+      gateway: bankCode,
+      accountNumber,
       transferType: 'in',
       transferAmount: amount,
       code: invoiceCode,
