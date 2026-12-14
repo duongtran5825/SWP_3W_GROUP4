@@ -1,6 +1,11 @@
 import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
-import { classEditorPayload, classEditorValues, previewClassSessions } from './classEditorValues';
+import {
+  copyClassValues,
+  classEditorPayload,
+  classEditorValues,
+  previewClassSessions,
+} from './classEditorValues';
 
 const CLASS = {
   id: 42,
@@ -21,6 +26,39 @@ const CLASS = {
 };
 
 describe('class editor data', () => {
+  it('copies configuration and weekly slots without reusing dates or registrations', () => {
+    const values = copyClassValues({
+      ...CLASS,
+      status: 'COMPLETED',
+      enrollments: [{ memberId: 7 }],
+    });
+    expect(values).toMatchObject({
+      name: CLASS.name,
+      coachId: 5,
+      roomId: 3,
+      price: 240000,
+      status: 'OPEN',
+    });
+    expect(values.weeklySchedule[0].hours[0].format('HH:mm')).toBe('09:00');
+    for (const field of [
+      'id',
+      'startsOn',
+      'endsOn',
+      'registrationStartAt',
+      'registrationEndAt',
+      'sessions',
+      'enrollments',
+    ])
+      expect(values).not.toHaveProperty(field);
+  });
+  it('distinguishes keeping, replacing and removing the saved image', () => {
+    const values = classEditorValues({ ...CLASS, image: { path: '/classes/images/old.webp' } });
+    expect(classEditorPayload(values)).not.toHaveProperty('coverImage');
+    const coverImage = 'data:image/jpeg;base64,YWJj';
+    expect(classEditorPayload({ ...values, coverImage }).coverImage).toBe(coverImage);
+    expect(classEditorPayload({ ...values, coverImage: null }).coverImage).toBeNull();
+  });
+
   it('preserves Vietnam wall time and sends only supported fields when editing', () => {
     const payload = classEditorPayload(classEditorValues(CLASS));
     expect(payload).toEqual({

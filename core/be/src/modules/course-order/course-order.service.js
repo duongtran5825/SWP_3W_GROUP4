@@ -5,7 +5,7 @@ import {
 } from '../../common/utils/schedule-transaction.js';
 import { Enums } from '../../config/db.js';
 import { AUDIT_ACTIONS } from '../../constants/index.js';
-import { getClassActions } from '../class/class-booking-policy.service.js';
+import { getBookingActions } from '../class/class-booking-policy.service.js';
 import { joinWithDb, promoteWaitlist } from '../class/class-waitlist.service.js';
 import { CLASS_INCLUDE, coursePricing } from '../class/class.mapper.js';
 import { createInvoiceRecord, loadInvoicePolicy } from '../payment/invoice-create.service.js';
@@ -106,7 +106,7 @@ export const reserveCourseWithDb = async (
   await loadMember(db, memberId);
   await promoteWaitlist(db, classId);
   const item = await loadPaidClass(db, classId);
-  const state = await getClassActions(db, item, memberId);
+  const state = await getBookingActions(db, item, memberId);
   const reused = await existingHold(db, state.enrollment, channel);
   if (reused && state.scheduleConflict)
     throw ApiError.conflict(

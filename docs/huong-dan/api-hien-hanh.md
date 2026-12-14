@@ -1,5 +1,7 @@
 # Danh mục endpoint từ router
 
+[Đặc tả S3-13](s3-13-dac-ta-ho-so-tong-ket-va-bao-cao.md) mô tả quyền, phạm vi dữ liệu, cách tính báo cáo và ERD cho các luồng hồ sơ, tổng kết, đánh giá và báo cáo.
+
 Đường dẫn dưới đây chưa thêm `API_PREFIX`. Quyền ở cột này được trích từ khối route; middleware chung và kiểm tra chủ sở hữu/phạm vi phải đọc ở file nguồn. Không bao gồm đường dẫn bán/gia hạn/bảo lưu gói đã bị router nghỉ dùng chặn. Các endpoint số dư là khả năng hỗ trợ dữ liệu tài chính còn trong mã, không phải lựa chọn hoàn hủy khóa.
 
 | Method | Đường dẫn | Quyền tại route | Nguồn |

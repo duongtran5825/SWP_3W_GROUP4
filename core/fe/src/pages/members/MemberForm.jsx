@@ -1,4 +1,5 @@
 import { Alert, Form, Input, Modal } from 'antd';
+import { DuplicateMembers } from './DuplicateMembers';
 import { VALIDATION } from '@/constants';
 
 function PasswordField() {
@@ -21,9 +22,11 @@ function PasswordField() {
 }
 
 /** Form dùng cùng contract cho đăng ký tại quầy và sửa hồ sơ. */
-export function MemberForm({ member, mutation, onClose }) {
+export function MemberForm({ member, mutation, onClose, onOpenDuplicate }) {
   const [form] = Form.useForm();
   const editing = Boolean(member.id);
+  const duplicates = mutation.error?.details?.duplicates;
+
   return (
     <Modal
       open
@@ -36,6 +39,7 @@ export function MemberForm({ member, mutation, onClose }) {
       closable={!mutation.isPending}
       mask={{ closable: !mutation.isPending }}
     >
+      <DuplicateMembers members={duplicates} onOpen={onOpenDuplicate} />
       <Form
         form={form}
         layout="vertical"
@@ -89,7 +93,9 @@ export function MemberForm({ member, mutation, onClose }) {
           <Input autoComplete="email" />
         </Form.Item>
         {!editing && <PasswordField />}
-        {mutation.error && <Alert type="error" showIcon title={mutation.error.message} />}
+        {mutation.error && !duplicates && (
+          <Alert type="error" showIcon title={mutation.error.message} />
+        )}
       </Form>
     </Modal>
   );

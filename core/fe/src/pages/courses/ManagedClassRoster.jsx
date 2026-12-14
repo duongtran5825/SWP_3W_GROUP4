@@ -1,3 +1,4 @@
+import { StudentLink } from '@/pages/members/StudentLink';
 import { useQuery } from '@tanstack/react-query';
 import { Card, Table } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
@@ -10,7 +11,7 @@ import { ClassQueryState } from './ClassQueryState';
 import { ClassStatusTag } from './ClassStatusTag';
 
 const columns = [
-  { title: 'Họ và tên', dataIndex: ['member', 'fullName'] },
+  { title: 'Họ và tên', render: (_, { member }) => <StudentLink member={member} /> },
   { title: 'Email', dataIndex: ['member', 'email'] },
   { title: 'Điện thoại', dataIndex: ['member', 'phone'] },
   { title: 'Ngày đăng ký', dataIndex: 'enrolledAt', render: formatDateTime },
@@ -22,9 +23,9 @@ const columns = [
 ];
 
 /** Lấy danh sách học viên riêng, API kiểm tra quyền và phạm vi lớp. */
-export function ManagedClassRoster({ classId }) {
+export function ManagedClassRoster({ classId, embedded = false }) {
   const { can } = usePermission();
-  const allowed = can(P.CLASS_READ_ALL, P.CLASS_VIEW_ROSTER);
+  const allowed = can(P.CLASS_READ_ALL, P.CLASS_VIEW_ROSTER, P.SCHEDULE_VIEW_TEACHING);
   const query = useQuery({
     queryKey: [...QUERY_KEYS.CLASSES, 'roster', classId],
     queryFn: () => getClassRoster(classId),
@@ -32,18 +33,17 @@ export function ManagedClassRoster({ classId }) {
   });
   if (!allowed) return null;
 
-  return (
-    <Card title="Danh sách học viên">
-      <ClassQueryState query={query}>
-        <Table
-          rowKey="id"
-          columns={columns}
-          dataSource={query.data?.data?.items ?? []}
-          pagination={{ hideOnSinglePage: true }}
-          locale={{ emptyText: 'Chưa có học viên đăng ký' }}
-          scroll={{ x: 720 }}
-        />
-      </ClassQueryState>
-    </Card>
+  const roster = (
+    <ClassQueryState query={query}>
+      <Table
+        rowKey="id"
+        columns={columns}
+        dataSource={query.data?.data?.items ?? []}
+        pagination={embedded ? false : { hideOnSinglePage: true }}
+        locale={{ emptyText: 'Chưa có học viên đăng ký' }}
+        scroll={{ x: 720 }}
+      />
+    </ClassQueryState>
   );
+  return embedded ? roster : <Card title="Danh sách học viên">{roster}</Card>;
 }

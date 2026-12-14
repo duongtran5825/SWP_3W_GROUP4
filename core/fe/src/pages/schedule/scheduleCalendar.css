@@ -1,0 +1,268 @@
+.scms-app-content .scms-calendar-event.ant-card {
+  --event-accent: var(--scms-action);
+  --event-ink: var(--scms-blue);
+  container: session / inline-size;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-inline-start: 3px solid var(--event-accent);
+  border-radius: 12px;
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-app-content .scms-calendar-event[data-status='COMPLETED'] {
+  --event-accent: var(--scms-subtle);
+  --event-ink: var(--scms-muted);
+}
+
+.scms-app-content .scms-calendar-event[data-status='PRESENT'] {
+  --event-accent: var(--scms-success);
+  --event-ink: var(--scms-success);
+}
+
+.scms-app-content
+  .scms-calendar-event:is([data-status='EXCUSED'], [data-status='PENDING_PAYMENT']) {
+  --event-accent: var(--scms-capacity-held);
+  --event-ink: var(--scms-warning);
+}
+
+.scms-app-content .scms-calendar-event:is([data-status='ABSENT'], [data-status='CANCELLED']) {
+  --event-accent: var(--scms-danger);
+  --event-ink: var(--scms-danger);
+}
+
+.scms-calendar-event.ant-card > .ant-card-body {
+  padding: 14px 14px 8px;
+}
+
+.scms-calendar-event.ant-card > .ant-card-body::before,
+.scms-calendar-event.ant-card > .ant-card-body::after {
+  display: none;
+}
+
+.scms-calendar-event__time,
+.scms-calendar-event__meta,
+.scms-calendar-event__tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scms-calendar-event__time {
+  color: var(--event-ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scms-calendar-title-button.ant-btn {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  margin: 5px 0 10px;
+  color: var(--scms-text);
+  border: none;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.scms-calendar-title-button.ant-btn:not(:disabled):hover {
+  background: transparent;
+  color: var(--scms-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.scms-calendar-event__info {
+  display: grid;
+  gap: 4px;
+}
+
+.scms-calendar-event__meta {
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--scms-muted);
+  line-height: 1.5;
+}
+
+.scms-calendar-event__meta .anticon {
+  margin-top: 3px;
+  flex: none;
+}
+
+.scms-calendar-event__meta > span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.scms-calendar-event__tags {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.scms-calendar-event__tags .ant-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  border: none;
+  border-radius: 6px;
+  white-space: normal;
+}
+
+.scms-calendar-event__tags .ant-tag::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.scms-calendar-event .scms-calendar-event__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  border-top: 1px solid var(--scms-border-soft);
+  margin: 12px 0 0;
+  padding-top: 6px;
+}
+
+.scms-calendar-event__actions:empty {
+  display: none;
+}
+
+.scms-calendar-class-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 34px;
+  color: var(--scms-blue);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.scms-calendar-class-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.scms-calendar-event__actions .ant-btn {
+  min-height: 32px;
+  height: auto;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+@container session (min-width: 258px) {
+  .scms-calendar-event.ant-card > .ant-card-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .scms-calendar-event__time {
+    align-self: center;
+  }
+
+  .scms-calendar-event__tags {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+    margin: 0 0 0 6px;
+  }
+
+  .scms-calendar-event__info,
+  .scms-calendar-title-button,
+  .scms-calendar-event__actions {
+    grid-column: 1 / -1;
+  }
+
+  .scms-calendar-title-button.ant-btn {
+    margin-top: 10px;
+  }
+}
+
+@container session (max-width: 210px) {
+  .scms-calendar-event.ant-card > .ant-card-body {
+    padding: 12px 10px 6px;
+  }
+
+  .scms-calendar-title-button.ant-btn {
+    font-size: 14px;
+  }
+
+  .scms-calendar-event__meta {
+    font-size: 12px;
+  }
+}
+
+@container session (143px < width <= 190px) {
+  .scms-calendar-class-link:not(:only-child) :is(.anticon, .scms-calendar-link-suffix) {
+    display: none;
+  }
+
+  .scms-calendar-event__actions .ant-btn {
+    padding-inline: 5px;
+  }
+}
+
+@container session (max-width: 150px) {
+  .scms-calendar-event.ant-card > .ant-card-body {
+    padding: 10px 7px 5px;
+  }
+
+  .scms-calendar-event__time {
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .scms-calendar-event__tags .ant-tag,
+  .scms-calendar-event__actions .ant-btn {
+    padding-inline: 5px;
+  }
+}
+
+@container session (max-width: 143px) {
+  .scms-calendar-event__time .anticon {
+    display: none;
+  }
+
+  .scms-calendar-event .scms-calendar-event__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .scms-calendar-class-link {
+    justify-content: center;
+  }
+}
+
+@container calendar (max-width: 849px) {
+  .scms-calendar-class-link,
+  .scms-calendar-event__actions .ant-btn {
+    min-height: 40px;
+    font-size: 13px;
+  }
+}

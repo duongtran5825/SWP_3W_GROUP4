@@ -1,5 +1,5 @@
 /**
- * Dinh nghia role ban dau. DAY LA NOI DUY NHAT trong code duoc phep viet ten role.
+ * Dinh nghia role ban dau. Nghiep vu xac thuc quyen theo permission duoc gan trong DB.
  * Sau khi seed, Center Manager tu tao/sua/xoa role va quyen tren UI - code khong can doi.
  *
  * - permissions: 'ALL' => luon duoc cap toan bo permission moi lan seed (role quan tri)
@@ -8,12 +8,11 @@
  *                          moi them vao danh sach (xem backfillRolePermissions)
  */
 import { PERMISSIONS as P } from '@scms/shared';
-
-export const SEED_ADMIN_ROLE_CODE = 'CENTER_MANAGER';
+import { CENTER_MANAGER_ROLE_CODE } from '../../src/constants/index.js';
 
 export const SEED_ROLES = [
   {
-    code: 'CENTER_MANAGER',
+    code: CENTER_MANAGER_ROLE_CODE,
     name: 'Quản lý trung tâm',
     description: 'Toàn quyền quản trị hệ thống',
     isSystem: true,
@@ -29,6 +28,7 @@ export const SEED_ROLES = [
     permissions: [
       P.DASHBOARD_VIEW,
       P.MEMBER_READ,
+      P.SUPPORT_RECORD,
       P.MEMBER_CREATE,
       P.MEMBER_UPDATE,
       P.USER_VERIFY_EMAIL,
@@ -55,6 +55,7 @@ export const SEED_ROLES = [
     isSystem: true,
     isDefault: false,
     permissions: [
+      P.TRAINING_MANAGE_ASSIGNED,
       P.COACH_PROFILE_UPDATE_OWN,
       P.COACH_PROFILE_READ,
       P.MEMBER_PROFILE_VIEW_ASSIGNED,
@@ -82,6 +83,7 @@ export const SEED_ROLES = [
       P.MEMBER_PROFILE_UPDATE_OWN,
       P.COURSE_SUMMARY_READ_OWN,
       P.COURSE_RATING_WRITE_OWN,
+      P.TRAINING_READ_OWN,
       P.MEMBERSHIP_PURCHASE,
       P.CLASS_READ,
       P.CLASS_ENROLL_SELF,

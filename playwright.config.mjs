@@ -27,7 +27,12 @@ export default defineConfig({
   timeout: 60000,
   expect: { timeout: 10000 },
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: frontend, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: {
+    baseURL: frontend,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
+  },
   projects: [
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1366, height: 900 } } },
     { name: 'mobile-320', use: { browserName: 'chromium', viewport: { width: 320, height: 780 } } },

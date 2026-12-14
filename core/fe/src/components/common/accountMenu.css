@@ -17,7 +17,7 @@
 }
 .scms-account__chevron {
   color: var(--scms-muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 .scms-account-menu {
   width: min(288px, calc(100vw - 24px));

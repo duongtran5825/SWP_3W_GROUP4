@@ -62,6 +62,32 @@ describe('class detail access', () => {
     expect(mocks.findEvents).not.toHaveBeenCalled();
   });
 
+  it('lets an enrolled member with schedule-only permission open their class', async () => {
+    mocks.findClass.mockResolvedValue({ id: 7, name: 'Yoga', status: 'CLOSED', sessions: [] });
+    mocks.findEnrollment.mockResolvedValue({ id: 1 });
+    mocks.findEvents.mockResolvedValue([]);
+
+    await expect(
+      getById(7, {
+        user: { id: 9 },
+        permissions: new Set([PERMISSIONS.SCHEDULE_VIEW_OWN, PERMISSIONS.SCHEDULE_VIEW_TEACHING]),
+      }),
+    ).resolves.toMatchObject({ id: 7 });
+  });
+
+  it('does not let schedule-only permission open an unrelated public class by ID', async () => {
+    mocks.findClass.mockResolvedValue({ id: 7, name: 'Yoga', status: 'OPEN', sessions: [] });
+    mocks.findEnrollment.mockResolvedValue(null);
+
+    await expect(
+      getById(7, {
+        user: { id: 9 },
+        permissions: new Set([PERMISSIONS.SCHEDULE_VIEW_OWN]),
+      }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+    expect(mocks.findEvents).not.toHaveBeenCalled();
+  });
+
   it('returns not found for an unknown class', async () => {
     mocks.findClass.mockResolvedValue(null);
 

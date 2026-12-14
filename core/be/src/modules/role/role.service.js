@@ -1,7 +1,7 @@
 import { ApiError } from '../../common/errors/api-error.js';
 import { recordAudit } from '../../common/utils/audit.js';
 import { prisma } from '../../config/db.js';
-import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
+import { AUDIT_ACTIONS, CENTER_MANAGER_ROLE_CODE, ENTITIES } from '../../constants/index.js';
 import { invalidateRoleCache } from '../permission/permission.service.js';
 
 const ROLE_INCLUDE = {
@@ -13,6 +13,7 @@ const ROLE_INCLUDE = {
 const toRoleDto = ({ permissions, _count, ...role }) => ({
   ...role,
   userCount: _count.users,
+  permissionsLocked: role.isSystem && role.code === CENTER_MANAGER_ROLE_CODE,
   permissionCodes: permissions.map((item) => item.permission.code),
 });
 
@@ -72,16 +73,24 @@ export const create = async ({ permissionCodes, ...data }, actor) => {
 };
 
 /**
- * Sua ten/mo ta va (neu gui) thay toan bo permission cua role.
+ * Sửa thông tin vai trò. Quản lý trung tâm luôn giữ toàn bộ quyền đã đăng ký.
  * @param {number} id
  * @param {{ name?: string, description?: string, permissionCodes?: string[] }} data
  * @param {{ id: number }} actor
  */
 export const update = async (id, { permissionCodes, ...data }, actor) => {
-  await getById(id);
-  const permissionIds = permissionCodes ? await resolvePermissionIds(permissionCodes) : null;
+  const { permissionsLocked } = await getById(id);
+  const permissionIds =
+    !permissionsLocked && permissionCodes ? await resolvePermissionIds(permissionCodes) : null;
 
   const role = await prisma.$transaction(async (tx) => {
+    if (permissionsLocked) {
+      const permissions = await tx.permission.findMany({ select: { id: true } });
+      await tx.rolePermission.createMany({
+        data: permissions.map(({ id: permissionId }) => ({ roleId: id, permissionId })),
+        skipDuplicates: true,
+      });
+    }
     if (permissionIds) {
       await tx.rolePermission.deleteMany({ where: { roleId: id } });
       await tx.rolePermission.createMany({
@@ -91,15 +100,16 @@ export const update = async (id, { permissionCodes, ...data }, actor) => {
     return tx.role.update({ where: { id }, data, include: ROLE_INCLUDE });
   });
 
+  const updatedRole = toRoleDto(role);
   invalidateRoleCache(id);
   recordAudit({
     userId: actor.id,
     action: AUDIT_ACTIONS.UPDATE,
     entity: ENTITIES.ROLE,
     entityId: id,
-    meta: { permissionCodes },
+    meta: { permissionCodes: updatedRole.permissionCodes },
   });
-  return toRoleDto(role);
+  return updatedRole;
 };
 
 /**

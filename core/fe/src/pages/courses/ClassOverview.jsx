@@ -26,8 +26,15 @@ export function ClassOverview({ item }) {
 
   return (
     <Card>
-      {item.description && <Typography.Paragraph>{item.description}</Typography.Paragraph>}
-      <Descriptions column={{ xs: 1, sm: 2, xl: 3 }} items={fields} />
+      <Descriptions bordered column={{ xs: 1, sm: 2, xl: 3 }} items={fields} />
+      {item.description && (
+        <div style={{ marginTop: 16 }}>
+          <Typography.Title level={5}>Mô tả khóa học</Typography.Title>
+          <Typography.Paragraph style={{ marginBottom: 0 }}>
+            {item.description}
+          </Typography.Paragraph>
+        </div>
+      )}
     </Card>
   );
 }

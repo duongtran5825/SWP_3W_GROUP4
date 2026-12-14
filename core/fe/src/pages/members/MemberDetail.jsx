@@ -5,8 +5,13 @@ import { getMember } from '@/services/member.service';
 import { MemberCourseEnrollments } from './MemberCourseEnrollments';
 import { MemberInfoView } from './MemberInfoView';
 
+function EditProfileButton({ member, onEdit }) {
+  if (!member || !onEdit) return null;
+  return <Button onClick={() => onEdit(member)}>Sửa hồ sơ</Button>;
+}
+
 /** Chi tiết hội viên và các đăng ký khóa học được tải từ máy chủ (Màn S22 - Task S1-49). */
-export function MemberDetail({ id, onClose }) {
+export function MemberDetail({ id, onEdit, onClose }) {
   const query = useQuery({
     queryKey: [...QUERY_KEYS.MEMBERS, 'detail', id],
     queryFn: () => getMember(id),
@@ -19,9 +24,10 @@ export function MemberDetail({ id, onClose }) {
   return (
     <Drawer
       open
-      title="Chi tiết hội viên"
-      size="min(680px, 95vw)"
+      title={member?.fullName || 'Chi tiết hội viên'}
+      size="min(780px, 100vw)"
       onClose={onClose}
+      extra={<EditProfileButton member={member} onEdit={onEdit} />}
       destroyOnHidden
     >
       {query.isPending && <Spin tip="Đang tải thông tin…" />}

@@ -76,6 +76,13 @@ describe('TC-PAY-TIME: biên mili giây, timezone và deadline cố định', ()
     expect(bankPaymentTime({ transactionDate: '2030-01-01 10:14:59' }, invoice, deadline)).toEqual({
       paidAt: bankPaidAt,
     });
+    const beforeDeadline = { transactionDate: '2030-01-01 10:14:59' };
+    expect(bankPaymentTime(beforeDeadline, invoice, new Date('2030-01-01T03:13:59Z'))).toEqual({
+      paidAt: bankPaidAt,
+    });
+    expect(
+      bankPaymentTime(beforeDeadline, invoice, new Date('2030-01-01T03:13:58Z')).error,
+    ).toBeTruthy();
     expect(
       bankPaymentTime({ transactionDate: '2030-01-01 10:15:01' }, invoice, deadline).error,
     ).toBeTruthy();
@@ -83,13 +90,13 @@ describe('TC-PAY-TIME: biên mili giây, timezone và deadline cố định', ()
       bankPaymentTime({ transactionDate: '2030-01-01 09:59:59' }, invoice, deadline).error,
     ).toBeTruthy();
   });
-  it('chấp nhận lệch đồng hồ tối đa 3 giây nhưng không nới hạn chuyển tiền', () => {
+  it('chấp nhận lệch đồng hồ tối đa một phút nhưng không nới hạn chuyển tiền', () => {
     const payload = { transactionDate: '2030-01-01 10:14:59' };
     const before = (ms) => new Date(bankPaidAt.getTime() - ms);
-    for (const ms of [1537, 3000]) {
+    for (const ms of [1537, 3000, 60000]) {
       expect(bankPaymentTime(payload, invoice, before(ms))).toEqual({ paidAt: bankPaidAt });
     }
-    expect(bankPaymentTime(payload, invoice, before(3001)).error).toBeTruthy();
+    expect(bankPaymentTime(payload, invoice, before(60001)).error).toBeTruthy();
     const expired = { transactionDate: '2030-01-01 10:15:01' };
     expect(bankPaymentTime(expired, invoice, bankPaidAt).error).toBeTruthy();
   });

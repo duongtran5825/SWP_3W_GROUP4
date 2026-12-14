@@ -1,9 +1,6 @@
-import { Select, Space } from 'antd';
+import { Select } from 'antd';
 import { USER_STATUS_META } from '@/constants';
 import { SearchInput } from '@/components/common/SearchInput';
-import { SPACING } from '@/theme/theme';
-
-const FILTER_WIDTH = 220;
 
 /**
  * Thanh loc cua bang tai khoan. Goi onChange({ search?, roleId? }) -> useTableQuery.setFilters.
@@ -11,30 +8,29 @@ const FILTER_WIDTH = 220;
  */
 export function UserFilters({ roleOptions, onChange }) {
   return (
-    <Space style={{ marginBottom: SPACING.MD }} wrap>
+    <div className="scms-users-filters">
       <SearchInput
         allowClear
         placeholder="Tìm theo tên, email, SĐT"
-        style={{ width: FILTER_WIDTH }}
         onSearch={(search) => onChange({ search: search || undefined })}
       />
       <Select
         allowClear
         placeholder="Lọc theo vai trò"
-        style={{ width: FILTER_WIDTH }}
+        aria-label="Lọc theo vai trò"
         options={roleOptions}
         onChange={(roleId) => onChange({ roleId })}
       />
       <Select
         allowClear
         placeholder="Lọc trạng thái"
-        style={{ width: FILTER_WIDTH }}
+        aria-label="Lọc trạng thái"
         options={Object.entries(USER_STATUS_META).map(([value, meta]) => ({
           value,
           label: meta.label,
         }))}
         onChange={(status) => onChange({ status })}
       />
-    </Space>
+    </div>
   );
 }

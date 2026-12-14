@@ -4,58 +4,143 @@ import { formatDateTime } from '@/utils/format';
 
 const getKindLabel = ({ kind, kindLabel }) => kindLabel ?? NOTIFICATION_KIND_LABELS[kind] ?? kind;
 
+function formatMessage(message) {
+  if (!message) return '';
+  return message.replace(
+    /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g,
+    (match) => formatDateTime(match),
+  );
+}
+
+function NotificationHeader({ notification, readAt, mutation, isBusy }) {
+  return (
+    <div
+      className="scms-notification-header"
+      style={{
+        display: 'flex',
+        justify: 'space-between',
+        alignItems: 'flex-start',
+        gap: 8,
+        marginBottom: 4,
+      }}
+    >
+      <Typography.Text
+        strong={!readAt}
+        style={{ fontSize: 14, lineHeight: 1.4, color: 'var(--scms-text)' }}
+      >
+        {notification.title}
+      </Typography.Text>
+      {!readAt && (
+        <Button
+          type="link"
+          size="small"
+          style={{
+            padding: 0,
+            height: 'auto',
+            flexShrink: 0,
+            fontSize: 12,
+            fontWeight: 600,
+            margin: 0,
+          }}
+          loading={mutation.isPending && mutation.variables === notification.id}
+          disabled={isBusy}
+          onClick={() => mutation.mutate(notification.id)}
+        >
+          Đánh dấu đã đọc
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function NotificationTags({ notification, kind, readAt, failedIds }) {
+  return (
+    <div className="scms-notification-tags" style={{ marginBottom: 6 }}>
+      <Space size={[4, 4]} wrap>
+        {kind && (
+          <Tag color="blue" style={{ borderRadius: 4, fontSize: 11, margin: 0 }}>
+            {getKindLabel(notification)}
+          </Tag>
+        )}
+        {failedIds?.includes(notification.id) && (
+          <Tag color="red" style={{ borderRadius: 4, fontSize: 11, margin: 0 }}>
+            Chưa cập nhật được
+          </Tag>
+        )}
+        <Tag
+          color={readAt ? 'default' : 'orange'}
+          style={{ borderRadius: 4, fontSize: 11, margin: 0 }}
+        >
+          {readAt ? 'Đã đọc' : 'Chưa đọc'}
+        </Tag>
+      </Space>
+    </div>
+  );
+}
+
+function NotificationBody({ notification }) {
+  return (
+    <div className="scms-notification-description">
+      <Typography.Paragraph
+        className="scms-notification-message"
+        style={{ color: 'var(--scms-subtle)', fontSize: 12, margin: '0 0 4px 0', lineHeight: 1.5 }}
+      >
+        {formatMessage(notification.message)}
+      </Typography.Paragraph>
+      <Typography.Text type="secondary" style={{ fontSize: 11, color: '#8c8c8c' }}>
+        {formatDateTime(notification.createdAt)}
+      </Typography.Text>
+    </div>
+  );
+}
+
 /** Nội dung và thao tác của một thông báo trong danh sách. */
 export function NotificationItem({
   notification,
   mutation,
   selectable,
-  selectedIds,
+  selectedIds = [],
   onSelectionChange,
   isBusy,
   failedIds,
 }) {
   const { kind, readAt, id } = notification;
+  const itemClass = `scms-notification-item${!readAt ? ' scms-notification-list__item--unread' : ''}`;
+
   return (
     <div
-      className={`scms-notification-item${!readAt ? ' scms-notification-list__item--unread' : ''}`}
+      className={itemClass}
+      style={{
+        padding: '12px 14px',
+        borderRadius: 8,
+        marginBottom: 8,
+        border: '1px solid var(--scms-border-soft, #f0f0f0)',
+        transition: 'all 0.2s ease',
+      }}
     >
-      <div className="scms-notification-meta">
-        <div className="scms-notification-title">
-          <Space wrap size={[6, 4]}>
-            <Typography.Text strong={!readAt}>{notification.title}</Typography.Text>
-            {kind && <Tag>{getKindLabel(notification)}</Tag>}
-            {failedIds?.includes(id) && <Tag color="red">Chưa cập nhật được</Tag>}
-            <Tag color={readAt ? 'default' : 'blue'}>{readAt ? 'Đã đọc' : 'Chưa đọc'}</Tag>
-          </Space>
-        </div>
-        <div className="scms-notification-description">
-          <Typography.Paragraph className="scms-notification-message">
-            {notification.message}
-          </Typography.Paragraph>
-          <Typography.Text type="secondary">
-            {formatDateTime(notification.createdAt)}
-          </Typography.Text>
-        </div>
+      <div className="scms-notification-meta" style={{ flex: 1, minWidth: 0 }}>
+        <NotificationHeader
+          notification={notification}
+          readAt={readAt}
+          mutation={mutation}
+          isBusy={isBusy}
+        />
+        <NotificationTags
+          notification={notification}
+          kind={kind}
+          readAt={readAt}
+          failedIds={failedIds}
+        />
+        <NotificationBody notification={notification} />
       </div>
-      {!readAt && (
-        <Space className="scms-notification-actions">
-          {selectable && (
-            <Checkbox
-              checked={selectedIds.includes(id)}
-              disabled={isBusy}
-              aria-label={`Chọn thông báo: ${notification.title}`}
-              onChange={(event) => onSelectionChange(id, event.target.checked)}
-            />
-          )}
-          <Button
-            type="link"
-            loading={mutation.isPending && mutation.variables === id}
-            disabled={isBusy}
-            onClick={() => mutation.mutate(id)}
-          >
-            Đánh dấu đã đọc
-          </Button>
-        </Space>
+      {selectable && (
+        <Checkbox
+          checked={selectedIds.includes(id)}
+          disabled={isBusy}
+          aria-label={`Chọn thông báo: ${notification.title}`}
+          onChange={(event) => onSelectionChange(id, event.target.checked)}
+          style={{ marginLeft: 8 }}
+        />
       )}
     </div>
   );

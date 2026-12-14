@@ -3,10 +3,9 @@ import { LandingImage } from './LandingImage';
 import { BENEFITS, CLASS_HIGHLIGHTS, START_STEPS, WELCOME_ANCHORS } from './welcomeContent';
 
 /** Tiêu đề dùng chung cho các phần nội dung. */
-function SectionHeading({ id, eyebrow, title, description }) {
+function SectionHeading({ id, title, description }) {
   return (
     <div className="scms-welcome-heading">
-      <span className="scms-welcome-eyebrow">{eyebrow}</span>
       <h2 id={id}>{title}</h2>
       {description && <p>{description}</p>}
     </div>
@@ -24,7 +23,6 @@ export function WelcomeBenefits() {
       <div className="scms-welcome-container">
         <SectionHeading
           id="welcome-benefits-title"
-          eyebrow="VÌ SAO NÊN THAM GIA"
           title="Mọi thứ cho buổi tập của bạn, gọn trong một nơi"
           description="Không cần hỏi lại lịch hay tìm thông tin lớp ở nhiều chỗ khác nhau."
         />
@@ -57,7 +55,6 @@ export function WelcomeClasses() {
         <div>
           <SectionHeading
             id="welcome-classes-title"
-            eyebrow="LỚP HỌC & HUẤN LUYỆN"
             title="Biết rõ lớp học và người hướng dẫn bạn"
             description="Thông tin huấn luyện viên phụ trách hiển thị ngay trên từng lớp, để bạn biết mình sẽ tập cùng ai trước khi đăng ký."
           />
@@ -86,11 +83,7 @@ export function WelcomeSteps() {
       aria-labelledby="welcome-steps-title"
     >
       <div className="scms-welcome-container">
-        <SectionHeading
-          id="welcome-steps-title"
-          eyebrow="CÁCH BẮT ĐẦU"
-          title="Bắt đầu chỉ với bốn bước"
-        />
+        <SectionHeading id="welcome-steps-title" title="Bắt đầu chỉ với bốn bước" />
         <ol className="scms-welcome-steps">
           {START_STEPS.map(({ icon: Icon, title, description }, index) => (
             <li key={title} className="scms-welcome-step">

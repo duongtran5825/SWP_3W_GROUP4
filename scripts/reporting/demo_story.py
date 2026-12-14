@@ -57,7 +57,7 @@ WORKFLOWS=[
       outputs='C có tổng kết PUBLISHED và đánh giá của M; báo cáo khóa A phản ánh đúng khoản thu của hóa đơn I.',
       transition='Cùng một hội viên đã được theo dõi xuyên suốt từ hồ sơ, đăng ký đến học tập và kết quả; trung tâm đối chiếu được khoản thu phát sinh trong lượt demo.'),
 ]
-SPEAKERS={'WF1':'Người 1 · Khôi (đề xuất)', 'WF2':'Người 2 · Nhanh (đề xuất)', 'WF3':'Người 3 · Bảo (đề xuất)', 'WF4':'Người 4 · Khải (đề xuất)'}
+SPEAKERS={'WF1':'Người 1 (đề xuất)', 'WF2':'Người 2 (đề xuất)', 'WF3':'Người 3 (đề xuất)', 'WF4':'Người 4 (đề xuất)'}
 EXCEPTIONS=[
  dict(id='EX1',flow='WF1',time='21–22:30',title='Đổi giờ khi chưa đủ hạn báo trước',dataset='NEAR',action='Quản lí trung tâm mở NEAR, dời giờ thêm một giờ, xem trước hoặc lưu.',expected='422; giờ cũ và đăng ký giữ nguyên. Giải thích giới hạn từ cấu hình, tối thiểu 48 giờ.',optional='R dời sang giờ MEMBER_CONFLICT / COACH_CONFLICT / ROOM_CONFLICT phải 409; dùng khi hội đồng hỏi.'),
  dict(id='EX2',flow='WF2',time='22:30–24',title='Khóa đích đầy chỗ và giao dịch gửi lặp',dataset='FULL; A2; hóa đơn I',action='Từ đăng ký A2 của M, mở đổi khóa: FULL không được chọn vì hết chỗ. Mở FULL để đối chiếu sức chứa. Khi cần minh họa webhook lặp, chạy công cụ phát lại đúng payload/ID đã xử lý của I.',expected='Không chuyển đăng ký khi đích đầy. Webhook cùng ID trả DUPLICATE, tổng Payment không tăng.',optional='OTHER khác bộ môn bị loại khỏi danh sách; backend cũng kiểm tra, không chỉ FE.'),

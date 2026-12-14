@@ -9,7 +9,7 @@ import { cancelExcuse, excuse } from './attendance-excuse.controller.js';
 const id = z.coerce.number().int().positive();
 const excuseSchema = {
   params: z.object({ id }),
-  body: z.object({ memberId: id.optional() }).strict(),
+  body: z.object({ memberId: id.optional() }).strict().default({}),
 };
 
 const router = Router();

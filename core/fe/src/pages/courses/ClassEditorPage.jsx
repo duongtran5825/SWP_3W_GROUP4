@@ -1,6 +1,8 @@
+import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Flex, Typography } from 'antd';
-import { Link, useParams } from 'react-router';
+import { Alert, Button, Flex } from 'antd';
+import { Link, useLocation, useParams } from 'react-router';
+import { PageHeader } from '@/components/common/PageHeader';
 import { PageLoading } from '@/components/common/PageLoading';
 import { QUERY_KEYS, ROUTES } from '@/constants';
 import { getClass } from '@/services/class.service';
@@ -17,9 +19,11 @@ function useClassToEdit(classId) {
 }
 
 function EditorContent({ classId }) {
-  const detail = useClassToEdit(classId);
+  const { state } = useLocation();
+  const sourceId = classId || state?.copyFrom;
+  const detail = useClassToEdit(sourceId);
   const lookups = useClassEditorOptions();
-  const requests = [...Object.values(lookups), ...(classId ? [detail] : [])];
+  const requests = [...Object.values(lookups), ...(sourceId ? [detail] : [])];
   const failed = requests.find((query) => query.isError);
 
   if (failed) {
@@ -36,10 +40,12 @@ function EditorContent({ classId }) {
   if (classId && !EDITABLE_CLASS_STATUSES.includes(detail.data.data.status)) {
     return <Alert type="warning" showIcon title="Chỉ có thể sửa lớp đang mở hoặc đóng đăng ký" />;
   }
+  const source = detail.data?.data;
+  const props = classId ? { item: source } : { copyFrom: source };
   const options = Object.fromEntries(
     Object.entries(lookups).map(([key, query]) => [key, query.data]),
   );
-  return <ClassEditorForm key={classId} item={detail.data?.data} options={options} />;
+  return <ClassEditorForm key={classId} {...props} options={options} />;
 }
 
 /** Màn tạo lớp và sửa lịch cho quyền quản lý lớp tương ứng. */
@@ -47,12 +53,15 @@ export default function ClassEditorPage() {
   const { classId } = useParams();
   return (
     <Flex vertical gap="large">
-      <div>
-        <Link to={ROUTES.MANAGE_CLASSES}>Quản lý lớp học</Link>
-        <Typography.Title level={2}>
-          {classId ? 'Sửa lớp / đổi lịch' : 'Tạo lớp học'}
-        </Typography.Title>
-      </div>
+      <PageHeader
+        title={classId ? 'Sửa lớp / đổi lịch' : 'Tạo lớp học'}
+        subtitle="Thiết lập thông tin lớp học, bộ môn, phòng tập, huấn luyện viên và lịch buổi học."
+        extra={
+          <Link to={ROUTES.MANAGE_CLASSES}>
+            <Button icon={<ArrowLeftOutlined />}>Quản lý lớp học</Button>
+          </Link>
+        }
+      />
       <EditorContent classId={classId} />
     </Flex>
   );

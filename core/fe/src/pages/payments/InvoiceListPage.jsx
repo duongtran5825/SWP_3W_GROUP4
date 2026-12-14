@@ -1,6 +1,7 @@
+import { ReloadOutlined } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Card } from 'antd';
+import { Button, Card } from 'antd';
 import { useState } from 'react';
 import { generatePath, useNavigate } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -37,14 +38,29 @@ export default function InvoiceListPage() {
     <div className="scms-invoice-page">
       <PageHeader
         title={canReadAll ? 'Hóa đơn' : 'Hóa đơn của tôi'}
-        subtitle="Tra cứu hóa đơn, trạng thái thanh toán, thu tiền mặt tại quầy và biên lai."
+        subtitle={
+          canReadAll
+            ? 'Tra cứu hóa đơn và ghi nhận thanh toán tại quầy.'
+            : 'Xem hóa đơn và trạng thái thanh toán của bạn.'
+        }
       />
-      <Card>
-        <InvoiceListFilters
-          canReadAll={canReadAll}
-          onSearch={(search) => filter({ search })}
-          onStatus={(status) => filter({ status })}
-        />
+      <Card className="scms-workspace-card">
+        <div className="scms-invoice-toolbar">
+          <div className="scms-invoice-toolbar__primary">
+            <Button
+              icon={<ReloadOutlined />}
+              loading={query.isFetching}
+              onClick={() => query.refetch()}
+            >
+              Làm mới
+            </Button>
+          </div>
+          <InvoiceListFilters
+            canReadAll={canReadAll}
+            onSearch={(search) => filter({ search })}
+            onStatus={(status) => filter({ status })}
+          />
+        </div>
         <InvoiceListResults
           query={query}
           canReadAll={canReadAll}

@@ -12,6 +12,19 @@
 /** @type {PermissionModule[]} */
 export const PERMISSION_MODULES = [
   {
+    module: 'training',
+    label: 'Huấn luyện',
+    actions: {
+      manage_assigned: 'Giao bài và nhận xét lớp phụ trách',
+      read_own: 'Xem tiến độ và hoàn thành bài tập cá nhân',
+    },
+  },
+  {
+    module: 'support',
+    label: 'Hỗ trợ hội viên',
+    actions: { record: 'Tiếp nhận và xử lý yêu cầu', resolve: 'Xử lý yêu cầu chuyển quản lý' },
+  },
+  {
     module: 'coach_profile',
     label: 'Hồ sơ HLV',
     actions: { read: 'Xem hồ sơ HLV công khai', update_own: 'Sửa hồ sơ HLV của mình' },

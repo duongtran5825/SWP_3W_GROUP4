@@ -239,6 +239,10 @@ enum CreditReason {
 /// Tai khoan dang nhap. Moi user co DUNG MOT role; role quyet dinh permission.
 
 model User {
+  assignedWork TrainingWork[]
+  trainingTasks TrainingRecipient[]
+  supportRequests SupportRequest[]
+  supportUpdates SupportUpdate[]
   sessionFeedback SessionFeedback[] @relation("FeedbackMember")
   authoredSessionFeedback SessionFeedback[] @relation("FeedbackAuthor")
   coachProfile CoachProfile?
@@ -1141,7 +1145,18 @@ model OperatingFrame {
 
 }
 
+model ClassImage {
+  classId Int @id @map("class_id")
+  path String @unique @db.VarChar(100)
+  bytes Bytes @db.MediumBlob
+  gymClass GymClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@map("class_images")
+}
+
 model GymClass {
+  trainingWork TrainingWork[]
+  image ClassImage?
   courseSummary CourseSummary?
   courseRatings CourseRating[]
 
@@ -1935,6 +1950,8 @@ model CoachProfile {
   showContact Boolean @default(false) @map("show_contact")
   avatarData Bytes? @map("avatar_data") @db.MediumBlob
   avatarMime String? @map("avatar_mime") @db.VarChar(30)
+  coverData Bytes? @map("cover_data") @db.MediumBlob
+  coverMime String? @map("cover_mime") @db.VarChar(30)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   @@map("coach_profiles")
@@ -2029,6 +2046,7 @@ model CourseRating {
 
 /// Nhận xét riêng từng học viên/buổi, tách điểm danh để lưu ghi chú không tạo kết quả vắng/có mặt.
 model SessionFeedback {
+ result String? @db.VarChar(500)
  version Int @default(1)
  id Int @id @default(autoincrement())
  sessionId Int @map("session_id")
@@ -2044,4 +2062,71 @@ model SessionFeedback {
  @@unique([sessionId, memberId])
  @@index([memberId, updatedAt])
  @@map("session_feedback")
+}
+
+enum WorkKind {
+  PLAN
+  HOMEWORK
+  NOTICE
+}
+
+model TrainingWork {
+  id Int @id @default(autoincrement())
+  authorId Int
+  classId Int
+  kind WorkKind
+  title String @db.VarChar(120)
+  instructions String @db.Text
+  dueAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author User @relation(fields:[authorId],references:[id])
+  gymClass GymClass @relation(fields:[classId],references:[id])
+  recipients TrainingRecipient[]
+  @@index([authorId,classId])
+  @@map("training_work")
+}
+
+model TrainingRecipient {
+  workId Int
+  memberId Int
+  completedAt DateTime?
+  work TrainingWork @relation(fields:[workId],references:[id],onDelete:Cascade)
+  member User @relation(fields:[memberId],references:[id])
+  @@id([workId,memberId])
+  @@index([memberId])
+  @@map("training_recipients")
+}
+
+enum SupportStatus {
+  NEW
+  PROCESSING
+  ESCALATED
+  RESOLVED
+}
+
+model SupportRequest {
+  id Int @id @default(autoincrement())
+  memberId Int
+  category String @db.VarChar(60)
+  subject String @db.VarChar(160)
+  status SupportStatus @default(NEW)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  member User @relation(fields:[memberId],references:[id])
+  history SupportUpdate[]
+  @@index([status,updatedAt])
+  @@map("support_requests")
+}
+
+model SupportUpdate {
+  id Int @id @default(autoincrement())
+  requestId Int
+  actorId Int
+  status SupportStatus
+  note String @db.Text
+  createdAt DateTime @default(now())
+  request SupportRequest @relation(fields:[requestId],references:[id])
+  actor User @relation(fields:[actorId],references:[id])
+  @@map("support_updates")
 }

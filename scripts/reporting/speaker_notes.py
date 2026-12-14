@@ -5,7 +5,7 @@ from demo_story import WORKFLOWS, SPEAKERS, EXCEPTIONS
 from council_data_docs import describe_anchor
 
 INTRO = [
-    'Kính chào thầy cô. Nhóm chúng em gồm Nhanh, Bảo, Khôi và Khải. Đề tài là hệ thống quản lý trung tâm thể thao, với sản phẩm kinh doanh hiện hành là khóa học theo lịch. Vấn đề nhóm giải quyết là nối thông tin khóa, học viên, thanh toán và kết quả học tập thành một quá trình có thể kiểm tra được.',
+    'Kính chào thầy cô. Nhóm chúng em trình bày hệ thống quản lý trung tâm thể thao, với sản phẩm kinh doanh hiện hành là khóa học theo lịch. Vấn đề nhóm giải quyết là nối thông tin khóa, học viên, thanh toán và kết quả học tập thành một quá trình có thể kiểm tra được.',
     'Giải pháp phục vụ bốn vai trò: hội viên, huấn luyện viên, quản lí trung tâm và lễ tân. Trong demo, nhóm dùng cùng hội viên M: M đã học xong C, đang theo học B và đăng ký khóa tiếp theo A. Vì vậy chúng em có thể minh họa cả dữ liệu lịch sử, dữ liệu hiện tại và dữ liệu tương lai mà không thay đổi giờ hệ thống.',
     'Về kiến trúc, giao diện React gọi API Express; API kiểm tra đăng nhập, quyền, đầu vào và nghiệp vụ rồi thao tác MySQL qua Prisma. Chỗ học và thanh toán được kiểm tra tại backend trong transaction. Quyền được đọc từ dữ liệu phân quyền; tên vai trò dùng để mô tả trách nhiệm. Các tác vụ hết hạn và thông báo chạy trong ứng dụng backend.',
     'Nhóm sẽ chạy liền mạch bốn flow: chuẩn bị khóa và hồ sơ; mua khóa, thanh toán và đổi cả khóa; điểm danh và phản hồi; cuối cùng tổng kết, đánh giá và báo cáo. Sau hành trình thành công, mỗi thành viên minh họa một exception. Phần ngân hàng dùng webhook mô phỏng và được thông báo rõ; chúng em vẫn đi qua xử lý thanh toán của API.',
@@ -93,7 +93,7 @@ def build():
     for paths in SOURCES.values():
         for source in paths: assert (DOCS.parent/'core/be/src/modules'/source).is_file(), source
     doc = new_document('Bài thuyết trình và hỏi đáp cho nhóm 4 người', 'Lời nói trực tiếp · WHAT / WHO / HOW / WHY · 4 flow và exception')
-    doc.add_paragraph('Phân công nói đề xuất: Khôi–WF1, Nhanh–WF2, Bảo–WF3, Khải–WF4. Đây là phân công người dẫn; đóng góp mã nguồn vẫn đối chiếu task và Git thực tế. Mỗi người tập cả flow của mình và đầu vào/đầu ra nối với hai flow bên cạnh.')
+    doc.add_paragraph('Phân công nói cho 4 người dẫn; đóng góp mã nguồn vẫn đối chiếu task và Git thực tế. Mỗi người tập cả flow của mình và đầu vào/đầu ra nối với hai flow bên cạnh.')
     describe_anchor(doc)
     doc.add_heading('Cách trả lời hội đồng', 1)
     grid(doc, ['Câu hỏi', 'Cách trả lời'], [

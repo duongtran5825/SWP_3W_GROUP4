@@ -52,8 +52,9 @@ export const refundRequestSchema = {
   body: z.object({ amount: money.optional(), reason }).strict(),
 };
 export const noteSchema = { params, body: z.object({ note }).strict() };
+const syncDate = z.union([z.iso.date(), z.iso.datetime({ offset: true })]).pipe(z.coerce.date());
 export const syncSchema = {
-  body: z.object({ from: z.coerce.date(), to: z.coerce.date() }).strict(),
+  body: z.object({ from: syncDate, to: syncDate }).strict(),
 };
 
 export const refundListSchema = {

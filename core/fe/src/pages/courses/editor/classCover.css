@@ -1,0 +1,30 @@
+.scms-cover-editor {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.scms-cover-editor img,
+.scms-cover-placeholder {
+  display: flex;
+  width: 100%;
+  height: clamp(120px, 14vw, 200px);
+  object-fit: cover;
+  border-radius: var(--scms-control-radius);
+}
+
+.scms-cover-placeholder {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  color: var(--scms-muted);
+  background: var(--scms-surface-soft);
+  border: 1px dashed var(--scms-border);
+}
+
+.scms-cover-placeholder .anticon {
+  font-size: 26px;
+  color: var(--scms-blue);
+}

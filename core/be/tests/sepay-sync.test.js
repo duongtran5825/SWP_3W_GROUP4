@@ -1,148 +1,200 @@
+import { PERMISSIONS } from '@scms/shared';
+import { recipient, receivingSettings, statementEntry, respondWith } from './helpers/sepay.js';
+import supertest from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { extractInvoiceCode } from '../src/modules/payment/sepay-webhook.service.js';
-import { checkCourseTransfer } from '../src/modules/payment/sepay-course-policy.service.js';
-import { matchesSepayAccount } from '../src/modules/payment/sepay-bank.js';
-import { prisma } from '../src/config/db.js';
+import { app } from '../src/app.js';
+import { signAccessToken } from '../src/common/utils/jwt.js';
+import { Enums, prisma } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
-import { syncFromSepay } from '../src/modules/reconciliation/sepay-sync.service.js';
+import { applyTransfer, PAYMENT_OUTCOME } from '../src/modules/payment/payment-apply.service.js';
+import { invalidateRoleCache } from '../src/modules/permission/permission.service.js';
 
-vi.mock('../src/config/env.js', async (original) => {
-  const actual = await original();
+vi.mock('../src/config/env.js', async (importOriginal) => {
+  const original = await importOriginal();
   return {
-    ...actual,
+    ...original,
     env: {
-      ...actual.env,
-      SEPAY_API_TOKEN: 'test-only',
-      SEPAY_BIDV_PARENT_ACCOUNT: '0000000001',
-      SEPAY_API_BASE_URL: new URL('/userapi/', actual.env.SEPAY_API_BASE_URL).href,
+      ...original.env,
+      SEPAY_API_BASE_URL: `${original.env.SEPAY_API_BASE_URL.replace(/\/+$/u, '')}/`,
+      SEPAY_API_TOKEN: 'sync-token-for-test',
+      SEPAY_WEBHOOK_API_KEY: 'webhook-key-for-test',
     },
   };
 });
-
-vi.mock('../src/config/db.js', async (original) => ({
-  ...(await original()),
+vi.mock('../src/constants/index.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    PAYMENT_LIMITS: { ...original.PAYMENT_LIMITS, SYNC_PAGE_LIMIT: 2, SYNC_REQUEST_INTERVAL_MS: 0 },
+  };
+});
+vi.mock('../src/config/db.js', async (importOriginal) => ({
+  ...(await importOriginal()),
   prisma: {
-    systemSetting: { findMany: vi.fn() },
+    $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
     auditLog: { create: vi.fn() },
-    paymentWebhookLog: { findUnique: vi.fn() },
+    invoice: { findUnique: vi.fn() },
+    payment: { findFirst: vi.fn() },
+    paymentWebhookLog: { findUnique: vi.fn(), create: vi.fn() },
+    reconciliationCase: { create: vi.fn() },
+    rolePermission: { findMany: vi.fn() },
+    systemSetting: { findMany: vi.fn(), findUnique: vi.fn() },
+    user: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn() },
   },
 }));
+vi.mock('../src/modules/payment/payment-apply.service.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  applyTransfer: vi.fn(),
+}));
+vi.mock('../src/modules/reconciliation/payment-notify.service.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  sendNotices: vi.fn(),
+}));
 
-const range = { from: new Date('2030-01-01T03:00:00Z'), to: new Date('2030-01-01T04:00:00Z') };
-const sync = () => syncFromSepay(range, { id: 1 });
-const item = {
-  id: '123',
-  account_number: '0000000001',
-  bank_brand_name: 'Vietcombank',
-  transaction_date: '2030-01-01 10:05:00',
-  amount_in: '200000.00',
-  amount_out: '0.00',
-  transaction_content: 'INV000012',
-  reference_number: 'TEST-123',
+const actor = { id: 15, roleId: 2, tokenVersion: 0, status: Enums.UserStatus.ACTIVE };
+const invoice = {
+  id: 10,
+  code: 'INV000010',
+  userId: 25,
+  amount: 200000,
+  channel: Enums.InvoiceChannel.ONLINE,
+  status: Enums.InvoiceStatus.PENDING,
 };
+const range = { from: '2025-04-10T08:00:00+07:00', to: '2025-04-10T08:00:03+07:00' };
+const transfer = statementEntry.bind(null, invoice);
+const fetchSepay = vi.fn();
+const logs = new Map();
+const sync = (body = range) =>
+  supertest(app)
+    .post(`${env.API_PREFIX}/reconciliations/sync`)
+    .set('Authorization', `Bearer ${signAccessToken({ sub: actor.id })}`)
+    .send(body);
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.stubGlobal('fetch', vi.fn());
-  prisma.systemSetting.findMany.mockResolvedValue([
-    { key: 'PAYMENT_BANK_CODE', value: 'VCB' },
-    { key: 'PAYMENT_ACCOUNT_NUMBER', value: item.account_number },
+  vi.stubGlobal('fetch', fetchSepay);
+  logs.clear();
+  invalidateRoleCache();
+  prisma.user.findUnique.mockResolvedValue(actor);
+  prisma.user.findUniqueOrThrow.mockResolvedValue({ status: Enums.UserStatus.ACTIVE });
+  prisma.rolePermission.findMany.mockResolvedValue([
+    { permission: { code: PERMISSIONS.PAYMENT_RECONCILE } },
   ]);
+  prisma.systemSetting.findMany.mockResolvedValue(receivingSettings);
+  prisma.systemSetting.findUnique.mockResolvedValue({ value: 'INV' });
+  prisma.$transaction.mockImplementation((work) => work(prisma));
+  prisma.$queryRaw.mockResolvedValue([{ id: invoice.id }]);
+  prisma.invoice.findUnique.mockResolvedValue(invoice);
+  prisma.paymentWebhookLog.findUnique.mockImplementation(async ({ where }) =>
+    logs.get(where.providerTransactionId),
+  );
+  prisma.paymentWebhookLog.create.mockImplementation(async ({ data }) => {
+    const log = { id: logs.size + 1, ...data };
+    logs.set(data.providerTransactionId, log);
+    return log;
+  });
+  applyTransfer.mockResolvedValue({ outcome: PAYMENT_OUTCOME.PAID, received: invoice.amount });
 });
+
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Đối chiếu SePay', () => {
-  it('khớp BIN và tên ngân hàng mà không bỏ số 0 đầu tài khoản', async () => {
-    const payload = { gateway: 'Vietcombank', accountNumber: item.account_number };
-    expect(await matchesSepayAccount(payload)).toBe(true);
-    expect(await matchesSepayAccount({ ...payload, gateway: '970436' })).toBe(true);
-    expect(await matchesSepayAccount({ ...payload, accountNumber: '1' })).toBe(false);
-  });
-  it('khôi phục tiền tố khi VietQR bỏ dấu gạch và từ chối hai mã khác nhau', () => {
-    const sample = { code: 'GY-M_000012', content: 'FT gym000012' };
-    expect(extractInvoiceCode(sample, 'GY-M_')).toBe(sample.code);
-    expect(extractInvoiceCode({ content: sample.content }, 'GY-M_')).toBe(sample.code);
-    expect(extractInvoiceCode({ ...sample, content: 'GYM000013' }, 'GY-M_')).toBeNull();
-  });
-  it('chặn membership quá hạn ngay trước khi job chạy và từ chối timestamp sai', async () => {
-    const invoice = { kind: 'MEMBERSHIP', createdAt: new Date(0), expiresAt: new Date(1) };
-    const expired = await checkCourseTransfer({}, invoice, {});
-    expect(expired.rejection.reason).toBe('LATE');
-    const invalid = await checkCourseTransfer(
-      {},
-      { ...invoice, expiresAt: new Date('2099-01-01') },
-      { transactionDate: 'bad' },
+describe('S3-01: đồng bộ giao dịch bị lỡ webhook', () => {
+  it('recovers an older incoming transfer beyond the first page and credits it only once', async () => {
+    const incoming = transfer(21, 0);
+    const debits = [22, 23].map((id) =>
+      transfer(id, id - 20, { amount_in: '0.00', amount_out: '5000.00' }),
     );
-    expect(invalid.rejection.reason).toBe('LATE');
-  });
-});
+    const transactions = [...debits.toReversed(), incoming];
+    fetchSepay.mockImplementation(async (url) => {
+      const from = url.searchParams.get('transaction_date_min');
+      const to = url.searchParams.get('transaction_date_max');
+      const matching = transactions.filter(
+        ({ transaction_date: date }) => from <= date && date <= to,
+      );
+      if (url.pathname.endsWith('/count'))
+        return Response.json({ count_transactions: matching.length });
+      return respondWith(matching.slice(0, 2));
+    });
 
-describe('Đồng bộ giao dịch SePay v1', () => {
-  it('BIDV VA: chỉ nhận đúng ngân hàng, tài khoản chính và subAccount', async () => {
-    const va = '96247TESTVA';
-    prisma.systemSetting.findMany.mockResolvedValue([
-      { key: 'PAYMENT_BANK_CODE', value: 'BIDV' },
-      { key: 'PAYMENT_ACCOUNT_NUMBER', value: va },
-    ]);
-    const payload = { gateway: 'BIDV', accountNumber: item.account_number, subAccount: va };
-    expect(await matchesSepayAccount(payload)).toBe(true);
-    for (const change of [
-      { accountNumber: '999999' },
-      { subAccount: '' },
-      { subAccount: '96247OTHER' },
-      { gateway: 'ACB' },
-    ]) {
-      expect(await matchesSepayAccount({ ...payload, ...change })).toBe(false);
-    }
-    const row = { ...item, bank_brand_name: 'BIDV', sub_account: va };
-    fetch.mockResolvedValue(
-      Response.json({
-        status: 200,
-        transactions: [row, { ...row, id: '999', sub_account: '96247OTHER' }],
-      }),
-    );
-    prisma.paymentWebhookLog.findUnique.mockResolvedValue({ id: 42 });
-    expect(await sync()).toEqual({ fetched: 1, processed: { DUPLICATE: 1 } });
-    expect(fetch.mock.calls[0][0].searchParams.get('account_number')).toBe(item.account_number);
-    expect(prisma.paymentWebhookLog.findUnique).toHaveBeenCalledExactlyOnceWith({
-      where: { providerTransactionId: item.id },
-    });
-  });
-  it('lọc theo tài khoản và giờ Việt Nam, dùng ID chung với webhook', async () => {
-    fetch.mockResolvedValue(
-      Response.json({
-        status: 200,
-        error: null,
-        messages: { success: true },
-        transactions: [item, { ...item, id: '456', amount_in: '0.00', amount_out: '1.00' }],
-      }),
-    );
-    prisma.paymentWebhookLog.findUnique.mockResolvedValue({ id: 10 });
-    expect(await sync()).toEqual({ fetched: 2, processed: { DUPLICATE: 1 } });
-    const [url, options] = fetch.mock.calls[0];
-    expect(url.pathname).toBe('/userapi/transactions/list');
-    expect(url.searchParams.get('account_number')).toBe(item.account_number);
-    expect(url.searchParams.get('transaction_date_min')).toBe('2030-01-01 10:00:00');
-    expect(url.searchParams.get('transaction_date_max')).toBe('2030-01-01 11:00:00');
+    const response = await sync();
+    expect(response.body.data).toEqual({ fetched: 3, processed: { PROCESSED: 1 } });
+    const [[url, options]] = fetchSepay.mock.calls;
+    expect(url.href.split('?')[0]).toBe(`${env.SEPAY_API_BASE_URL}transactions/list`);
+    expect(url.searchParams.get('account_number')).toBe(recipient.accountNumber);
+    expect(url.searchParams.get('transaction_date_min')).toBe('2025-04-10 08:00:00');
+    expect(url.searchParams.get('transaction_date_max')).toBe('2025-04-10 08:00:03');
     expect(options.headers.Authorization).toBe(`Bearer ${env.SEPAY_API_TOKEN}`);
-    expect(prisma.paymentWebhookLog.findUnique).toHaveBeenCalledExactlyOnceWith({
-      where: { providerTransactionId: item.id },
+    expect(applyTransfer).toHaveBeenCalledWith(
+      prisma,
+      invoice,
+      expect.objectContaining({ amount: 200000, reference: 'BANK-21' }),
+    );
+
+    expect((await sync()).body.data).toEqual({ fetched: 3, processed: { DUPLICATE: 1 } });
+    const webhook = await supertest(app)
+      .post(`${env.API_PREFIX}/payments/sepay/webhook`)
+      .set('Authorization', `Apikey ${env.SEPAY_WEBHOOK_API_KEY}`)
+      .send({ id: 21, ...recipient, transferType: 'in', transferAmount: 200000 });
+    expect(webhook.body.data).toEqual({ status: 'DUPLICATE' });
+    expect(applyTransfer).toHaveBeenCalledOnce();
+    expect([...logs.keys()]).toEqual(['21']);
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: actor.id,
+        meta: expect.objectContaining({
+          action: 'SEPAY_SYNC',
+          fetched: 3,
+          processed: { PROCESSED: 1 },
+        }),
+      }),
     });
   });
-  it.each([
-    null,
-    { status: 200, error: 'invalid', transactions: [] },
-    { status: 200, transactions: [{ ...item, id: null }] },
-    { status: 200, transactions: [{ ...item, amount_in: '200000.50' }] },
-  ])('không báo thành công khi HTTP 200 nhưng dữ liệu lỗi %o', async (body) => {
-    fetch.mockResolvedValue(body ? Response.json(body) : new Response(''));
-    await expect(sync()).rejects.toMatchObject({ statusCode: 422 });
-    expect(prisma.auditLog.create).not.toHaveBeenCalled();
-    expect(prisma.paymentWebhookLog.findUnique).not.toHaveBeenCalled();
+
+  it('rejects missing permissions and invalid date ranges before contacting SePay', async () => {
+    prisma.rolePermission.findMany.mockResolvedValueOnce([]);
+    expect((await sync()).status).toBe(403);
+    invalidateRoleCache();
+    expect((await sync({ ...range, from: null })).status).toBe(400);
+    expect((await sync({ from: range.to, to: range.from })).status).toBe(400);
+    expect(fetchSepay).not.toHaveBeenCalled();
   });
-  it('không yêu cầu toàn bộ giao dịch nếu thiếu tài khoản', async () => {
-    prisma.systemSetting.findMany.mockResolvedValue([]);
-    await expect(sync()).rejects.toMatchObject({ statusCode: 503 });
-    expect(fetch).not.toHaveBeenCalled();
+
+  it.each([
+    ['a provider error', { status: 401, error: 'Invalid token' }],
+    [
+      'a different bank account',
+      { transactions: [transfer(21, 1, { account_number: '987654321' })] },
+    ],
+  ])('rejects %s without recording a successful sync', async (_scenario, body) => {
+    fetchSepay.mockResolvedValue(Response.json(body));
+    expect((await sync()).status).toBe(422);
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
+    expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
+  });
+
+  it('reports an incomplete response when one bank timestamp exceeds the provider limit', async () => {
+    fetchSepay
+      .mockResolvedValueOnce(respondWith([transfer(21, 0), transfer(22, 0)]))
+      .mockResolvedValueOnce(Response.json({ count_transactions: 3 }));
+    expect((await sync({ ...range, to: '2025-04-10T08:00:00.900+07:00' })).status).toBe(422);
+    expect(fetchSepay.mock.calls[1][0].pathname).toMatch(/\/transactions\/count$/u);
+    expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
+  });
+
+  it('opens a reconciliation case for funds received at or after the course payment deadline', async () => {
+    prisma.invoice.findUnique.mockResolvedValue({
+      ...invoice,
+      kind: Enums.InvoiceKind.COURSE,
+      createdAt: new Date('2025-04-10T07:50:00+07:00'),
+      expiresAt: new Date('2025-04-10T08:00:01+07:00'),
+    });
+    prisma.reconciliationCase.create.mockImplementation(async ({ data }) => ({ id: 1, ...data }));
+    fetchSepay.mockResolvedValue(respondWith([transfer(21, 1)]));
+    expect((await sync()).body.data.processed).toEqual({ NEEDS_REVIEW: 1 });
+    expect(prisma.reconciliationCase.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ reason: Enums.ReconciliationReason.LATE }),
+    });
+    expect(applyTransfer).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,6 @@
 # Sports Center Management System
 
-SWP391 FA26 BLOCK 3 WEEKS · Đề tài 4 · Nhóm Dương, Đăng Bảo, Khôi, Kiệt, Thái Bảo.
+SWP391 FA26 BLOCK 3 WEEKS · Đề tài 4 · Sports Center Management System.
 
 Hệ thống quản lý trung tâm thể thao kinh doanh **khóa học theo lịch buổi**, phục vụ **Hội viên, Huấn luyện viên, Quản lí trung tâm và Lễ tân**. Phạm vi gồm tài khoản/hội viên, tài nguyên và lịch học, đăng ký/giữ chỗ, thanh toán SePay hoặc tiền mặt, đối soát/hoàn tiền, điểm danh/nhận xét, hồ sơ, tổng kết/đánh giá và báo cáo.
 

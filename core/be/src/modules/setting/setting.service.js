@@ -45,11 +45,8 @@ export async function getSepayReceivingAccount() {
   return Object.fromEntries(
     Object.entries(SEPAY_ACCOUNT_FIELDS).map(([field, key]) => {
       const definition = DEFINITIONS.get(key);
-      const value = (values.get(key) ?? definition.defaultValue).trim();
-      return [
-        field,
-        getSettingValidationError(definition, value) ? definition.defaultValue : value,
-      ];
+      const value = (values.get(key) ?? '').trim();
+      return [field, getSettingValidationError(definition, value) ? '' : value];
     }),
   );
 }
@@ -60,7 +57,7 @@ const settingDefaults = ({ key, type, label, description, group, defaultValue })
   label,
   description,
   group,
-  value: defaultValue,
+  value: SEPAY_ACCOUNT_KEYS.includes(key) ? '' : defaultValue,
 });
 
 /** Giữ metadata ba trường SePay trên màn cấu hình kể cả khi DB chưa có bản ghi đã seed. */
@@ -108,7 +105,7 @@ export async function updateMany(items, actor) {
     const current = new Map(existing.map(({ key, value }) => [key, value]));
     const before = keys.map((key) => ({
       key,
-      value: current.get(key) ?? DEFINITIONS.get(key).defaultValue,
+      value: current.get(key) ?? settingDefaults(DEFINITIONS.get(key)).value,
     }));
     const result = [];
     for (const { key, value } of items) {

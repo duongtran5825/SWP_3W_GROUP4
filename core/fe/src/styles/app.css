@@ -68,7 +68,7 @@ a {
   color: white;
   background: var(--scms-action);
   border-radius: 12px;
-  box-shadow: 0 5px 14px rgb(37 99 235 / 24%);
+  box-shadow: none;
 }
 .scms-brand__name {
   color: var(--scms-blue);
@@ -139,7 +139,7 @@ a {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--scms-blue);
-  font-size: 11px;
+  font-size: 13px;
 }
 .scms-account__avatar {
   color: white;
@@ -194,7 +194,7 @@ a {
 }
 .ant-btn.ant-btn-primary:not(:disabled) {
   background: var(--scms-action) !important;
-  box-shadow: 0 8px 18px rgb(37 99 235 / 17%);
+  box-shadow: none;
 }
 .ant-btn.ant-btn-primary:not(:disabled):hover {
   transform: translateY(-1px);
@@ -231,9 +231,7 @@ a {
   overflow: hidden;
   padding: clamp(32px, 5vw, 72px);
   color: white;
-  background:
-    radial-gradient(ellipse at 85% 86%, rgb(79 70 229 / 34%), transparent 42%),
-    linear-gradient(145deg, #102654, #0f172a 72%);
+  background: linear-gradient(145deg, #102654, #0f172a 72%);
 }
 .scms-auth-brand__top {
   display: grid;
@@ -255,7 +253,7 @@ a {
 .scms-auth-brand__caption {
   color: var(--scms-brand-muted);
   font-family: 'JetBrains Mono', Consolas, monospace;
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 0.13em;
 }
 .scms-auth-quote {
@@ -265,12 +263,6 @@ a {
   background: rgb(255 255 255 / 7%);
   border: 1px solid rgb(203 213 225 / 16%);
   border-radius: 24px;
-}
-.scms-auth-quote__eyebrow {
-  color: var(--scms-brand-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
 }
 .scms-auth-quote .ant-typography {
   color: white;
@@ -300,7 +292,7 @@ a {
 .scms-auth-brand__copyright {
   margin-top: 14px;
   color: var(--scms-brand-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .scms-auth-form-panel {
   display: flex;
@@ -361,7 +353,7 @@ a {
 }
 .scms-dashboard-membership__label {
   color: var(--scms-blue) !important;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -643,8 +635,7 @@ body {
   background: var(--scms-canvas);
 }
 .scms-app-shell {
-  background:
-    radial-gradient(ellipse at 82% 5%, var(--scms-soft-blue) 0, transparent 30%), var(--scms-canvas);
+  background: var(--scms-canvas);
 }
 .scms-app-content {
   padding-top: clamp(30px, 4vw, 54px);
@@ -695,18 +686,17 @@ body {
 }
 
 .scms-page-header {
-  margin-bottom: 30px !important;
+  margin-bottom: var(--scms-page-heading-space, 30px) !important;
 }
 .scms-page-header__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
-.scms-page-header__eyebrow,
-.scms-dashboard-hero__eyebrow {
+.scms-page-header__eyebrow {
   margin-bottom: 9px;
   color: #5272ad;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.17em;
 }
@@ -726,45 +716,12 @@ body {
 }
 
 .scms-dashboard-hero {
-  position: relative;
   display: flex;
-  min-height: 300px;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  overflow: hidden;
-  margin-bottom: 28px;
-  padding: clamp(28px, 5vw, 58px);
-  color: white;
-  background:
-    radial-gradient(circle at 76% 50%, rgb(96 165 250 / 35%), transparent 29%),
-    linear-gradient(120deg, #101a30 6%, #172b52 65%, var(--scms-action) 120%);
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 30px;
-  box-shadow: 0 28px 70px -48px #0c1d46;
-}
-.scms-dashboard-hero::before,
-.scms-dashboard-hero::after {
-  position: absolute;
-  width: 350px;
-  height: 350px;
-  border: 1px solid rgb(191 219 254 / 12%);
-  border-radius: 50%;
-  content: '';
-  pointer-events: none;
-}
-.scms-dashboard-hero::before {
-  top: -205px;
-  right: 9%;
-  box-shadow:
-    0 0 0 34px rgb(191 219 254 / 4%),
-    0 0 0 70px rgb(191 219 254 / 3%);
-}
-.scms-dashboard-hero::after {
-  right: 16%;
-  bottom: -298px;
-  width: 420px;
-  height: 420px;
+  color: var(--scms-brand-text);
+  background: var(--scms-brand-navy);
 }
 .scms-dashboard-hero__copy,
 .scms-dashboard-hero__identity {
@@ -774,9 +731,7 @@ body {
 .scms-dashboard-hero__copy {
   max-width: 660px;
 }
-.scms-dashboard-hero__eyebrow {
-  color: var(--scms-brand-muted);
-}
+
 .scms-dashboard-hero__copy h1.ant-typography {
   margin: 0 0 12px;
   color: white;
@@ -827,7 +782,7 @@ body {
 .scms-dashboard-hero__identity-label {
   margin-top: 7px;
   color: var(--scms-brand-muted);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.15em;
 }
@@ -867,7 +822,7 @@ body {
   background: white;
   border: 1px solid var(--scms-border);
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.11em;
 }
@@ -876,9 +831,7 @@ body {
   position: relative;
   min-height: 100%;
   border: 0;
-  background:
-    radial-gradient(circle at 95% 10%, rgb(96 165 250 / 28%), transparent 36%),
-    linear-gradient(145deg, #111b31, #1c3f82);
+  background: linear-gradient(145deg, #111b31, #1c3f82);
   box-shadow: 0 22px 45px -36px #153d83;
 }
 .scms-dashboard-membership--active::after {
@@ -1043,7 +996,7 @@ body {
 .scms-data-table .ant-table-thead > tr > th {
   padding: 14px 17px;
   border-bottom: 1px solid var(--scms-border-soft);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -1069,7 +1022,7 @@ body {
 }
 .scms-member-identity__id {
   color: var(--scms-subtle);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .scms-profile-card .ant-card-body {
@@ -1107,7 +1060,7 @@ body {
   overflow-wrap: anywhere;
 }
 .scms-profile-card__details .ant-typography-secondary {
-  font-size: 11px;
+  font-size: 13px;
 }
 .scms-profile-membership {
   margin-top: 18px;

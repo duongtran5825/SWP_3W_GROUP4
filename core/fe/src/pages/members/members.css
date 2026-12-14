@@ -12,7 +12,7 @@
   background: var(--scms-canvas) !important;
   color: var(--scms-muted);
   font-weight: 600;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   padding: 14px 18px;
 }
@@ -91,4 +91,17 @@
     flex: none;
     width: 100%;
   }
+}
+
+.scms-profile-course-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--scms-border-soft);
+}
+
+.scms-profile-course-item:last-child {
+  border-bottom: 0;
 }

@@ -1,3 +1,4 @@
+import { DashboardTasks } from '../operations/DashboardTasks';
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { Card, Typography } from 'antd';
 import { Link } from 'react-router';
@@ -22,13 +23,11 @@ export default function DashboardPage() {
     <div className="scms-dashboard-experience">
       <DashboardHero user={user} primary={shortcuts[0]} today={overview.today} />
       <DashboardWidgets />
+      <DashboardTasks />
       <DashboardOverview overview={overview} />
       <div className="scms-section-heading">
         <span>
-          <Typography.Title level={3}>Truy cập nhanh</Typography.Title>
-          <Typography.Text type="secondary">
-            Chọn công việc bạn muốn tiếp tục hôm nay.
-          </Typography.Text>
+          <Typography.Title level={2}>Truy cập nhanh</Typography.Title>
         </span>
       </div>
       <div className="scms-dashboard-shortcuts">

@@ -1,88 +1,30 @@
-import { ArrowLeftOutlined, ClockCircleOutlined, DollarOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, DollarOutlined } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Descriptions, Empty, Flex, Typography } from 'antd';
+import { Alert, Button, Empty } from 'antd';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
+import { PageHeader } from '@/components/common/PageHeader';
 import { PageLoading } from '@/components/common/PageLoading';
-import {
-  INVOICE_CHANNEL,
-  INVOICE_CHANNEL_LABELS,
-  INVOICE_STATUS,
-  QUERY_KEYS,
-  ROUTES,
-} from '@/constants';
+import { INVOICE_CHANNEL, INVOICE_STATUS, QUERY_KEYS, ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { getInvoice } from '@/services/payment.service';
-import { formatCurrency, formatDateTime } from '@/utils/format';
 import { canCollectCash } from '@/utils/invoice';
 import { InvoiceCashModal } from './InvoiceCashModal';
-import { canIssueReceipt, invoiceDeadline, invoiceLabel } from './invoiceDetails';
+import { canIssueReceipt } from './invoiceDetails';
 import InvoiceEnrollment from './InvoiceEnrollment';
 import InvoicePaymentHistory from './InvoicePaymentHistory';
 import InvoicePaymentInfo from './InvoicePaymentInfo';
 import InvoiceReceiptActions from './InvoiceReceiptActions';
 import InvoiceStatusTag from './InvoiceStatusTag';
+import { InvoiceSummaryCard } from './InvoiceSummaryCard';
 import { InvoiceTransferClaim } from './InvoiceTransferClaim';
 import './invoices.css';
 
 const REFRESH_INTERVAL_MS = 5000;
 const canRefresh = (invoice) =>
   invoice?.status === INVOICE_STATUS.PENDING && invoice.channel === INVOICE_CHANNEL.ONLINE;
-
-function InvoiceSummary({ invoice }) {
-  return (
-    <Card title="Thông tin hóa đơn">
-      <Descriptions
-        column={1}
-        items={[
-          { key: 'member', label: 'Hội viên', children: invoice.user?.fullName ?? '—' },
-          { key: 'item', label: 'Khóa học / Giao dịch', children: invoiceLabel(invoice) },
-          {
-            key: 'channel',
-            label: 'Kênh thanh toán',
-            children: INVOICE_CHANNEL_LABELS[invoice.channel] ?? invoice.channel,
-          },
-          {
-            key: 'createdAt',
-            label: 'Ngày tạo',
-            children: formatDateTime(invoice.createdAt) || '—',
-          },
-          {
-            key: 'paidAt',
-            label: 'Ngày thanh toán',
-            children: formatDateTime(invoice.paidAt) || '—',
-          },
-        ]}
-      />
-    </Card>
-  );
-}
-
-function InvoiceAmount({ invoice }) {
-  const deadline = formatDateTime(invoiceDeadline(invoice));
-  return (
-    <Card className="scms-invoice-amount">
-      <Flex vertical gap="small">
-        <Typography.Text type="secondary">Tổng tiền hóa đơn</Typography.Text>
-        <Typography.Text className="scms-invoice-amount__total" strong>
-          {formatCurrency(invoice.amount, invoice.currency)}
-        </Typography.Text>
-        {deadline && (
-          <div className="scms-invoice-amount__deadline">
-            <ClockCircleOutlined aria-hidden />
-            <div>
-              <Typography.Text type="secondary">Hạn thanh toán</Typography.Text>
-              <br />
-              <Typography.Text strong>{deadline}</Typography.Text>
-            </div>
-          </div>
-        )}
-      </Flex>
-    </Card>
-  );
-}
 
 function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
   const { can } = usePermission();
@@ -92,15 +34,11 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
   });
   return (
     <>
-      <header className="scms-page-header">
-        <Flex justify="space-between" align="center" gap="middle" wrap>
-          <Flex vertical gap="small">
-            <Typography.Title level={2}>Hóa đơn {invoice.code}</Typography.Title>
-            <div>
-              <InvoiceStatusTag status={invoice.status} />
-            </div>
-          </Flex>
-          <Flex gap="small" wrap>
+      <PageHeader
+        title={`Hóa đơn ${invoice.code}`}
+        subtitle={<InvoiceStatusTag status={invoice.status} />}
+        extra={
+          <>
             <InvoiceTransferClaim invoice={invoice} viewerId={viewerId} />
             {showCash && (
               <Button type="primary" icon={<DollarOutlined />} onClick={onCollectCash}>
@@ -110,9 +48,9 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
             {canIssueReceipt({ invoice, viewerId, can }) && (
               <InvoiceReceiptActions key={invoice.id} invoice={invoice} viewerId={viewerId} />
             )}
-          </Flex>
-        </Flex>
-      </header>
+          </>
+        }
+      />
       {cashCollected && invoice.status === INVOICE_STATUS.PAID && (
         <Alert
           type="success"
@@ -123,12 +61,13 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
       )}
       <div className="scms-invoice-summary">
         <div className="scms-invoice-summary__payment">
-          <InvoiceAmount invoice={invoice} />
-          <InvoiceEnrollment invoice={invoice} viewerId={viewerId} />
+          <InvoiceSummaryCard invoice={invoice} />
         </div>
-        <InvoiceSummary invoice={invoice} />
+        <InvoiceEnrollment invoice={invoice} viewerId={viewerId} />
       </div>
-      {invoice.userId === viewerId && <InvoicePaymentInfo key={invoice.id} invoice={invoice} />}
+      {invoice.status === INVOICE_STATUS.PENDING && invoice.channel === INVOICE_CHANNEL.ONLINE && (
+        <InvoicePaymentInfo key={invoice.id} invoice={invoice} />
+      )}
       <InvoicePaymentHistory payments={invoice.payments ?? []} currency={invoice.currency} />
     </>
   );
@@ -172,6 +111,7 @@ export default function InvoiceDetailPage() {
     queryKey: [...QUERY_KEYS.INVOICES, 'detail', user?.id, id],
     queryFn: ({ signal }) => getInvoice(id, signal),
     enabled: validId,
+    refetchOnMount: 'always',
     refetchInterval: ({ state }) => (canRefresh(state.data?.data) ? REFRESH_INTERVAL_MS : false),
   });
 

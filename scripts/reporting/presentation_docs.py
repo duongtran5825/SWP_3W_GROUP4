@@ -34,11 +34,11 @@ def slides():
         return shape
     titles=['Hệ thống quản lý trung tâm thể thao','Bối cảnh và vấn đề','Giải pháp và bốn vai trò','Công nghệ và kiến trúc','Một hành trình demo · 4 workflow']
     notes=[
-        '00–00:30 phút · Người 1 (Khôi). Giới thiệu nhóm Nhanh, Bảo, Khôi, Khải và phạm vi bán khóa học; gọi đúng bốn vai trò của đề tài.',
-        '00:30–01 phút · Người 1 (Khôi). Trình bày bối cảnh và nhu cầu liên kết lịch, đăng ký, học tập và báo cáo trong một hành trình hội viên.',
-        '01–02 phút · Người 2 (Nhanh). Giới thiệu trách nhiệm bốn vai trò. Dẫn trước câu chuyện một hội viên M với khóa C đã học, B đang học và A sắp đăng ký cùng lộ trình.',
-        '02–03 phút · Người 3 (Bảo). Giới thiệu frontend, backend và database; nghiệp vụ được kiểm tra tại API. Phần thanh toán trong demo chỉ hiển thị tạo mã/QR đến thành công, do công cụ mô phỏng đã chuẩn bị xử lý ở hậu trường.',
-        '03–04 phút · Người 4 (Khải) dẫn vào 4 workflow. 04–07 WF1; 07–12 WF2; 12–16 WF3; 16–21 WF4. Happy path chạy liền mạch, cùng memberId M. A là khóa sắp học, B đang học và C đã kết thúc được chuẩn bị trước; nói rõ mốc thời gian khi đổi khóa. SePay chỉ tạo mã/QR rồi hiển thị PAID và BOOKED; người hỗ trợ mô phỏng đúng tổng tiền ở hậu trường. 21–27 phút: mỗi người một exception theo business rule. 27–30 phút đối chiếu/hỏi đáp. WF2 chuyển cả A sang A2; giữ mã hóa đơn I để báo cáo.',
+        '00–00:30 phút · Người 1. Giới thiệu nhóm và phạm vi bán khóa học; gọi đúng bốn vai trò của đề tài.',
+        '00:30–01 phút · Người 1. Trình bày bối cảnh và nhu cầu liên kết lịch, đăng ký, học tập và báo cáo trong một hành trình hội viên.',
+        '01–02 phút · Người 2. Giới thiệu trách nhiệm bốn vai trò. Dẫn trước câu chuyện một hội viên M với khóa C đã học, B đang học và A sắp đăng ký cùng lộ trình.',
+        '02–03 phút · Người 3. Giới thiệu frontend, backend và database; nghiệp vụ được kiểm tra tại API. Phần thanh toán trong demo chỉ hiển thị tạo mã/QR đến thành công, do công cụ mô phỏng đã chuẩn bị xử lý ở hậu trường.',
+        '03–04 phút · Người 4 dẫn vào 4 workflow. 04–07 WF1; 07–12 WF2; 12–16 WF3; 16–21 WF4. Happy path chạy liền mạch, cùng memberId M. A là khóa sắp học, B đang học và C đã kết thúc được chuẩn bị trước; nói rõ mốc thời gian khi đổi khóa. SePay chỉ tạo mã/QR rồi hiển thị PAID và BOOKED; người hỗ trợ mô phỏng đúng tổng tiền ở hậu trường. 21–27 phút: mỗi người một exception theo business rule. 27–30 phút đối chiếu/hỏi đáp. WF2 chuyển cả A sang A2; giữ mã hóa đơn I để báo cáo.',
     ]
     ss=[]
     for i,title in enumerate(titles):
@@ -48,7 +48,7 @@ def slides():
         text(s,12.1,6.95,.5,.3,str(i+1),11)
         s.notes_slide.notes_text_frame.text=notes[i]
     text(ss[0],.7,2,11,1.5,'Quản lý khóa học, lịch học, thanh toán và kết quả học tập',28)
-    text(ss[0],.7,4.3,11,1,'Nhóm: Nhanh · Bảo · Khôi · Khải\nBáo cáo cuối kỳ · '+DATE,22)
+    text(ss[0],.7,4.3,11,1,'Báo cáo cuối kỳ · '+DATE,22)
     for i,(title,body) in enumerate([('Lịch và số chỗ','Nhiều khóa, phòng và huấn luyện viên.\nCần kiểm tra trùng lịch và giới hạn đăng ký.'),('Thanh toán và đăng ký','Tiền về thiếu, thừa, sai mã hoặc muộn.\nCần xác định khi nào hội viên có quyền học.'),('Theo dõi và báo cáo','Điểm danh, nhận xét, hủy/hoàn và kết quả.\nCần dữ liệu đúng người và giữ lịch sử.')]):
         y=1.9+i*1.45;text(ss[1],.8,y,11,.45,title,23,True);text(ss[1],.8,y+.45,11,.9,body,18,color='334454')
     for i,r in enumerate(ROLES):

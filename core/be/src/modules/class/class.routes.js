@@ -4,6 +4,7 @@ import { authenticate } from '../../common/middlewares/auth.middleware.js';
 import { authorize } from '../../common/middlewares/authorize.middleware.js';
 import { validate } from '../../common/middlewares/validate.middleware.js';
 import * as controller from './class.controller.js';
+import { serveClassImage } from './class-image.js';
 import * as booking from './class-enrollment.controller.js';
 import { enrollForMemberSchema, cancelForMemberSchema } from './class-enrollment.validation.js';
 import {
@@ -14,6 +15,7 @@ import {
   updateClassSchema,
 } from './class.validation.js';
 const router = Router();
+router.get('/images/:filename', serveClassImage);
 router.use(authenticate);
 router.get('/filters', authorize(P.CLASS_READ, P.CLASS_READ_ALL), controller.filters);
 router.post(
@@ -59,7 +61,7 @@ router.get(
 );
 router.get(
   '/:id',
-  authorize(P.CLASS_READ, P.CLASS_READ_ALL),
+  authorize(P.CLASS_READ, P.CLASS_READ_ALL, P.SCHEDULE_VIEW_TEACHING, P.SCHEDULE_VIEW_OWN),
   validate(classDetailSchema),
   controller.getById,
 );

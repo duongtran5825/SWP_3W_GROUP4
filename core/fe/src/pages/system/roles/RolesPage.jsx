@@ -1,7 +1,7 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Table } from 'antd';
+import { App, Button, Card, Table } from 'antd';
 import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PermissionGate } from '@/components/common/PermissionGate';
@@ -69,14 +69,17 @@ export default function RolesPage() {
           </PermissionGate>
         }
       />
-      <Table
-        rowKey="id"
-        columns={columns}
-        dataSource={rolesQuery.data?.data ?? []}
-        loading={rolesQuery.isPending}
-        pagination={false}
-        scroll={{ x: true }}
-      />
+      <Card className="scms-data-card">
+        <Table
+          className="scms-data-table"
+          rowKey="id"
+          columns={columns}
+          dataSource={rolesQuery.data?.data ?? []}
+          loading={rolesQuery.isPending}
+          pagination={false}
+          scroll={{ x: true }}
+        />
+      </Card>
       <RoleFormModal
         open={modal.open}
         role={modal.role}

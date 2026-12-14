@@ -4,10 +4,16 @@ import 'antd/dist/reset.css';
 import './styles/app.css';
 import './styles/home.css';
 import './styles/polish.css';
-import './styles/sprint3.css';
+import './styles/advancedFeatures.css';
 import './styles/themeExperience.css';
 import './styles/workspaceLayout.css';
-import './styles/sprintWorkspace.css';
+import './styles/workspaceGrid.css';
+import './styles/controlExperience.css';
+import './styles/dashboardExperience.css';
+import './styles/desktopExperience.css';
+import './styles/enterpriseExperience.css';
+import './styles/enterpriseWorkspace.css';
+import './styles/enterpriseResponsive.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(

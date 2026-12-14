@@ -1,7 +1,7 @@
 import { populateCompletedCourse } from './mapped-summaries.js';
 import { Enums } from '../../../src/config/db.js';
 import { TIME } from '../../../src/constants/index.js';
-import { seedSprint4Catalog } from '../sprint4/catalog.demo.js';
+import { seedSprint4Catalog } from '../completion/catalog.demo.js';
 import { DATASET, courseTemplates, lessonAt } from './dataset-config.js';
 import { createMappedPurchase } from './mapped-purchases.js';
 const TOPICS = [

@@ -43,9 +43,9 @@ export const PAYMENT_SETTINGS = [
   {
     key: 'PAYMENT_BANK_CODE',
     type: SETTING_TYPES.STRING,
-    defaultValue: '',
+    defaultValue: 'MBBank',
     label: 'Ngân hàng nhận tiền (online)',
-    description: 'Mã/tên ngân hàng dùng tạo QR, ví dụ ACB. Để trống = chưa mở thanh toán online',
+    description: 'Mã/tên ngân hàng dùng tạo QR, ví dụ MBBank, ACB, Vietcombank',
     format: 'bankCode',
     maxLength: 20,
     group: SETTING_GROUPS.PAYMENT,
@@ -53,7 +53,7 @@ export const PAYMENT_SETTINGS = [
   {
     key: 'PAYMENT_ACCOUNT_NUMBER',
     type: SETTING_TYPES.STRING,
-    defaultValue: '',
+    defaultValue: '0909111123',
     label: 'Số tài khoản nhận tiền (online)',
     description: 'Phải trùng tài khoản đã liên kết trong SePay (Test mode hoặc Live)',
     format: 'bankAccountNumber',
@@ -63,7 +63,7 @@ export const PAYMENT_SETTINGS = [
   {
     key: 'PAYMENT_ACCOUNT_NAME',
     type: SETTING_TYPES.STRING,
-    defaultValue: '',
+    defaultValue: 'SPORTS CENTER',
     label: 'Tên chủ tài khoản nhận tiền',
     description: 'Hiển thị cho hội viên khi chuyển khoản',
     maxLength: 100,

@@ -25,9 +25,9 @@ export const calculateAttendance = (sessions, rows, enrolledAt) => {
 };
 
 /** Chuyên cần luôn tính từ server; snapshot chỉ chốt khi công bố. */
-export const loadAttendance = async (db, summary) => {
+export const loadAttendance = async (db, summary, now = new Date()) => {
   const [sessions, rows, enrollments] = await Promise.all([
-    db.classSession.findMany({ where: { classId: summary.classId, endAt: { lte: new Date() } } }),
+    db.classSession.findMany({ where: { classId: summary.classId, endAt: { lte: now } } }),
     db.attendance.findMany({ where: { session: { classId: summary.classId } } }),
     db.classEnrollment.findMany({ where: { classId: summary.classId } }),
   ]);

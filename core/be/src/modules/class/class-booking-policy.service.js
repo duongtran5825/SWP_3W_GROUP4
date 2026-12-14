@@ -1,6 +1,7 @@
 import { SETTING_KEYS } from '@scms/shared';
 import { Enums, prisma } from '../../config/db.js';
 import { TIME } from '../../constants/index.js';
+import { computeNoShowBlock } from '../attendance/no-show.service.js';
 import * as settingService from '../setting/setting.service.js';
 import { extraEnrollmentReason, heldSeats } from './class-member-eligibility.service.js';
 import { findMemberScheduleConflict } from './class-member-conflicts.service.js';
@@ -76,8 +77,7 @@ const courseActions = (item, enrollment, policy) => {
   };
 };
 
-/** Đánh giá dùng chung cho DTO và phép ghi trong transaction. */
-export const getClassActions = async (db, item, memberId, now = new Date()) => {
+const evaluateClassActions = async (db, item, memberId, { now, recheckNoShow }) => {
   const sessions = item.sessions.filter(
     (s) => s.status === Enums.SessionStatus.SCHEDULED && s.startAt > now,
   );
@@ -87,7 +87,10 @@ export const getClassActions = async (db, item, memberId, now = new Date()) => {
     enrollment?.exceptionUntil && firstConflict
       ? new Date(Math.min(enrollment.exceptionUntil.getTime(), firstConflict.startAt.getTime()))
       : null;
-  const extraReason = await extraEnrollmentReason(db, memberId, sessions, now);
+  const cachedBlock = member?.bookingBlockedUntil ?? null;
+  const bookingBlockedUntil =
+    recheckNoShow && !(cachedBlock > now) ? await computeNoShowBlock(db, member, now) : cachedBlock;
+  const extraReason = extraEnrollmentReason(bookingBlockedUntil, now);
   const held = await heldSeats(db, item.id, now, memberId);
   const enrollReason =
     extraReason ??
@@ -103,7 +106,7 @@ export const getClassActions = async (db, item, memberId, now = new Date()) => {
     );
   const policy = cancellationPolicy({ enrollment, sessions, hours, exceptionUntil }, now);
   return {
-    bookingBlockedUntil: member?.bookingBlockedUntil ?? null,
+    bookingBlockedUntil,
     scheduleConflict: firstConflict,
     enrollment,
     canEnroll: !enrollReason,
@@ -112,6 +115,14 @@ export const getClassActions = async (db, item, memberId, now = new Date()) => {
     ...courseActions(item, enrollment, policy),
   };
 };
+
+/** Dùng trạng thái đã lưu để hiển thị và kiểm tra hủy đăng ký. */
+export const getClassActions = (db, item, memberId, now = new Date()) =>
+  evaluateClassActions(db, item, memberId, { now, recheckNoShow: false });
+
+/** Đánh giá cả buổi vừa kết thúc trước khi cho đặt chỗ hoặc vào hàng chờ. */
+export const getBookingActions = (db, item, memberId, now = new Date()) =>
+  evaluateClassActions(db, item, memberId, { now, recheckNoShow: true });
 
 /** Projection de permission/điều kiện hiện tại, FE không tự tính hạn huỷ. */
 export const enrichClassView = async (item, memberId) => {

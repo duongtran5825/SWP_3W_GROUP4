@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { compensateClassCancelled } from '../cancellation/center-cancel.service.js';
 import { heldSeats } from './class-member-eligibility.service.js';
 import { ApiError } from '../../common/errors/api-error.js';
@@ -8,6 +9,7 @@ import {
 import { Enums } from '../../config/db.js';
 import { AUDIT_ACTIONS } from '../../constants/index.js';
 import { queueClassEvent } from './class-event.service.js';
+import { prepareImage } from './class-image.js';
 import { syncFutureSessions } from './class-session-sync.service.js';
 import { CLASS_INCLUDE, toClassView } from './class.mapper.js';
 import { buildSessions, validateResources } from './class-schedule.service.js';
@@ -21,13 +23,15 @@ const toData = (data) => ({
 });
 
 /** Tạo lớp và toàn bộ buổi trong một transaction. */
-export const create = (data, actor) =>
-  withScheduleTransaction(async (db) => {
+export const create = async ({ coverImage, ...data }, actor) => {
+  const image = await prepareImage(coverImage);
+  return withScheduleTransaction(async (db) => {
     const sessions = buildSessions(data);
     const snapshots = await validateResources(db, data, sessions);
     const item = await db.gymClass.create({
       data: {
         ...toData(data),
+        ...(image && { image: { create: image } }),
         sessions: { create: sessions.map((s) => ({ ...s, ...snapshots })) },
       },
       include: CLASS_INCLUDE,
@@ -40,17 +44,19 @@ export const create = (data, actor) =>
     });
     return toClassView(item);
   });
+};
 
 const isScheduleChanged = (old, data) =>
   old.roomId !== data.roomId ||
   old.coachId !== data.coachId ||
   old.startsOn.toISOString().split('T')[0] !== data.startsOn ||
   old.endsOn.toISOString().split('T')[0] !== data.endsOn ||
-  JSON.stringify(old.weeklySchedule) !== JSON.stringify(data.weeklySchedule);
+  !isDeepStrictEqual(old.weeklySchedule, data.weeklySchedule);
 
 /** Cập nhật cấu hình, giữ buổi quá khứ và thông báo khi lịch/phòng/HLV thực sự đổi. */
-export const update = (id, data, actor) =>
-  withScheduleTransaction(async (db) => {
+export const update = async (id, { coverImage, ...data }, actor) => {
+  const image = await prepareImage(coverImage);
+  return withScheduleTransaction(async (db) => {
     const old = await db.gymClass.findUnique({ where: { id }, include: CLASS_INCLUDE });
     if (!old) throw ApiError.notFound('Không tìm thấy lớp');
     if ([Enums.ClassStatus.CANCELLED, Enums.ClassStatus.COMPLETED].includes(old.status))
@@ -63,7 +69,11 @@ export const update = (id, data, actor) =>
       await syncFutureSessions(db, { old, actor, sessions, snapshots });
     const item = await db.gymClass.update({
       where: { id },
-      data: toData(data),
+      data: {
+        ...toData(data),
+        ...(image && { image: { upsert: { create: image, update: image } } }),
+        ...(image === null && old.image && { image: { delete: true } }),
+      },
       include: CLASS_INCLUDE,
     });
     await writeScheduleAudit(db, actor, {
@@ -74,6 +84,7 @@ export const update = (id, data, actor) =>
     });
     return toClassView(item);
   });
+};
 
 /** Huỷ lớp idempotent; outbox chụp người nhận trước khi huỷ đăng ký. */
 export const cancel = (id, actor) =>

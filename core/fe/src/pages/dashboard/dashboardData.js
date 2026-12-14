@@ -12,6 +12,9 @@ export const getRemainingMembershipDays = (membership, now = Date.now()) => {
 
 const SHORTCUT_ORDER = [
   ROUTES.SCHEDULE,
+  ROUTES.TRAINING,
+  ROUTES.SUPPORT,
+  ROUTES.AUDIT,
   ROUTES.OPEN_CLASSES,
   ROUTES.MANAGE_CLASSES,
   ROUTES.MANAGE_RESOURCES,
@@ -26,6 +29,9 @@ const SHORTCUT_ORDER = [
 ];
 
 const SHORTCUT_DESCRIPTIONS = Object.freeze({
+  [ROUTES.TRAINING]: 'Theo dõi giáo án, bài tập và kết quả theo buổi.',
+  [ROUTES.SUPPORT]: 'Tiếp nhận và xử lý yêu cầu của hội viên.',
+  [ROUTES.AUDIT]: 'Xem hoạt động của tài khoản trên hệ thống.',
   [ROUTES.SCHEDULE]: 'Khám phá lớp học, xem lịch và theo dõi các buổi tập.',
   [ROUTES.OPEN_CLASSES]: 'Xem lịch học, học phí và đăng ký vào lớp còn chỗ.',
   [ROUTES.MANAGE_CLASSES]: 'Tạo lớp, đổi lịch và theo dõi danh sách học viên.',

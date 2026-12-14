@@ -12,11 +12,12 @@ export const getWeek = async ({ weekStart, kind, context, roomId, coachId, subje
   const start = startOfWeek(weekStart);
   const end = new Date(start.getTime() + CLASS_LIMITS.DAYS_PER_WEEK * TIME.MS_PER_DAY);
   const memberId = context.user.id;
+  const weekRange = { startAt: { gte: start, lt: end } };
   const scope =
     kind === 'own'
       ? { enrollments: { some: { memberId } } }
       : kind === 'teaching'
-        ? { sessions: { some: { coachId: memberId, startAt: { gte: start, lt: end } } } }
+        ? teachingWeekScope(memberId, weekRange)
         : managementScope(context);
   const classes = await prisma.gymClass.findMany({
     where: {
@@ -24,7 +25,7 @@ export const getWeek = async ({ weekStart, kind, context, roomId, coachId, subje
         scope,
         {
           ...(subjectId && { subjectId }),
-          sessions: { some: { startAt: { gte: start, lt: end } } },
+          sessions: { some: weekRange },
         },
       ],
     },
@@ -47,12 +48,20 @@ export const getWeek = async ({ weekStart, kind, context, roomId, coachId, subje
         coach: session.coachName ?? item.coach.fullName,
         gymClass: dto,
         enrollmentStatus: kind === 'own' ? dto.enrollment?.status : null,
-        ...(excuse && excuseFields(session, dto.enrollment, excuse)),
+        ...(excuse && excuseFields(session, dto, excuse)),
       })),
     );
   }
   return result.sort((a, b) => a.startAt - b.startAt);
 };
+
+// Buổi cũ có thể dùng HLV của lớp, giống điều kiện lọc từng buổi sau truy vấn.
+const teachingWeekScope = (coachId, weekRange) => ({
+  OR: [
+    { sessions: { some: { ...weekRange, coachId } } },
+    { coachId, sessions: { some: { ...weekRange, coachId: null } } },
+  ],
+});
 
 /** Điểm danh của chính hội viên trong tuần + số giờ tối thiểu để báo nghỉ (GY-30). */
 async function ownExcuseContext(memberId, start, end) {
@@ -71,19 +80,16 @@ async function ownExcuseContext(memberId, start, end) {
 }
 
 /** Hạn báo nghỉ của đúng buổi (không dùng hạn hủy toàn lớp) và trạng thái điểm danh hiện có. */
-function excuseFields(session, enrollment, { hours, status, now }) {
+function excuseFields(session, item, { hours, status, now }) {
   const excuseDeadline = new Date(session.startAt.getTime() - hours * TIME.MS_PER_HOUR);
   const attendanceStatus = status.get(session.id) ?? null;
-  const canExcuse =
-    enrollment?.status === Enums.EnrollmentStatus.BOOKED &&
+  const mayRequest =
+    item.enrollment?.status === Enums.EnrollmentStatus.BOOKED &&
     session.status === Enums.SessionStatus.SCHEDULED &&
-    !attendanceStatus &&
-    now <= excuseDeadline;
+    item.status !== Enums.ClassStatus.CANCELLED;
+  const canExcuse = mayRequest && !attendanceStatus && now <= excuseDeadline;
   const canCancelExcuse =
-    enrollment?.status === Enums.EnrollmentStatus.BOOKED &&
-    session.status === Enums.SessionStatus.SCHEDULED &&
-    attendanceStatus === Enums.AttendanceStatus.EXCUSED &&
-    now < session.startAt;
+    mayRequest && attendanceStatus === Enums.AttendanceStatus.EXCUSED && now < session.startAt;
   return { excuseDeadline, attendanceStatus, canExcuse, canCancelExcuse };
 }
 

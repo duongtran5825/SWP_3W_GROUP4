@@ -41,7 +41,6 @@ function AuthBrandPanel() {
       </div>
       <div className="scms-auth-brand__content">
         <div className="scms-auth-quote">
-          <span className="scms-auth-quote__eyebrow">KHỎE MẠNH HƠN MỖI NGÀY</span>
           <Typography.Title level={2}>
             <span>Một lịch tập rõ ràng.</span>
             <span>Một khởi đầu khỏe mạnh.</span>
@@ -116,11 +115,6 @@ export function AuthLayout() {
             </span>
             <Typography.Text strong>{env.APP_NAME}</Typography.Text>
           </div>
-          <span className="scms-auth-form-eyebrow">
-            {isRegister
-              ? `THAM GIA ${env.APP_NAME.toUpperCase()}`
-              : `TÀI KHOẢN ${env.APP_NAME.toUpperCase()}`}
-          </span>
           <Typography.Title className="scms-auth-title" level={1}>
             {title}
           </Typography.Title>

@@ -1,0 +1,71 @@
+.scms-member-booking-drawer .ant-drawer-body {
+  background: var(--scms-canvas);
+}
+
+.scms-member-booking-drawer__heading {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--scms-text);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.scms-member-booking-drawer__member {
+  color: var(--scms-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.scms-member-booking-drawer .scms-member-booking-search {
+  padding: 12px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-control-radius);
+}
+
+.scms-member-booking-drawer .scms-class-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.scms-member-booking-drawer .scms-class-card.ant-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--scms-card-radius);
+}
+
+.scms-member-booking-drawer .scms-class-card > .ant-card-body {
+  gap: 16px;
+}
+
+.scms-member-booking-drawer .scms-class-card__identity h3 {
+  margin-top: 8px;
+}
+
+.scms-member-booking-drawer .scms-class-card__booking {
+  gap: 12px;
+}
+
+.scms-booking-availability {
+  display: flex;
+  min-height: var(--scms-control-height, 44px);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--scms-muted);
+  background: var(--scms-surface-soft);
+  border-radius: var(--scms-control-radius);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .scms-member-booking-drawer .ant-drawer-body {
+    padding: 12px;
+  }
+
+  .scms-member-booking-drawer .scms-member-booking-search > .scms-search-input {
+    width: 100%;
+  }
+}

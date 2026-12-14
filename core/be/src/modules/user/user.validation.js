@@ -32,9 +32,21 @@ export const createUserSchema = {
 export const userIdSchema = { params: idParam };
 
 export const updateUserStatusSchema = {
-  body: z.object({ status: z.enum(Object.values(Enums.UserStatus)) }),
+  body: z.object({
+    status: z.enum(Object.values(Enums.UserStatus)),
+    confirmed: z.boolean().optional(),
+  }),
 };
 
 export const assignUserRoleSchema = {
   body: z.object({ roleId: z.number().int().positive() }),
+};
+
+export const coachSubjectsSchema = {
+  params: idParam,
+  body: z
+    .object({
+      subjectIds: z.array(z.number().int().positive()).transform((ids) => [...new Set(ids)]),
+    })
+    .strict(),
 };

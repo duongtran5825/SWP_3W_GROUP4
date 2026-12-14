@@ -19,7 +19,7 @@ const targetMember = (memberId, context) => {
   return memberId;
 };
 
-async function assertExcusable(db, session, now) {
+async function assertExcusable(session, now) {
   if (
     session.status !== Enums.SessionStatus.SCHEDULED ||
     session.gymClass.status === Enums.ClassStatus.CANCELLED
@@ -47,7 +47,7 @@ export const excuseSession = (sessionId, { memberId }, context) =>
     });
     if (!session) throw ApiError.notFound('Không tìm thấy buổi học');
     const now = new Date();
-    await assertExcusable(db, session, now);
+    await assertExcusable(session, now);
     const enrollment = await db.classEnrollment.findUnique({
       where: { classId_memberId: { classId: session.classId, memberId: member } },
     });
@@ -56,22 +56,21 @@ export const excuseSession = (sessionId, { memberId }, context) =>
     const key = { sessionId_memberId: { sessionId, memberId: member } };
     const existing = await db.attendance.findUnique({ where: key });
     if (existing?.status === Enums.AttendanceStatus.EXCUSED) return existing;
-    const item = await db.attendance.upsert({
-      where: key,
-      create: {
+    if (existing) throw ApiError.businessRule('Buổi học đã được điểm danh');
+    const item = await db.attendance.create({
+      data: {
         sessionId,
         memberId: member,
         status: Enums.AttendanceStatus.EXCUSED,
         excusedAt: now,
         actorId: context.user.id,
       },
-      update: { status: Enums.AttendanceStatus.EXCUSED, excusedAt: now, actorId: context.user.id },
     });
     await writeScheduleAudit(db, context.user, {
       action: AUDIT_ACTIONS.UPDATE,
       entity: 'Attendance',
       entityId: item.id,
-      meta: { before: existing?.status ?? null, after: item.status, reason: 'EXCUSE' },
+      meta: { before: null, after: item.status, reason: 'EXCUSE' },
     });
     return item;
   });

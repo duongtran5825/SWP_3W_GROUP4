@@ -48,12 +48,11 @@ export default function MembersPage() {
   const canUpdateMember = can(PERMISSIONS.MEMBER_UPDATE);
   const columns = useMemo(
     () =>
-      getMemberColumns(
-        canManageMembership,
-        canUpdateMember,
-        setSelectedPurchaseMember,
-        setSelectedDetailMember,
-      ),
+      getMemberColumns({
+        onViewDetail: setSelectedDetailMember,
+        onPurchase: canManageMembership ? setSelectedPurchaseMember : undefined,
+        canEditInDrawer: canUpdateMember,
+      }),
     [canManageMembership, canUpdateMember],
   );
 
@@ -72,7 +71,6 @@ export default function MembersPage() {
               style={{
                 borderRadius: 8,
                 fontWeight: 600,
-                boxShadow: '0 4px 12px rgba(22,119,255,0.3)',
               }}
             >
               Thêm hội viên

@@ -18,7 +18,8 @@ export function RoleChangeSelect({ user, options, onChange }) {
     >
       <Select
         size="small"
-        style={{ width: 180 }}
+        className="scms-users-role-select"
+        aria-label={`Vai trò của ${user.fullName}`}
         value={pending ?? user.role.id}
         options={options}
         onChange={(id) => {

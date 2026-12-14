@@ -1,0 +1,81 @@
+.scms-schedule-hub {
+  --scms-page-heading-space: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.scms-schedule-hub__nav {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: 10px;
+}
+
+.scms-schedule-hub__nav .ant-segmented {
+  min-width: max-content;
+  padding: 0;
+  color: var(--scms-text);
+  background: transparent;
+}
+
+.scms-schedule-hub__nav .ant-segmented-group {
+  gap: 4px;
+}
+
+.scms-schedule-hub__nav .ant-segmented-item-label {
+  padding: 0 14px;
+  line-height: 38px;
+}
+
+.scms-schedule-hub__nav :is(.ant-segmented-item-selected, .ant-segmented-thumb) {
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  box-shadow: none;
+}
+
+.scms-class-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 14px;
+}
+
+.scms-class-filter-fields:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--scms-border);
+}
+
+.scms-hub-class-filters {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  width: min(100%, 625px);
+}
+
+.scms-hub-class-filters > .scms-search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.scms-schedule-hub .scms-schedule-hub__mobile-select {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .scms-schedule-hub__nav {
+    display: none;
+  }
+
+  .scms-schedule-hub .scms-schedule-hub__mobile-select {
+    display: flex;
+  }
+}

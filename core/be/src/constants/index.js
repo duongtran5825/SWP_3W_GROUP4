@@ -22,6 +22,8 @@ export const AUTH = Object.freeze({
   SCHEME: 'Bearer',
 });
 
+export const CENTER_MANAGER_ROLE_CODE = 'CENTER_MANAGER';
+
 export const EMAIL_VERIFICATION = Object.freeze({
   /** 32 byte ngau nhien => token hex 64 ky tu */
   TOKEN_BYTES: 32,
@@ -101,6 +103,7 @@ export const PAYMENT_LIMITS = Object.freeze({
   EXPIRY_BATCH_SIZE: 100,
   SYNC_PAGE_LIMIT: 5000,
   SYNC_TIMEOUT_MS: 15000,
+  SYNC_REQUEST_INTERVAL_MS: 500,
   NOTE_MAX_LENGTH: 500,
   REASON_MAX_LENGTH: 255,
 });

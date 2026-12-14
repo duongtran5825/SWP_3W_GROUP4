@@ -3,9 +3,14 @@ import { ensureUniqueContacts } from '../../common/utils/account-contacts.js';
 import { ApiError } from '../../common/errors/api-error.js';
 import { recordAudit } from '../../common/utils/audit.js';
 import { hashPassword } from '../../common/utils/password.js';
+import {
+  withScheduleTransaction,
+  writeScheduleAudit,
+} from '../../common/utils/schedule-transaction.js';
 import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS, ENTITIES } from '../../constants/index.js';
 import { USER_TEACHING_INCLUDE, withTeaching } from './coach-subject.service.js';
+import { cancelBookingsForLock } from './user-booking-lock.service.js';
 import { USER_WITH_ROLE, toPublicUser } from './user.mapper.js';
 
 /**
@@ -83,11 +88,13 @@ export const list = async (query) => {
 };
 
 /**
+ * Khoá / mở khoá tài khoản; kiểm tra và huỷ booking tương lai khi khoá (BR-1.15).
  * @param {number} id
  * @param {string} status
  * @param {{ id: number }} actor
+ * @param {boolean} [confirmed]
  */
-export const updateStatus = async (id, status, actor) => {
+export const updateStatus = async (id, status, actor, confirmed = false) => {
   if (id === actor.id && status === Enums.UserStatus.INACTIVE) {
     throw ApiError.businessRule('Không thể tự khóa tài khoản đang đăng nhập');
   }
@@ -99,17 +106,22 @@ export const updateStatus = async (id, status, actor) => {
     return toPublicUser(unchanged);
   }
 
-  const user = await prisma.user.update({
-    where: { id },
-    data: { status, tokenVersion: { increment: 1 } },
-    include: USER_WITH_ROLE,
-  });
-  recordAudit({
-    userId: actor.id,
-    action: AUDIT_ACTIONS.CHANGE_STATUS,
-    entity: ENTITIES.USER,
-    entityId: id,
-    meta: { from: before.status, to: status },
+  const user = await withScheduleTransaction(async (db) => {
+    if (status === Enums.UserStatus.INACTIVE) {
+      await cancelBookingsForLock(db, id, actor, confirmed);
+    }
+    const updated = await db.user.update({
+      where: { id },
+      data: { status, tokenVersion: { increment: 1 } },
+      include: USER_WITH_ROLE,
+    });
+    await writeScheduleAudit(db, actor, {
+      action: AUDIT_ACTIONS.CHANGE_STATUS,
+      entity: ENTITIES.USER,
+      entityId: id,
+      meta: { from: before.status, to: status },
+    });
+    return updated;
   });
   return toPublicUser(user);
 };

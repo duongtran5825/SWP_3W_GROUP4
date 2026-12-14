@@ -1,0 +1,227 @@
+.scms-schedule-calendar-view {
+  container: calendar / inline-size;
+  min-width: 0;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius);
+  box-shadow: var(--scms-panel-shadow);
+  overflow: clip;
+}
+
+.scms-calendar-toolbar,
+.scms-calendar-heading,
+.scms-calendar-navigation,
+.scms-calendar-options,
+.scms-calendar-cancelled-toggle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.scms-calendar-toolbar {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.scms-calendar-heading {
+  gap: 12px;
+  color: var(--scms-text);
+}
+
+.scms-calendar-heading > .anticon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--scms-control-radius);
+  background: var(--scms-soft-blue);
+  color: var(--scms-blue);
+  font-size: 22px;
+}
+
+.scms-calendar-heading h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+}
+
+.scms-calendar-heading p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--scms-muted);
+}
+
+.scms-calendar-total {
+  font-weight: 600;
+  color: var(--scms-text);
+}
+
+.scms-calendar-total::after {
+  content: '·';
+  margin-inline: 8px;
+  color: var(--scms-subtle);
+}
+
+.scms-calendar-navigation {
+  gap: 6px;
+}
+
+.scms-calendar-navigation .ant-picker {
+  width: 146px;
+}
+
+.scms-calendar-navigation .scms-calendar-today {
+  margin-inline-start: 6px;
+  color: var(--scms-blue);
+  border-color: var(--scms-blue-border);
+  box-shadow: none;
+}
+
+.scms-calendar-options {
+  gap: 20px;
+}
+
+.scms-calendar-cancelled-toggle {
+  min-height: 44px;
+  gap: 8px;
+  color: var(--scms-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.scms-calendar-options .ant-segmented {
+  padding: 4px;
+  background: var(--scms-canvas);
+  color: var(--scms-muted);
+}
+
+.scms-calendar-options .ant-segmented-item-label {
+  padding-inline: 16px;
+  line-height: 36px;
+  font-weight: 600;
+}
+
+.scms-calendar-options :is(.ant-segmented-item-selected, .ant-segmented-thumb) {
+  background: var(--scms-action);
+  color: var(--scms-on-accent);
+  box-shadow: none;
+}
+
+.scms-calendar-filters {
+  padding: 0 24px 16px;
+}
+
+.scms-schedule-calendar-view .scms-calendar-source {
+  flex: 1 1 150px;
+  min-width: 0;
+  max-width: 240px;
+}
+
+@container calendar (max-width: 1070px) {
+  .scms-calendar-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .scms-calendar-heading {
+    gap: 8px;
+  }
+
+  .scms-calendar-heading h3 {
+    font-size: 17px;
+  }
+
+  .scms-calendar-navigation .ant-picker {
+    width: 132px;
+  }
+
+  .scms-calendar-navigation .scms-calendar-today {
+    margin-inline-start: 0;
+    padding-inline: 10px;
+  }
+
+  .scms-calendar-options {
+    gap: 12px;
+  }
+
+  .scms-calendar-options .ant-segmented-item-label {
+    padding-inline: 12px;
+  }
+
+  .scms-calendar-filters {
+    padding-inline: 16px;
+  }
+}
+
+@container calendar (min-width: 850px) and (max-width: 927px) {
+  .scms-calendar-heading > .anticon {
+    display: none;
+  }
+}
+
+@container calendar (min-width: 661px) and (max-width: 849px) {
+  .scms-calendar-heading {
+    flex: 1 0 100%;
+  }
+}
+
+@container calendar (max-width: 660px) {
+  .scms-schedule-calendar-view .scms-calendar-source {
+    max-width: none;
+  }
+
+  .scms-calendar-toolbar {
+    padding: 14px 12px 12px;
+    gap: 10px;
+  }
+
+  .scms-calendar-navigation {
+    order: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px auto;
+    gap: 4px;
+  }
+
+  .scms-calendar-navigation .ant-picker,
+  .scms-calendar-navigation .ant-btn {
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+
+  .scms-calendar-navigation .ant-picker-input > input {
+    font-size: 13px;
+  }
+
+  .scms-calendar-options {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .scms-calendar-cancelled-toggle {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+@container calendar (max-width: 330px) {
+  .scms-calendar-heading > .anticon,
+  .scms-calendar-navigation .ant-picker-suffix {
+    display: none;
+  }
+
+  .scms-calendar-options .ant-segmented-item-label {
+    padding-inline: 8px;
+  }
+
+  .scms-calendar-options {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}

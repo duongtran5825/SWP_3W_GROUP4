@@ -83,16 +83,7 @@ export function ProfileEnrolledCourses({ courseSummary, loading }) {
       ) : (
         <Space orientation="vertical" size="small" style={{ width: '100%' }}>
           {items.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 12,
-                paddingBlock: 6,
-              }}
-            >
+            <div key={item.id} className="scms-profile-course-item">
               <Link to={generatePath(ROUTES.OPEN_CLASS_DETAIL, { classId: String(item.id) })}>
                 <Typography.Text strong>{item.name}</Typography.Text>
               </Link>

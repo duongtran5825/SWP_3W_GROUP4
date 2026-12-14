@@ -1,0 +1,220 @@
+.scms-calendar-scroll {
+  min-width: 0;
+  border-top: 1px solid var(--scms-border);
+}
+
+.scms-calendar-scroll:focus-visible {
+  outline: 2px solid var(--scms-focus-ring);
+  outline-offset: -2px;
+}
+
+.scms-calendar-empty.ant-empty {
+  margin: 0;
+  padding: 28px 16px;
+}
+
+.scms-week-grid {
+  display: grid;
+  grid-template-columns: var(--scms-week-columns);
+}
+
+.scms-schedule-day {
+  container: schedule-day / inline-size;
+  min-width: 0;
+  background: var(--scms-surface-soft);
+}
+
+.scms-week-grid .scms-schedule-day + .scms-schedule-day {
+  border-inline-start: 1px solid var(--scms-border);
+}
+
+.scms-schedule-day[aria-current='date'] {
+  background: var(--scms-calendar-today);
+}
+
+.scms-schedule-day__header,
+.scms-schedule-day__header.ant-btn {
+  display: flex;
+  width: 100%;
+  height: 72px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  color: var(--scms-text);
+  border: 0;
+  border-bottom: 1px solid var(--scms-border);
+  border-radius: 0;
+  background: var(--scms-surface);
+  text-align: start;
+}
+
+.scms-schedule-day__header.ant-btn:not(:disabled):hover {
+  color: var(--scms-blue);
+  background: var(--scms-hover);
+}
+
+.scms-schedule-day__header.ant-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+.scms-schedule-day__heading {
+  display: flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: inherit;
+  width: 100%;
+  min-width: 0;
+}
+
+.scms-schedule-day__header time {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 21px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.scms-schedule-day__label {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.scms-schedule-day__label > span {
+  color: var(--scms-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.scms-schedule-day[data-empty='true'] .scms-schedule-day__header {
+  color: var(--scms-subtle);
+}
+
+.scms-schedule-day[aria-current='date'] .scms-schedule-day__header {
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border-bottom-color: var(--scms-blue-border);
+}
+
+.scms-schedule-day[aria-current='date'] time {
+  background: var(--scms-action);
+  color: var(--scms-on-accent);
+}
+
+.scms-schedule-day__today {
+  margin-inline-start: auto;
+  color: var(--scms-blue);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.scms-calendar-events {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.scms-day-grid .scms-calendar-events {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  padding: 16px;
+  gap: 16px;
+}
+
+@container schedule-day (max-width: 215px) {
+  .scms-schedule-day__header.ant-btn {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  .scms-schedule-day__today {
+    display: none;
+  }
+
+  .scms-calendar-events {
+    padding: 8px;
+    gap: 8px;
+  }
+}
+
+@container schedule-day (max-width: 155px) {
+  .scms-schedule-day__header.ant-btn {
+    justify-content: center;
+    padding-inline: 2px;
+    gap: 4px;
+  }
+
+  .scms-schedule-day__header time {
+    width: 26px;
+    height: 26px;
+    font-size: 18px;
+  }
+
+  .scms-schedule-day__label {
+    font-size: 12px;
+  }
+
+  .scms-calendar-events {
+    padding: 6px 4px;
+  }
+}
+
+@container schedule-day (max-width: 108px) {
+  .scms-schedule-day__header.ant-btn {
+    gap: 2px;
+  }
+
+  .scms-schedule-day__label > span {
+    font-size: 11px;
+  }
+}
+
+/* Khi không đủ bề ngang cho 7 cột, nhóm các buổi thành từng hàng theo ngày. */
+@container calendar (max-width: 849px) {
+  .scms-week-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scms-week-grid .scms-schedule-day + .scms-schedule-day {
+    border-inline-start: none;
+    border-top: 1px solid var(--scms-border);
+  }
+
+  .scms-schedule-day__header,
+  .scms-schedule-day__header.ant-btn {
+    height: auto;
+    min-height: 56px;
+    padding: 10px 14px;
+    border-bottom: 0;
+  }
+
+  .scms-schedule-day__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scms-schedule-day__label > span {
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid var(--scms-border);
+  }
+
+  .scms-schedule-day__header time {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .scms-week-grid .scms-calendar-events {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+}

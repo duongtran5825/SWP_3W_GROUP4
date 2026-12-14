@@ -7,7 +7,11 @@ import {
 } from '../../common/utils/schedule-transaction.js';
 import { Enums, prisma } from '../../config/db.js';
 import { AUDIT_ACTIONS } from '../../constants/index.js';
-import { getClassActions, enrichClassView } from './class-booking-policy.service.js';
+import {
+  getBookingActions,
+  getClassActions,
+  enrichClassView,
+} from './class-booking-policy.service.js';
 import { CLASS_INCLUDE, toClassView } from './class.mapper.js';
 
 async function loadClass(db, id) {
@@ -22,7 +26,7 @@ export const enroll = (classId, memberId, actor) =>
     await promoteWaitlist(db, classId);
     const item = await loadClass(db, classId);
     if (item.price > 0) throw ApiError.businessRule('Lớp có học phí, hãy đăng ký khóa học');
-    const state = await getClassActions(db, item, memberId);
+    const state = await getBookingActions(db, item, memberId);
     if (state.enrollment?.status === Enums.EnrollmentStatus.BOOKED) {
       throw ApiError.conflict('Hội viên đã đăng ký lớp này');
     }

@@ -9,6 +9,7 @@ const TOKEN_EXPIRED_ERROR = 'TokenExpiredError';
 const USER_SELECT = {
   id: true,
   email: true,
+  emailVerifiedAt: true,
   fullName: true,
   status: true,
   roleId: true,
