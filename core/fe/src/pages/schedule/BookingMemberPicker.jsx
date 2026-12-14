@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Card, Select } from 'antd';
+import { Alert, Card, Flex, Select, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { QUERY_KEYS, TABLE } from '@/constants';
 import { listMembers } from '@/services/member.service';
@@ -34,7 +34,12 @@ function useMemberOptions(search, open) {
     if (scrollHeight - scrollTop - clientHeight > LOAD_MORE_DISTANCE) return;
     if (query.hasNextPage && !query.isFetching && !waiting) query.fetchNextPage();
   };
-  return { options, loadMore, loading: waiting || query.isFetching, error: query.isError };
+  return {
+    options,
+    loadMore,
+    loading: waiting || query.isFetching,
+    error: waiting ? null : query.error,
+  };
 }
 
 /** Tìm và chọn hội viên ngay trong danh sách gợi ý của màn đăng ký hộ. */
@@ -49,38 +54,44 @@ export function BookingMemberPicker({ memberId, onSelect }) {
 
   return (
     <Card title="Chọn hội viên để hỗ trợ">
-      <Select
-        aria-label="Chọn hội viên"
-        placeholder="Tìm theo tên, email hoặc số điện thoại"
-        style={{ width: '100%', maxWidth: 520 }}
-        allowClear
-        showSearch={{ filterOption: false, onSearch }}
-        value={memberId}
-        options={options}
-        optionRender={({ data }) => (
-          <div style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
-            <strong>{data.fullName}</strong>
-            {data.contact && <div>{data.contact}</div>}
-          </div>
-        )}
-        loading={loading}
-        onOpenChange={setOpen}
-        onPopupScroll={loadMore}
-        onInputKeyDown={(event) => {
-          if (event.key === 'Enter' && open && !options.length) event.stopPropagation();
-        }}
-        onChange={(id) => {
-          setSearch('');
-          onSelect(id ?? null);
-        }}
-        notFoundContent={
-          loading
-            ? 'Đang tìm hội viên…'
-            : error
-              ? 'Không tải được hội viên'
-              : 'Không tìm thấy hội viên'
-        }
-      />
+      <Flex vertical gap="middle">
+        <Typography.Text type="secondary">
+          Gõ tên, email hoặc số điện thoại để tìm hội viên cần đăng ký hoặc hủy lớp.
+        </Typography.Text>
+        <Select
+          aria-label="Chọn hội viên"
+          placeholder="Tìm theo tên, email hoặc số điện thoại"
+          style={{ width: '100%' }}
+          allowClear
+          showSearch={{ filterOption: false, onSearch }}
+          value={memberId}
+          options={options}
+          optionRender={({ data }) => (
+            <div style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+              <strong>{data.fullName}</strong>
+              {data.contact && <div>{data.contact}</div>}
+            </div>
+          )}
+          loading={loading}
+          onOpenChange={setOpen}
+          onPopupScroll={loadMore}
+          onInputKeyDown={(event) => {
+            if (event.key === 'Enter' && open && !options.length) event.stopPropagation();
+          }}
+          onChange={(id) => {
+            setSearch('');
+            onSelect(id ?? null);
+          }}
+          notFoundContent={
+            loading
+              ? 'Đang tìm hội viên…'
+              : error
+                ? 'Không tải được hội viên'
+                : 'Không tìm thấy hội viên'
+          }
+        />
+        {error && <Alert type="error" title={error.message || 'Không tải được hội viên'} />}
+      </Flex>
     </Card>
   );
 }
