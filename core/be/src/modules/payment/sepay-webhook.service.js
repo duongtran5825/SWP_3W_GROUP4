@@ -21,6 +21,9 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const findWebhookLog = (db, id) =>
   db.paymentWebhookLog.findUnique({ where: { providerTransactionId: id } });
 
+const isConcurrentReplay = async (error, id) =>
+  error?.code === PRISMA_ERROR.UNIQUE_VIOLATION && Boolean(await findWebhookLog(prisma, id));
+
 /** Only accept a single configured invoice code; fall back to the original bank memo. */
 export const extractInvoiceCode = ({ code, content }, prefix) => {
   const normalized = prefix.replace(/[-_]/g, '');
@@ -158,6 +161,8 @@ const logIgnored = (payload, reason) =>
  * @returns {Promise<{ status: string, reason?: string, outcome?: string }>}
  */
 export const processSepayWebhook = async (payload) => {
+  // SePay có thể gửi mẫu với ID bằng 0. Không ghi nhận tiền hoặc tạo phiếu cho mẫu này.
+  if (/^0+$/.test(payload.id)) return { status: LOG.IGNORED };
   const existing = await findWebhookLog(prisma, payload.id);
   if (existing) return { status: LOG.DUPLICATE };
   try {
@@ -181,8 +186,7 @@ export const processSepayWebhook = async (payload) => {
     };
   } catch (err) {
     // Hai webhook cùng id đến song song: bên đến sau thua unique, coi như đã xử lý.
-    if (err?.code === PRISMA_ERROR.UNIQUE_VIOLATION && (await findWebhookLog(prisma, payload.id)))
-      return { status: LOG.DUPLICATE };
+    if (await isConcurrentReplay(err, payload.id)) return { status: LOG.DUPLICATE };
     throw err;
   }
 };

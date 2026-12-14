@@ -4,6 +4,8 @@ Chạy từ thư mục gốc: `node scripts/check-sepay.mjs`. Lệnh chỉ đọ
 
 Trong **Cấu hình hệ thống → Thanh toán**, nhập mã ngân hàng và số tài khoản đã liên kết trong SePay. Tên chủ tài khoản là tùy chọn. Giá trị mới có hiệu lực khi backend tạo QR tiếp theo. Backend chỉ cấp QR khi có tài khoản nhận hợp lệ và ít nhất một trong hai kênh webhook hoặc đồng bộ REST đã được cấu hình. Để tự động xác nhận, hãy cấu hình webhook. Mã QR và dòng nội dung chuyển khoản cùng bỏ dấu `-` và `_` trong tiền tố theo [quy tắc VietQR](https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code).
 
+Với [VA tĩnh BIDV cá nhân](https://docs.sepay.vn/ket-noi-bidv.html), nhập `BIDV` và **số VA** bắt đầu bằng `96247` vào phần Thanh toán. Chọn đúng VA trong cấu hình webhook. Để đồng bộ REST, đặt `SEPAY_BIDV_PARENT_ACCOUNT` trong `core/be/.env` bằng số tài khoản chính liên kết với VA. API v1 lọc theo tài khoản chính rồi ứng dụng kiểm tra `sub_account`. Webhook dùng `subAccount` cho cùng mã VA. Khi đổi tài khoản chính, cập nhật biến này rồi khởi động lại backend.
+
 Callback của ứng dụng là `POST <public-backend-origin><API_PREFIX>/payments/sepay/webhook`, mặc định phần đường dẫn `/api/v1/payments/sepay/webhook`. QR tạo nội dung chuyển khoản; QR không tự tạo kết nối webhook từ SePay về backend. URL frontend, localhost hoặc URL chỉ tạo ảnh QR không thay thế URL callback công khai.
 
 Trong tài khoản SePay cần đối chiếu tài khoản ngân hàng đang theo dõi với tài khoản trong QR, webhook đang bật, URL công khai hiện hành và phương thức xác thực API Key. Header mà backend nhận là `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>`. Không dán giá trị khóa vào tài liệu/Git. Sau khi đổi cấu hình môi trường, khởi động lại BE.

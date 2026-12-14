@@ -13,6 +13,7 @@ vi.mock('../src/config/env.js', async (original) => {
     env: {
       ...actual.env,
       SEPAY_API_TOKEN: 'test-only',
+      SEPAY_BIDV_PARENT_ACCOUNT: '0000000001',
       SEPAY_API_BASE_URL: new URL('/userapi/', actual.env.SEPAY_API_BASE_URL).href,
     },
   };
@@ -77,6 +78,36 @@ describe('Đối chiếu SePay', () => {
 });
 
 describe('Đồng bộ giao dịch SePay v1', () => {
+  it('BIDV VA: chỉ nhận đúng ngân hàng, tài khoản chính và subAccount', async () => {
+    const va = '96247TESTVA';
+    prisma.systemSetting.findMany.mockResolvedValue([
+      { key: 'PAYMENT_BANK_CODE', value: 'BIDV' },
+      { key: 'PAYMENT_ACCOUNT_NUMBER', value: va },
+    ]);
+    const payload = { gateway: 'BIDV', accountNumber: item.account_number, subAccount: va };
+    expect(await matchesSepayAccount(payload)).toBe(true);
+    for (const change of [
+      { accountNumber: '999999' },
+      { subAccount: '' },
+      { subAccount: '96247OTHER' },
+      { gateway: 'ACB' },
+    ]) {
+      expect(await matchesSepayAccount({ ...payload, ...change })).toBe(false);
+    }
+    const row = { ...item, bank_brand_name: 'BIDV', sub_account: va };
+    fetch.mockResolvedValue(
+      Response.json({
+        status: 200,
+        transactions: [row, { ...row, id: '999', sub_account: '96247OTHER' }],
+      }),
+    );
+    prisma.paymentWebhookLog.findUnique.mockResolvedValue({ id: 42 });
+    expect(await sync()).toEqual({ fetched: 1, processed: { DUPLICATE: 1 } });
+    expect(fetch.mock.calls[0][0].searchParams.get('account_number')).toBe(item.account_number);
+    expect(prisma.paymentWebhookLog.findUnique).toHaveBeenCalledExactlyOnceWith({
+      where: { providerTransactionId: item.id },
+    });
+  });
   it('lọc theo tài khoản và giờ Việt Nam, dùng ID chung với webhook', async () => {
     fetch.mockResolvedValue(
       Response.json({

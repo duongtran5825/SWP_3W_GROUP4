@@ -5,7 +5,11 @@ import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { AUDIT_ACTIONS, ENTITIES, PAYMENT_LIMITS, SEPAY, TIME } from '../../constants/index.js';
 import { processSepayWebhook } from '../payment/sepay-webhook.service.js';
-import { requireSepayAccount } from '../payment/sepay-bank.js';
+import {
+  matchesRecipient,
+  requireSepayAccount,
+  sepayStatementAccount,
+} from '../payment/sepay-bank.js';
 import { StatusCodes } from 'http-status-codes';
 
 // Định dạng sv-SE cho ra "YYYY-MM-DD HH:mm:ss", đúng dạng SePay nhận, theo giờ Việt Nam.
@@ -27,6 +31,7 @@ export const toWebhookPayload = (item) => ({
   gateway: item.bank_brand_name,
   transactionDate: item.transaction_date,
   accountNumber: item.account_number,
+  subAccount: item.sub_account,
   code: item.code || null,
   content: item.transaction_content,
   transferType: Number(item.amount_in) > 0 ? SEPAY.TRANSFER_IN : 'out',
@@ -35,10 +40,10 @@ export const toWebhookPayload = (item) => ({
 });
 
 const fetchTransactions = async (from, to) => {
-  const { accountNumber } = await requireSepayAccount();
+  const account = await requireSepayAccount();
   const url = new URL(`${env.SEPAY_API_BASE_URL.replace(/\/+$/, '')}/transactions/list`);
   url.search = new URLSearchParams({
-    account_number: accountNumber,
+    account_number: sepayStatementAccount(account),
     transaction_date_min: toSepayTime(from),
     transaction_date_max: toSepayTime(to),
     limit: String(PAYMENT_LIMITS.SYNC_PAGE_LIMIT),
@@ -64,12 +69,14 @@ const fetchTransactions = async (from, to) => {
     );
   if (body.transactions.length >= PAYMENT_LIMITS.SYNC_PAGE_LIMIT)
     throw ApiError.businessRule('Quá nhiều giao dịch SePay. Hãy thu hẹp khoảng thời gian đồng bộ.');
-  return body.transactions.map((item) => {
-    const result = sepayWebhookSchema.body.safeParse(item && toWebhookPayload(item));
-    if (!result.success || !result.data.transactionDate)
-      throw ApiError.businessRule('SePay trả về giao dịch không hợp lệ, cần kiểm tra sao kê.');
-    return result.data;
-  });
+  return body.transactions
+    .map((item) => {
+      const result = sepayWebhookSchema.body.safeParse(item && toWebhookPayload(item));
+      if (!result.success || !result.data.transactionDate)
+        throw ApiError.businessRule('SePay trả về giao dịch không hợp lệ, cần kiểm tra sao kê.');
+      return result.data;
+    })
+    .filter((payload) => matchesRecipient(account, payload));
 };
 
 /**

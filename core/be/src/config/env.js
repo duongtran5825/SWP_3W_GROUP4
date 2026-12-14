@@ -69,9 +69,22 @@ const schema = z.object({
   APP_BASE_URL: z.url().default('http://localhost:5173'),
 
   // SePay (Test mode khi dev). Bo trong SEPAY_WEBHOOK_API_KEY => webhook tra 503, khong nhan tien online.
-  SEPAY_WEBHOOK_API_KEY: emptyToUndefined(z.string().min(MIN_SEPAY_KEY_LENGTH)),
+  // URL callback là thông tin công khai. Không dùng URL để xác thực lệnh ghi nhận tiền.
+  SEPAY_WEBHOOK_API_KEY: emptyToUndefined(
+    z
+      .string()
+      .min(MIN_SEPAY_KEY_LENGTH)
+      .transform((value) => {
+        if (!/^https?:\/\//i.test(value)) return value;
+        process.stderr.write(
+          '[ENV] SEPAY_WEBHOOK_API_KEY đang là URL. Đã tắt nhận webhook SePay.\n',
+        );
+        return undefined;
+      }),
+  ),
   SEPAY_QR_BASE_URL: z.url().default('https://vietqr.app/img'),
   SEPAY_API_TOKEN: emptyToUndefined(z.string()),
+  SEPAY_BIDV_PARENT_ACCOUNT: emptyToUndefined(z.string().regex(/^\d{6,20}$/)),
   SEPAY_API_BASE_URL: z.url().default('https://my.sepay.vn/userapi'),
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),

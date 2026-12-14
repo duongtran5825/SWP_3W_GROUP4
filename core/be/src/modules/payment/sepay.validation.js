@@ -18,12 +18,13 @@ export const sepayWebhookSchema = {
   body: z
     .object({
       id: z
-        .union([z.number().int().positive(), z.string().trim().min(1).max(PAYMENT_ID)])
+        .union([z.number().int().nonnegative(), z.string().trim().min(1).max(PAYMENT_ID)])
         .transform(String),
       transferType: z.enum(['in', 'out']),
       transferAmount: amount,
       gateway: z.string().trim().min(1),
       accountNumber: z.string().trim().min(1),
+      subAccount: z.string().trim().nullish(),
       transactionDate: z.string().nullish(),
       code: z.string().nullish(),
       content: z.string().nullish(),

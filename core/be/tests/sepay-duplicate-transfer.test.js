@@ -84,6 +84,15 @@ describe('Xác thực và tài khoản nhận SePay', () => {
     expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
   });
 
+  it.each([0, '0'])('xác nhận mẫu Gửi thử ID %s mà không ghi tiền', async (id) => {
+    const response = await sendBankTransfer(id);
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ success: true, data: { status: LOG.IGNORED } });
+    expect(prisma.paymentWebhookLog.create).not.toHaveBeenCalled();
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.payment.create).not.toHaveBeenCalled();
+  });
+
   it.each([{ transferType: 'out' }, { gateway: 'VCB' }, { accountNumber: '1234567' }])(
     'không cộng tiền cho %o',
     async (overrides) => {

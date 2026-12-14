@@ -107,6 +107,16 @@ describe('S2-09: cấu hình tài khoản nhận tiền SePay', () => {
     expect(prisma.systemSetting.findUnique).not.toHaveBeenCalled();
   });
 
+  it('lưu VA tĩnh BIDV có chữ và dùng nguyên mã VA trong QR', async () => {
+    const va = '96247TESTVA';
+    expect((await save(account('BIDV', va, 'SCMS TEST'))).status).toBe(200);
+    const instruction = await buildPaymentInstruction(invoice);
+    expect(instruction.accountNumber).toBe(va);
+    expect(new URL(instruction.qrUrl).searchParams.get('acc')).toBe(va);
+    expect((await save(account('BIDV', '96247BAD-VA', ''))).status).toBe(400);
+    expect((await save(account('BIDV', '96247ABCDEFGHIJKLMNO', ''))).status).toBe(400);
+  });
+
   it('rejects a malformed account before writing any setting in the request', async () => {
     const result = await save(account('TCB', 'not-a-number', 'SCMS TEST'));
 

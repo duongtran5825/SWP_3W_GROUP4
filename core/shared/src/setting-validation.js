@@ -58,8 +58,12 @@ export const getSettingValidationError = (setting, value) => {
   // Cấu hình tuỳ chọn được để trống (chưa dùng); chỉ kiểm tra định dạng khi đã nhập.
   if (setting.format === 'bankCode' && value !== '' && !/^[A-Za-z0-9]{2,20}$/.test(value))
     return 'Mã ngân hàng chỉ gồm chữ và số';
-  if (setting.format === 'bankAccountNumber' && value !== '' && !/^\d{6,20}$/.test(value))
-    return 'Số tài khoản gồm 6-20 chữ số';
+  if (
+    setting.format === 'bankAccountNumber' &&
+    value !== '' &&
+    !/^(?:\d{6,20}|96247[A-Z0-9]{1,14})$/.test(value)
+  )
+    return 'Nhập 6–20 chữ số hoặc VA BIDV bắt đầu bằng 96247, tối đa 19 ký tự chữ hoa và số';
   if (setting.format === 'optionalUrl' && value !== '' && !/^https?:\/\/[^\s]+$/i.test(value))
     return 'Liên kết phải bắt đầu bằng http:// hoặc https://';
   if (setting.format === 'phone' && !/^[+()\d][\d\s().-]{7,19}$/.test(value))

@@ -83,6 +83,16 @@ describe('TC-PAY-TIME: biên mili giây, timezone và deadline cố định', ()
       bankPaymentTime({ transactionDate: '2030-01-01 09:59:59' }, invoice, deadline).error,
     ).toBeTruthy();
   });
+  it('chấp nhận lệch đồng hồ tối đa 3 giây nhưng không nới hạn chuyển tiền', () => {
+    const payload = { transactionDate: '2030-01-01 10:14:59' };
+    const before = (ms) => new Date(bankPaidAt.getTime() - ms);
+    for (const ms of [1537, 3000]) {
+      expect(bankPaymentTime(payload, invoice, before(ms))).toEqual({ paidAt: bankPaidAt });
+    }
+    expect(bankPaymentTime(payload, invoice, before(3001)).error).toBeTruthy();
+    const expired = { transactionDate: '2030-01-01 10:15:01' };
+    expect(bankPaymentTime(expired, invoice, bankPaidAt).error).toBeTruthy();
+  });
   it('TC-PAY-TIME-06: counter không có grace, khóa online có grace nhưng deadline không đổi', () => {
     expect(paymentWindow(invoice, 120)).toEqual({
       paymentDeadline: deadline,

@@ -1,6 +1,7 @@
 import { ERROR_CODES } from '@scms/shared';
 import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '../../common/errors/api-error.js';
+import { env } from '../../config/env.js';
 import { getSepayReceivingAccount } from '../setting/setting.service.js';
 
 /** Cấu hình còn thiếu là lỗi tạm thời, để SePay thử lại sau khi cấu hình xong. */
@@ -85,8 +86,29 @@ const sameBank = (bankCode, gateway) => {
   );
 };
 
-/** Kiểm tra cả ngân hàng và số tài khoản, giữ nguyên các số 0 đầu. */
-export const matchesSepayAccount = async (payload) => {
-  const { bankCode, accountNumber } = await requireSepayAccount();
-  return payload.accountNumber === accountNumber && sameBank(bankCode, payload.gateway);
+const isBidvVA = ({ bankCode, accountNumber }) =>
+  sameBank('BIDV', bankCode) && /^96247[A-Z0-9]{1,14}$/.test(accountNumber);
+
+/** API v1 lọc theo tài khoản chính. VA nằm ở sub_account trong từng giao dịch. */
+export const sepayStatementAccount = (account) => {
+  if (!isBidvVA(account)) return account.accountNumber;
+  if (!env.SEPAY_BIDV_PARENT_ACCOUNT)
+    throw ApiError.businessRule('Cần cấu hình tài khoản chính BIDV để đồng bộ giao dịch VA');
+  return env.SEPAY_BIDV_PARENT_ACCOUNT;
 };
+
+/** Chỉ nhận đúng ngân hàng và VA đã tạo QR, không nhận nhầm VA khác cùng tài khoản chính. */
+export const matchesRecipient = (account, payload) => {
+  if (!sameBank(account.bankCode, payload.gateway)) return false;
+  if (!isBidvVA(account)) return payload.accountNumber === account.accountNumber;
+  if (payload.subAccount && payload.subAccount !== account.accountNumber) return false;
+  if (payload.accountNumber === account.accountNumber) return true;
+  return (
+    payload.subAccount === account.accountNumber &&
+    (!env.SEPAY_BIDV_PARENT_ACCOUNT || payload.accountNumber === env.SEPAY_BIDV_PARENT_ACCOUNT)
+  );
+};
+
+/** Kiểm tra lại cấu hình nhận tiền hiện hành cho từng webhook. */
+export const matchesSepayAccount = async (payload) =>
+  matchesRecipient(await requireSepayAccount(), payload);

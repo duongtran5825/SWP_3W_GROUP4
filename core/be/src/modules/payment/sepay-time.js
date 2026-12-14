@@ -11,6 +11,8 @@ const bankFormat = new Intl.DateTimeFormat('sv-SE', {
 });
 import { wholeSecond } from './course-payment-window.service.js';
 
+// Đồng hồ ngân hàng có thể nhanh hơn máy chủ vài giây. Không cộng vào hạn hóa đơn.
+const MAX_CLOCK_SKEW_MS = 3000;
 const BANK_TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u;
 /** SePay cung cấp YYYY-MM-DD HH:mm:ss theo giờ Việt Nam, không theo timezone của server. */
 export const parseSepayTime = (value) => {
@@ -25,7 +27,11 @@ export const bankPaymentTime = (payload, invoice, receivedAt = new Date()) => {
   if (payload.transactionDate === null || payload.transactionDate === undefined)
     return { paidAt: null };
   const paidAt = parseSepayTime(payload.transactionDate);
-  if (!paidAt || paidAt > receivedAt || paidAt.getTime() < wholeSecond(invoice.createdAt))
+  if (
+    !paidAt ||
+    paidAt.getTime() - receivedAt.getTime() > MAX_CLOCK_SKEW_MS ||
+    paidAt.getTime() < wholeSecond(invoice.createdAt)
+  )
     return { error: 'Thời điểm ngân hàng không hợp lệ; cần đối chiếu sao kê trước khi xác nhận' };
   if (paidAt >= invoice.expiresAt)
     return { error: 'Ngân hàng ghi nhận tiền từ hạn thanh toán trở đi; cần đối soát' };
