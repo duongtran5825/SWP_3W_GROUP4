@@ -8,6 +8,7 @@ import { ClassCards } from '@/pages/courses/ClassCards';
 import { ClassQueryState } from '@/pages/courses/ClassQueryState';
 import { listClasses, listMemberClasses } from '@/services/class.service';
 import { listMembers } from '@/services/member.service';
+import { BookingDrawerAction, BookingSearch } from './MemberBookingControls';
 import { StaffBookingDialog } from './StaffBookingDialog';
 
 const defaultPage = { page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE };
@@ -112,7 +113,7 @@ function staffClassPage(data, params, enrolled) {
 }
 
 /** Danh sách tìm lớp và đăng ký hoặc hủy cho hội viên đã chọn. */
-export function MemberBookings({ memberId, mode }) {
+export function MemberBookings({ memberId, mode, inDrawer = false }) {
   const [params, setParams] = useState(defaultPage);
   const [action, setAction] = useState(null);
   const enrolled = mode === 'enrolled';
@@ -127,9 +128,10 @@ export function MemberBookings({ memberId, mode }) {
     <>
       <div className="scms-class-list-panel">
         {!enrolled && (
-          <SearchInput
-            aria-label="Tìm lớp để đăng ký hộ"
-            placeholder="Tìm tên lớp"
+          <BookingSearch
+            count={
+              inDrawer && query.isSuccess && !query.isPlaceholderData ? meta?.total : undefined
+            }
             onSearch={(value) => setParams({ ...defaultPage, search: value.trim() || undefined })}
           />
         )}
@@ -140,9 +142,13 @@ export function MemberBookings({ memberId, mode }) {
             params={{ ...params, page }}
             asOf={query.dataUpdatedAt}
             onPage={(page, pageSize) => setParams((previous) => ({ ...previous, page, pageSize }))}
-            renderActions={(row) => (
-              <StaffBookingAction row={row} enrolled={enrolled} onSelect={setAction} />
-            )}
+            renderActions={(row) =>
+              inDrawer ? (
+                <BookingDrawerAction row={row} onSelect={setAction} />
+              ) : (
+                <StaffBookingAction row={row} enrolled={enrolled} onSelect={setAction} />
+              )
+            }
           />
         </ClassQueryState>
       </div>
