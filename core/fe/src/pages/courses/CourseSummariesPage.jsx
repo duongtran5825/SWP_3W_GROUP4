@@ -1,6 +1,7 @@
+import { SearchInput } from '@/components/common/SearchInput';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { Button, Input, Select, Space, Table, Tag } from 'antd';
+import { Button, Select, Space, Table, Tag } from 'antd';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
 import { useAuth } from '@/hooks/useAuth';
@@ -46,7 +47,7 @@ export default function CourseSummariesPage() {
         }
       />
       <Space wrap>
-        <Input.Search
+        <SearchInput
           aria-label="Tìm tổng kết"
           placeholder="Tìm tên khóa học"
           allowClear

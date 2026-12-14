@@ -1,6 +1,8 @@
+import { TrainingProfile } from './TrainingProfile';
+import { CourseResults } from './CourseResults';
 import { PERMISSIONS } from '@scms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, Card, Col, Empty, Form, Row, Space } from 'antd';
+import { Tabs, Alert, App, Button, Card, Col, Empty, Form, Row, Space } from 'antd';
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -62,7 +64,7 @@ function useProfilePageState(form) {
 }
 
 /** Hồ sơ tài khoản hiện tại, cập nhật thông tin và số khóa học đã đăng ký (S1-45, S1-46). */
-export default function ProfilePage() {
+function AccountPage() {
   const [form] = Form.useForm();
   const { profileQuery, classesQuery, profile, mutation, showCourses, courseSummary } =
     useProfilePageState(form);
@@ -128,4 +130,35 @@ export default function ProfilePage() {
       )}
     </>
   );
+}
+
+export default function ProfilePage() {
+  const { can } = usePermission();
+  const items = [
+    { key: 'account', label: 'Tài khoản', children: <AccountPage /> },
+    can(PERMISSIONS.COACH_PROFILE_UPDATE_OWN) && {
+      key: 'professional',
+      label: 'Hồ sơ huấn luyện viên',
+      children: (
+        <Card title="Hồ sơ huấn luyện viên">
+          <TrainingProfile />
+        </Card>
+      ),
+    },
+    can(PERMISSIONS.MEMBER_PROFILE_READ_OWN) && {
+      key: 'training',
+      label: 'Hồ sơ tập luyện',
+      children: (
+        <Card title="Hồ sơ tập luyện">
+          <TrainingProfile personal />
+        </Card>
+      ),
+    },
+    can(PERMISSIONS.COURSE_SUMMARY_READ_OWN) && {
+      key: 'results',
+      label: 'Khóa học đã hoàn thành',
+      children: <CourseResults />,
+    },
+  ].filter(Boolean);
+  return items.length === 1 ? <AccountPage /> : <Tabs items={items} />;
 }

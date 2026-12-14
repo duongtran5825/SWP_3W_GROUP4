@@ -25,10 +25,7 @@ export default function DashboardPage() {
       <DashboardOverview overview={overview} />
       <div className="scms-section-heading">
         <span>
-          <Typography.Title level={3}>Truy cập nhanh</Typography.Title>
-          <Typography.Text type="secondary">
-            Chọn công việc bạn muốn tiếp tục hôm nay.
-          </Typography.Text>
+          <Typography.Title level={2}>Truy cập nhanh</Typography.Title>
         </span>
       </div>
       <div className="scms-dashboard-shortcuts">

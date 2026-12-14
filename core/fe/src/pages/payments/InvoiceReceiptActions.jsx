@@ -1,3 +1,4 @@
+import { downloadFile } from '@/utils/downloadFile';
 import { DownloadOutlined, PrinterOutlined } from '@ant-design/icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { amountInWords } from '@scms/shared';
@@ -8,19 +9,6 @@ import { PAYMENT_PROVIDER_LABELS, QUERY_KEYS } from '@/constants';
 import { downloadReceipt, getReceipt } from '@/services/payment.service';
 import { formatCurrency, formatDateTime } from '@/utils/format';
 import { invoiceLabel } from './invoiceDetails';
-
-const DOWNLOAD_URL_LIFETIME_MS = 1000;
-
-function saveReceipt(pdf, code) {
-  const url = URL.createObjectURL(pdf);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${code}.pdf`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_LIFETIME_MS);
-}
 
 function ReceiptDocument({ receipt }) {
   const { invoice, center, currency } = receipt;
@@ -110,7 +98,7 @@ export default function InvoiceReceiptActions({ invoice, viewerId }) {
   const [showPrint, setShowPrint] = useState(false);
   const download = useMutation({
     mutationFn: () => downloadReceipt(invoice.id),
-    onSuccess: (pdf) => saveReceipt(pdf, invoice.code),
+    onSuccess: (pdf) => downloadFile(pdf, invoice.code + '.pdf'),
     onError: (error) => message.error(error.message),
   });
   return (

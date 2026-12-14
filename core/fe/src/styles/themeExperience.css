@@ -57,7 +57,7 @@ body {
 .scms-auth-mobile-brand .ant-typography {
   color: var(--scms-text);
 }
-.scms-member-avatar {
+.ant-avatar.scms-member-avatar {
   background: var(--scms-soft-blue);
   color: var(--scms-blue);
 }
@@ -131,4 +131,16 @@ body {
   color: var(--scms-danger);
   background: var(--scms-danger-soft);
   border-color: var(--scms-danger);
+}
+
+:root[data-theme] .ant-table-wrapper .ant-table-placeholder > .ant-table-cell,
+:root[data-theme] .ant-empty .ant-empty-description {
+  color: var(--scms-muted);
+}
+
+.scms-coach-card h3.ant-typography {
+  margin: 0;
+  font-size: 18px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }

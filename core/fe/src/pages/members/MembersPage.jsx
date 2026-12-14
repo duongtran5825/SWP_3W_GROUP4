@@ -71,7 +71,6 @@ export default function MembersPage() {
               style={{
                 borderRadius: 8,
                 fontWeight: 600,
-                boxShadow: '0 4px 12px rgba(22,119,255,0.3)',
               }}
             >
               Thêm hội viên

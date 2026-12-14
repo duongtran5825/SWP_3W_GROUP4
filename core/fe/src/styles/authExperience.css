@@ -13,7 +13,7 @@
 }
 .scms-auth-experience .scms-auth-brand__caption {
   font-family: inherit;
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 .scms-auth-experience .scms-auth-brand__content {
@@ -103,14 +103,6 @@
 }
 .scms-auth-experience .scms-auth-form-wrap {
   max-width: 480px;
-}
-.scms-auth-experience .scms-auth-form-eyebrow {
-  display: block;
-  margin-bottom: 14px;
-  color: var(--scms-blue);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
 }
 .scms-auth-experience .scms-auth-title.ant-typography {
   margin-bottom: 12px;
@@ -209,9 +201,6 @@
     align-items: flex-start;
     padding: 36px 24px;
   }
-  .scms-auth-experience .scms-auth-form-eyebrow {
-    display: none;
-  }
   .scms-auth-experience .scms-auth-form-wrap .ant-input-affix-wrapper,
   .scms-auth-experience .scms-auth-form-wrap .ant-input:not(.ant-input-affix-wrapper .ant-input),
   .scms-auth-experience .scms-auth-form-wrap .ant-btn-primary {
@@ -230,7 +219,7 @@
     font-size: 27px;
   }
   .scms-auth-experience .scms-auth-brand__caption {
-    font-size: 8px;
+    font-size: 13px;
     letter-spacing: 0.06em;
   }
 }

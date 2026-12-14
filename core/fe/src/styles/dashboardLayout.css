@@ -5,3 +5,9 @@
 .scms-dashboard-workspace .scms-kpi-grid > .ant-card {
   min-width: 0;
 }
+
+@container dashboard (min-width: 680px) and (max-width: 1279px) {
+  .scms-kpi-grid:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

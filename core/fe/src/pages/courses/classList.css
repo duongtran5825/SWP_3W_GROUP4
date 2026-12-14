@@ -115,10 +115,8 @@
 .scms-class-card__schedule {
   display: grid;
   gap: 10px;
-  padding: 12px;
-  background: var(--scms-surface-soft);
-  border: 1px solid var(--scms-border-soft);
-  border-radius: var(--scms-control-radius);
+  padding-block: 12px;
+  border-block: 1px solid var(--scms-border-soft);
   color: var(--scms-muted);
   font-size: 13px;
 }
