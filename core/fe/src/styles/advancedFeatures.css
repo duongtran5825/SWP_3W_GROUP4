@@ -16,18 +16,6 @@
   display: flex;
   flex-direction: column;
 }
-.scms-user-table {
-  width: 100%;
-}
-.scms-user-table td {
-  padding: 12px 10px !important;
-}
-.scms-user-table th {
-  padding: 12px 10px !important;
-}
-.scms-user-table .ant-table-cell-fix-right {
-  background: var(--scms-surface) !important;
-}
 @media print {
   .scms-roster-print {
     display: block !important;
