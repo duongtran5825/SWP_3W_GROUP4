@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Flex, Select, Tabs, Typography } from 'antd';
 import { useState } from 'react';
-import { SearchInput } from '@/components/common/SearchInput';
 import { QUERY_KEYS, TABLE } from '@/constants';
 import { ENROLLMENT_STATUS } from '@/constants/classes';
 import { ClassCards } from '@/pages/courses/ClassCards';
@@ -24,33 +23,30 @@ function MemberPicker({ onSelect }) {
     queryFn: () => listMembers({ search }),
     enabled: Boolean(search),
   });
+
   return (
     <Card title="Chọn hội viên để hỗ trợ">
       <Flex vertical gap="middle">
-        <SearchInput
-          aria-label="Tìm hội viên"
+        <Typography.Text type="secondary">
+          Gõ tên, email hoặc số điện thoại để chọn hội viên và hỗ trợ đăng ký lớp.
+        </Typography.Text>
+        <Select
+          showSearch
+          filterOption={false}
+          onSearch={(val) => setSearch(val.trim())}
+          allowClear
+          style={{ width: '100%' }}
+          aria-label="Chọn hội viên"
           placeholder="Tìm theo tên, email hoặc số điện thoại"
-          onSearch={(value) => {
-            setSearch(value.trim());
-            onSelect(null);
-          }}
+          loading={query.isFetching}
+          onChange={(id) => onSelect(id ?? null)}
+          options={(query.data?.data ?? []).map(({ id, fullName, phone, email }) => ({
+            value: id,
+            label: [fullName, phone || email].filter(Boolean).join(' · '),
+          }))}
+          notFoundContent={search ? 'Không tìm thấy hội viên' : 'Gõ tên, email hoặc SĐT để tìm'}
         />
-        {search && (
-          <ClassQueryState query={query}>
-            <Select
-              aria-label="Chọn hội viên"
-              placeholder="Chọn hội viên"
-              key={search}
-              options={(query.data?.data ?? []).map(({ id, fullName, phone, email }) => ({
-                value: id,
-                label: [fullName, phone || email].filter(Boolean).join(' · '),
-              }))}
-              notFoundContent="Không tìm thấy hội viên"
-              onChange={onSelect}
-              allowClear
-            />
-          </ClassQueryState>
-        )}
+        {query.isError && <Alert type="error" title={query.error.message} />}
       </Flex>
     </Card>
   );
