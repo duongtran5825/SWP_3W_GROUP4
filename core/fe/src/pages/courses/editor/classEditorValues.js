@@ -55,6 +55,7 @@ export function classEditorValues(item) {
 export function classEditorPayload(values) {
   return {
     name: values.name,
+    ...(values.coverImage !== undefined && { coverImage: values.coverImage }),
     description: values.description?.trim() || null,
     subjectId: values.subjectId,
     roomId: values.roomId,
@@ -111,4 +112,21 @@ export function previewClassSessions({ startsOn, endsOn, weeklySchedule }, now =
   return [...result.values()]
     .sort((a, b) => a.startAt.valueOf() - b.startAt.valueOf())
     .map(({ key, startAt, endAt }) => ({ key, startAt: startAt.format(), endAt: endAt.format() }));
+}
+
+/** Chỉ sao chép cấu hình, yêu cầu nhập ngày mới trước khi tạo lớp. */
+export function copyClassValues(item) {
+  const { description, subjectId, roomId, coachId, capacity, price, weeklySchedule } =
+    classEditorValues(item);
+  return {
+    name: item.name,
+    description,
+    subjectId,
+    roomId,
+    coachId,
+    capacity,
+    price,
+    weeklySchedule,
+    status: CLASS_STATUS.OPEN,
+  };
 }

@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, DatePicker, Flex, Form, Input, Modal, Select, Table } from 'antd';
+import { Alert, App, Button, DatePicker, Flex, Form, Input, Modal, Table } from 'antd';
 import dayjs from 'dayjs';
-import { useState } from 'react';
-import { DATE_FORMATS, QUERY_KEYS, VIETNAM_TIME_ZONE } from '@/constants';
+import { DATE_FORMATS, QUERY_KEYS, TABLE, VIETNAM_TIME_ZONE } from '@/constants';
 import { SCHEDULE_UI } from '@/constants/schedule';
 import {
   CATALOG_QUERY_KEYS,
@@ -13,61 +12,50 @@ import {
 import { formatDateTime } from '@/utils/format';
 
 const reasonMaxLength = 500;
-const cancelled = 'cancel';
 const vietnamIso = (date) =>
-  dayjs.tz(date.format(SCHEDULE_UI.DATETIME_PATTERN), VIETNAM_TIME_ZONE).toISOString();
+  dayjs
+    .tz(date.startOf('minute').format(SCHEDULE_UI.DATETIME_PATTERN), VIETNAM_TIME_ZONE)
+    .toISOString();
 
-function MaintenanceSessions({ items, assignments, onAssignment, busy }) {
-  const columns = [
-    { title: 'Lớp', dataIndex: ['gymClass', 'name'] },
-    { title: 'Buổi học', dataIndex: 'startAt', render: formatDateTime },
-    {
-      title: 'Xử lý',
-      key: 'resolution',
-      render: (_, session) => (
-        <Select
-          aria-label={`Xử lý buổi ${session.gymClass.name} ${formatDateTime(session.startAt)}`}
-          placeholder="Chọn cách xử lý"
-          style={{ width: 210 }}
-          disabled={busy}
-          value={assignments[session.id]}
-          onChange={(value) => onAssignment(session.id, value)}
-          options={[
-            ...session.suggestions.map(({ id, name }) => ({ value: id, label: name })),
-            { value: cancelled, label: 'Hủy buổi học' },
-          ]}
-        />
-      ),
-    },
-  ];
+const sessionColumns = [
+  { title: 'Lớp', dataIndex: ['gymClass', 'name'] },
+  { title: 'Bắt đầu', dataIndex: 'startAt', render: formatDateTime },
+  { title: 'Kết thúc', dataIndex: 'endAt', render: formatDateTime },
+];
+
+function MaintenancePreview({ sessions }) {
+  if (!sessions.length)
+    return <Alert type="success" showIcon title="Khung giờ bảo trì không trùng lịch học." />;
+
   return (
-    <Table
-      rowKey="id"
-      columns={columns}
-      dataSource={items}
-      pagination={false}
-      scroll={{ x: 560 }}
-    />
+    <Flex vertical gap="small">
+      <Alert
+        type="warning"
+        showIcon
+        title="Bảo trì trùng lịch học. Vui lòng chọn khung giờ khác."
+      />
+      <Table
+        rowKey="id"
+        size="small"
+        columns={sessionColumns}
+        dataSource={sessions}
+        pagination={{ pageSize: TABLE.DEFAULT_PAGE_SIZE, hideOnSinglePage: true }}
+      />
+    </Flex>
   );
 }
 
 function useMaintenance(roomId, onClose) {
-  const [assignments, setAssignments] = useState({});
   const queryClient = useQueryClient();
   const { message } = App.useApp();
   const preview = useMutation({ mutationFn: (range) => previewRoomMaintenance(roomId, range) });
-  const sessions = preview.data?.data ?? [];
-  const complete = preview.isSuccess && sessions.every(({ id }) => assignments[id] !== undefined);
   const save = useMutation({
     mutationFn: ({ reason }) =>
       saveRoomMaintenance(roomId, {
         ...preview.variables,
         reason: reason.trim(),
-        assignments: sessions.map(({ id }) => ({
-          sessionId: id,
-          roomId: assignments[id] === cancelled ? null : assignments[id],
-        })),
       }),
+    onError: () => preview.reset(),
     onSuccess: async () => {
       await Promise.all(
         [
@@ -83,18 +71,14 @@ function useMaintenance(roomId, onClose) {
   const reset = () => {
     preview.reset();
     save.reset();
-    setAssignments({});
   };
-  return { preview, save, sessions, complete, assignments, setAssignments, reset };
+  return { preview, save, reset };
 }
 
-/** Xem trước ảnh hưởng và xác nhận cách xử lý từng buổi trước khi lưu bảo trì. */
+/** Chỉ áp dụng khung giờ đã kiểm tra và không trùng buổi học. */
 export function RoomMaintenanceModal({ room, onClose }) {
   const [form] = Form.useForm();
-  const { preview, save, sessions, complete, assignments, setAssignments, reset } = useMaintenance(
-    room.id,
-    onClose,
-  );
+  const { preview, save, reset } = useMaintenance(room.id, onClose);
   const handlePreview = async () => {
     const values = await form.validateFields(['dates']).catch(() => null);
     if (!values) return;
@@ -104,6 +88,7 @@ export function RoomMaintenanceModal({ room, onClose }) {
   };
   const busy = preview.isPending || save.isPending;
   const error = save.error ?? preview.error;
+  const canSave = preview.isSuccess && preview.data.data.length === 0 && !busy;
   return (
     <Modal
       open
@@ -111,7 +96,7 @@ export function RoomMaintenanceModal({ room, onClose }) {
       title={`Bảo trì · ${room.name}`}
       okText="Áp dụng kế hoạch"
       cancelText="Đóng"
-      okButtonProps={{ disabled: busy || !complete }}
+      okButtonProps={{ disabled: !canSave }}
       confirmLoading={save.isPending}
       onOk={form.submit}
       onCancel={() => !save.isPending && onClose()}
@@ -122,14 +107,18 @@ export function RoomMaintenanceModal({ room, onClose }) {
           form={form}
           layout="vertical"
           disabled={busy}
-          onFinish={(values) => complete && !busy && save.mutate(values)}
+          onFinish={(values) => canSave && save.mutate(values)}
         >
           <Form.Item
             name="dates"
             label="Khoảng bảo trì (giờ Việt Nam)"
             rules={[{ required: true }]}
           >
-            <DatePicker.RangePicker showTime format={DATE_FORMATS.DATE_TIME} onChange={reset} />
+            <DatePicker.RangePicker
+              showTime={{ format: 'HH:mm' }}
+              format={DATE_FORMATS.DATE_TIME}
+              onChange={reset}
+            />
           </Form.Item>
           <Form.Item name="reason" label="Lý do" rules={[{ required: true, whitespace: true }]}>
             <Input.TextArea maxLength={reasonMaxLength} />
@@ -138,16 +127,7 @@ export function RoomMaintenanceModal({ room, onClose }) {
             Xem buổi bị ảnh hưởng
           </Button>
         </Form>
-        {preview.isSuccess && (
-          <MaintenanceSessions
-            items={sessions}
-            assignments={assignments}
-            busy={busy}
-            onAssignment={(id, value) =>
-              setAssignments((previous) => ({ ...previous, [id]: value }))
-            }
-          />
-        )}
+        {preview.isSuccess && <MaintenancePreview sessions={preview.data.data} />}
       </Flex>
     </Modal>
   );

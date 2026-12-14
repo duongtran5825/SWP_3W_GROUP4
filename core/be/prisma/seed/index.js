@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../../src/common/utils/password.js';
 import { prisma } from '../../src/config/db.js';
 import { env } from '../../src/config/env.js';
-import { AUDIT_ACTIONS, ENTITIES } from '../../src/constants/index.js';
+import { AUDIT_ACTIONS, CENTER_MANAGER_ROLE_CODE, ENTITIES } from '../../src/constants/index.js';
 import { logger } from '../../src/config/logger.js';
 import { seedMockData } from './mock/index.js';
-import { SEED_ADMIN_ROLE_CODE, SEED_ROLES } from './roles.seed.js';
+import { SEED_ROLES } from './roles.seed.js';
 
 /** Dong bo registry permission vao DB (them moi + cap nhat label). */
 async function seedPermissions() {
@@ -117,7 +117,9 @@ async function seedAdminUser() {
     logger.warn('Bo qua seed admin: thieu SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD trong .env');
     return;
   }
-  const adminRole = await prisma.role.findUniqueOrThrow({ where: { code: SEED_ADMIN_ROLE_CODE } });
+  const adminRole = await prisma.role.findUniqueOrThrow({
+    where: { code: CENTER_MANAGER_ROLE_CODE },
+  });
   const existing = await prisma.user.findUnique({ where: { email: env.SEED_ADMIN_EMAIL } });
   if (existing) {
     if (!existing.emailVerifiedAt) {

@@ -7,6 +7,8 @@ import { CLASS_STATUS_META } from '@/constants/classes';
 const subjectOptions = (subjects) =>
   subjects?.map(({ id, name }) => ({ value: id, label: name })) ?? [];
 
+const coachOptions = (query) =>
+  query.data?.data?.coaches?.map((c) => ({ value: c.id, label: c.fullName }));
 const statusOptions = Object.entries(CLASS_STATUS_META).map(([value, { label }]) => ({
   value,
   label,
@@ -25,12 +27,22 @@ export function ClassListFilters({ management, query, params, onFilter, extra })
             placeholder="Tìm tên lớp"
             onSearch={(value) => onFilter({ search: value.trim() || undefined })}
           />
+          {management && (
+            <Select
+              aria-label="Trạng thái lớp"
+              placeholder="Tất cả trạng thái"
+              allowClear
+              value={params.status}
+              options={statusOptions}
+              onChange={(status) => onFilter({ status })}
+            />
+          )}
           <Button
             icon={<FilterOutlined aria-hidden />}
             aria-controls={filtersId}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
-            type={params.subjectId || params.status ? 'primary' : 'default'}
+            type={params.subjectId || params.coachId || open ? 'primary' : 'default'}
           >
             Bộ lọc
           </Button>
@@ -50,12 +62,13 @@ export function ClassListFilters({ management, query, params, onFilter, extra })
         />
         {management && (
           <Select
-            aria-label="Trạng thái lớp"
-            placeholder="Tất cả trạng thái"
+            aria-label="Huấn luyện viên"
+            placeholder="Tất cả HLV"
             allowClear
-            value={params.status}
-            options={statusOptions}
-            onChange={(status) => onFilter({ status })}
+            value={params.coachId}
+            loading={query.isPending}
+            options={coachOptions(query)}
+            onChange={(coachId) => onFilter({ coachId })}
           />
         )}
       </div>

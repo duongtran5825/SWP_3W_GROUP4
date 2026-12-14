@@ -12,16 +12,16 @@ export const ownCoach = async (req, res) =>
 export const saveCoach = async (req, res) =>
   sendSuccess(res, { data: await profiles.updateCoach(req.validated.body, req.user) });
 
-/** GET /me/coach-profile/avatar: lấy ảnh đại diện chính chủ HLV. */
-export const ownAvatar = async (req, res) => {
-  const data = await avatar.getOwnAvatar(req.user.id);
+/** Đọc ảnh cá nhân của HLV. */
+export const ownPhoto = (kind) => async (req, res) => {
+  const data = await avatar.getOwnPhoto(req.user.id, kind);
   res.type(data.mime).set('Cache-Control', 'private, no-store').send(data.bytes);
 };
 
-/** PUT /me/coach-profile/avatar: tải lên ảnh đại diện HLV. */
-export const uploadAvatar = async (req, res) =>
+/** Cập nhật ảnh bìa hoặc ảnh đại diện của HLV. */
+export const uploadPhoto = (kind) => async (req, res) =>
   sendSuccess(res, {
-    data: await avatar.updateAvatar(req.body, req.get('content-type'), req.user),
+    data: await avatar.updatePhoto(kind, req.body, req.get('content-type'), req.user),
   });
 
 /** GET /me/member-profile: hồ sơ tập luyện của hội viên hiện tại. */
@@ -70,8 +70,8 @@ export const coachDetail = async (req, res) =>
 export const coachSubjects = async (_req, res) =>
   sendSuccess(res, { data: await directory.listCoachSubjects() });
 
-/** GET /coaches/:id/avatar: trả ảnh đại diện riêng, không nhúng blob vào JSON. */
-export const coachAvatar = async (req, res) => {
-  const result = await directory.getCoachAvatar(req.validated.params.id);
+/** Trả ảnh riêng theo quyền xem danh bạ. */
+export const coachPhoto = (kind) => async (req, res) => {
+  const result = await directory.getCoachPhoto(req.validated.params.id, kind);
   res.type(result.mime).set('Cache-Control', 'private, no-store').send(result.data);
 };

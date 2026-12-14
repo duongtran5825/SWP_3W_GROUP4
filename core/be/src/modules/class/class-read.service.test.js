@@ -17,7 +17,9 @@ vi.mock('../../config/db.js', () => ({
   Enums: {
     ClassStatus: { OPEN: 'OPEN', CANCELLED: 'CANCELLED' },
     SessionStatus: { SCHEDULED: 'SCHEDULED', CANCELLED: 'CANCELLED' },
-    EnrollmentStatus: { BOOKED: 'BOOKED' },
+    EnrollmentStatus: { BOOKED: 'BOOKED', PENDING_PAYMENT: 'PENDING_PAYMENT' },
+    WaitlistStatus: { OFFERED: 'OFFERED' },
+    InvoiceStatus: { PENDING: 'PENDING' },
   },
   prisma: {
     gymClass: { findMany: mocks.findMany, count: mocks.count },
@@ -135,4 +137,50 @@ describe('open class list', () => {
       }),
     );
   });
+});
+it('summarizes the scoped result before pagination and includes live holds in occupancy', async () => {
+  const groupBy = vi.fn().mockResolvedValue([{ memberId: 1 }, { memberId: 2 }]);
+  const base = {
+    status: 'OPEN',
+    capacity: 3,
+    enrollments: [],
+    _count: { enrollments: 1, waitlist: 0 },
+  };
+  const findMany = vi
+    .fn()
+    .mockResolvedValueOnce([
+      { ...base, id: 5 },
+      { ...base, id: 4, _count: { enrollments: 2, waitlist: 1 } },
+      { ...base, id: 3, capacity: 2, enrollments: [{ id: 22 }] },
+      { ...base, id: 2, status: 'CLOSED', capacity: 1 },
+    ])
+    .mockResolvedValueOnce([
+      {
+        ...base,
+        id: 4,
+        coach: { id: 2, fullName: 'An' },
+        startsOn: new Date(),
+        endsOn: new Date(),
+        sessions: [],
+      },
+    ]);
+  mocks.transaction.mockImplementationOnce((fn) =>
+    fn({ gymClass: { findMany }, classEnrollment: { groupBy } }),
+  );
+  const result = await list(
+    {
+      scope: 'management',
+      page: 1,
+      pageSize: 1,
+      sortBy: 'enrolledCount',
+      direction: 'desc',
+      subjectId: 7,
+    },
+    { user: { id: 2 }, permissions: new Set(['schedule.view_teaching']) },
+  );
+  expect(result.meta).toMatchObject({ total: 4, stats: { members: 2, open: 3, full: 2 } });
+  const where = findMany.mock.calls[0][0].where;
+  expect(where.AND[0].OR[0]).toEqual({ coachId: 2 });
+  expect(groupBy.mock.calls[0][0].where.gymClass).toEqual(where);
+  expect(findMany.mock.calls[1][0].where.id.in).toEqual([4]);
 });

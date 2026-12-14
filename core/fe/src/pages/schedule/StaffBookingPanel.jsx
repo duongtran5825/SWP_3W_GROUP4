@@ -1,13 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Flex, Select, Tabs, Typography } from 'antd';
+import { Alert, Button, Flex, Tabs, Typography } from 'antd';
 import { useState } from 'react';
-import { SearchInput } from '@/components/common/SearchInput';
 import { QUERY_KEYS, TABLE } from '@/constants';
 import { ENROLLMENT_STATUS } from '@/constants/classes';
 import { ClassCards } from '@/pages/courses/ClassCards';
 import { ClassQueryState } from '@/pages/courses/ClassQueryState';
 import { listClasses, listMemberClasses } from '@/services/class.service';
-import { listMembers } from '@/services/member.service';
+import { BookingMemberPicker } from './BookingMemberPicker';
 import { BookingDrawerAction, BookingSearch } from './MemberBookingControls';
 import { StaffBookingDialog } from './StaffBookingDialog';
 
@@ -16,45 +15,6 @@ const modes = [
   { key: 'enrolled', label: 'Đã đăng ký' },
   { key: 'open', label: 'Đăng ký lớp mới' },
 ];
-
-function MemberPicker({ onSelect }) {
-  const [search, setSearch] = useState('');
-  const query = useQuery({
-    queryKey: [...QUERY_KEYS.MEMBERS, 'booking-search', search],
-    queryFn: () => listMembers({ search }),
-    enabled: Boolean(search),
-  });
-  return (
-    <Card title="Chọn hội viên để hỗ trợ">
-      <Flex vertical gap="middle">
-        <SearchInput
-          aria-label="Tìm hội viên"
-          placeholder="Tìm theo tên, email hoặc số điện thoại"
-          onSearch={(value) => {
-            setSearch(value.trim());
-            onSelect(null);
-          }}
-        />
-        {search && (
-          <ClassQueryState query={query}>
-            <Select
-              aria-label="Chọn hội viên"
-              placeholder="Chọn hội viên"
-              key={search}
-              options={(query.data?.data ?? []).map(({ id, fullName, phone, email }) => ({
-                value: id,
-                label: [fullName, phone || email].filter(Boolean).join(' · '),
-              }))}
-              notFoundContent="Không tìm thấy hội viên"
-              onChange={onSelect}
-              allowClear
-            />
-          </ClassQueryState>
-        )}
-      </Flex>
-    </Card>
-  );
-}
 
 function staffAction(row, enrolled) {
   if (!enrolled) {
@@ -165,7 +125,7 @@ export function StaffBookingPanel() {
   const [mode, setMode] = useState('open');
   return (
     <Flex vertical gap="middle" align="stretch">
-      <MemberPicker onSelect={setMemberId} />
+      <BookingMemberPicker memberId={memberId} onSelect={setMemberId} />
       {memberId ? (
         <>
           <Tabs

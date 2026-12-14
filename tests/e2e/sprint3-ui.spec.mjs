@@ -181,43 +181,6 @@ test('UI-F2-02: gợi ý hội viên khi gõ và tách tab đăng ký hộ', asy
   await expect(page.getByRole('tab', { name: 'Đăng ký lớp mới', exact: true })).toBeVisible();
 });
 
-test('S3-85: xem buổi bảo trì, chọn phòng và áp dụng', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'Bảng kế hoạch bảo trì desktop');
-  await admin(page);
-  await page.goto('/schedule?tab=rooms');
-  await page.getByPlaceholder('Tìm tên danh mục').fill(f.room.name);
-  await page.getByPlaceholder('Tìm tên danh mục').press('Enter');
-  await card(page, f.room.name).getByRole('button', { name: 'Bảo trì' }).click();
-  const maintenance = dialog(page, 'Bảo trì ·');
-  const inputs = maintenance.locator('.ant-picker input');
-  const s = item.sessions[1];
-  const format = (iso) =>
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })
-      .format(new Date(iso))
-      .replace(',', '');
-  await inputs.nth(0).fill(format(s.startAt));
-  await inputs.nth(0).press('Enter');
-  await inputs.nth(1).fill(format(s.endAt));
-  await inputs.nth(1).press('Enter');
-  await maintenance.getByLabel('Lý do', { exact: true }).fill('Bảo trì máy lạnh');
-  await maintenance.getByRole('button', { name: 'Xem buổi bị ảnh hưởng' }).click();
-  await maintenance.getByRole('combobox').click();
-  await page.getByTitle(new RegExp(f.roomOther.name)).click();
-  await maintenance.getByRole('button', { name: 'Áp dụng kế hoạch' }).click();
-  await expect(maintenance).not.toBeVisible();
-  expect((await prisma.classSession.findUniqueOrThrow({ where: { id: s.id } })).roomId).toBe(
-    f.roomOther.id,
-  );
-});
-
 test('UI-F2: lịch tuần 7 cột, lọc phòng và chuyển từ lịch trống sang lớp mở', async ({
   page,
 }, info) => {

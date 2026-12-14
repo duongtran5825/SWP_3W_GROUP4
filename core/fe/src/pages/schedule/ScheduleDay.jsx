@@ -1,4 +1,4 @@
-import { CalendarOutlined } from '@ant-design/icons';
+import { Button } from 'antd';
 import { VIETNAM_TIME_ZONE } from '@/constants';
 import { vietnamInput } from '@/utils/schedule';
 import { ScheduleList } from './ScheduleList';
@@ -8,33 +8,45 @@ const weekdayFormat = new Intl.DateTimeFormat('vi-VN', {
   timeZone: VIETNAM_TIME_ZONE,
 });
 
-/** Ngày trống giữ bố cục gọn; ngày hiện tại được nhận diện theo giờ Việt Nam. */
-export function ScheduleDay({ day, events, kind, actions }) {
+/** Bấm vào tiêu đề ngày trong lịch tuần để xem riêng các buổi của ngày đó. */
+export function ScheduleDay({ day, events, kind, actions, onSelect }) {
   const isToday = day.isSame(vietnamInput(new Date()), 'day');
-  const weekday = weekdayFormat.format(day.toDate());
+  const name = weekdayFormat.format(day.toDate());
+  const weekday = name.charAt(0).toLocaleUpperCase('vi-VN') + name.slice(1);
+  const date = day.format('DD/MM/YYYY');
+  const count = events.length ? `${events.length} buổi` : 'Lịch trống';
+  const heading = (
+    <span className="scms-schedule-day__heading">
+      <time dateTime={day.format('YYYY-MM-DD')}>{day.format('DD')}</time>
+      <span className="scms-schedule-day__label">
+        <strong>{weekday}</strong>
+        <span>{count}</span>
+      </span>
+      {isToday && <span className="scms-schedule-day__today">Hôm nay</span>}
+    </span>
+  );
+
   return (
-    <section className={`scms-schedule-day ${isToday ? 'scms-schedule-day--today' : ''}`}>
-      <header className="scms-schedule-day__header">
-        <div>
-          <span>{weekday.charAt(0).toLocaleUpperCase('vi-VN') + weekday.slice(1)}</span>
-          <strong>{day.format('DD/MM')}</strong>
-        </div>
-        {isToday ? (
-          <span className="scms-schedule-day__today">Hôm nay</span>
-        ) : (
-          events.length > 0 && (
-            <span className="scms-schedule-day__count">{events.length} buổi</span>
-          )
-        )}
-      </header>
-      {events.length ? (
-        <ScheduleList kind={kind} events={events} actions={actions} />
+    <section
+      className="scms-schedule-day"
+      aria-label={`${weekday}, ${date}`}
+      aria-current={isToday ? 'date' : undefined}
+      data-empty={!events.length}
+    >
+      {onSelect ? (
+        <Button
+          type="text"
+          className="scms-schedule-day__header"
+          aria-label={`Xem lịch ${weekday}, ${date}${isToday ? ', hôm nay' : ''}, ${count}`}
+          title={`Xem lịch ngày ${date}`}
+          onClick={() => onSelect(day)}
+        >
+          {heading}
+        </Button>
       ) : (
-        <div className="scms-schedule-day__empty">
-          <CalendarOutlined aria-hidden />
-          <span>Không có buổi học</span>
-        </div>
+        <header className="scms-schedule-day__header">{heading}</header>
       )}
+      {events.length > 0 && <ScheduleList kind={kind} events={events} actions={actions} />}
     </section>
   );
 }

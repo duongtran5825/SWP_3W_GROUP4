@@ -16,10 +16,10 @@ export const unlockAttendance = (id, reason) =>
   http.post(`/classes/sessions/${id}/attendance-unlock`, { reason });
 /** Lịch sử điểm danh của người dùng hiện tại, có bộ lọc và phân trang. */
 export const getOwnAttendance = (params) => http.get('/attendance/me', { params });
-/** Xem buổi bị ảnh hưởng và phòng thay thế đủ điều kiện. */
+/** Xem các buổi trùng khung giờ bảo trì. */
 export const previewMaintenance = (id, params) =>
   http.get(`/rooms/${id}/maintenance-preview`, { params });
-/** Áp dụng toàn bộ kế hoạch chuyển phòng hoặc hủy buổi. */
+/** Lưu lịch bảo trì khi phòng trống. */
 export const createMaintenance = (id, data) => http.post(`/rooms/${id}/maintenance`, data);
 /** Xem lớp đang dạy và đăng ký tương lai trước khi khóa. */
 export const getLockPreview = (id) => http.get(`/users/${id}/lock-preview`);

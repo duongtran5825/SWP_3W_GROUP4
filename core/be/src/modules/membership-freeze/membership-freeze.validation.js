@@ -58,7 +58,8 @@ export const maintenanceSchema = {
       reason,
       assignments: z
         .array(z.object({ sessionId: id, roomId: id.nullable() }).strict())
-        .max(CLASS_LIMITS.MAX_SCHEDULE_DAYS),
+        .max(CLASS_LIMITS.MAX_SCHEDULE_DAYS)
+        .default([]),
     })
     .strict()
     .refine((v) => new Date(v.endAt) > new Date(v.startAt), 'Khoảng bảo trì không hợp lệ')

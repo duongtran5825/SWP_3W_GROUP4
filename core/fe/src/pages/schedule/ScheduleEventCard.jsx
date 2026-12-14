@@ -1,10 +1,13 @@
-import { ClockCircleOutlined, EnvironmentOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  ArrowUpOutlined,
+  ClockCircleOutlined,
+  EnvironmentOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { Button, Card, Tag } from 'antd';
 import { generatePath, Link } from 'react-router';
-import { StatusTag } from '@/components/common/StatusTag';
 import { DATE_FORMATS, ROUTES } from '@/constants';
-import { ATTENDANCE_STATUS_META } from '@/constants/attendance';
-import { SESSION_STATUS } from '@/constants/schedule';
+import { ENROLLMENT_STATUS, SESSION_STATUS } from '@/constants/schedule';
 import { vietnamInput } from '@/utils/schedule';
 import { ScheduleStatusTag } from './ScheduleStatusTag';
 import { SessionExcuseActions } from './SessionExcuseActions';
@@ -15,20 +18,18 @@ const detailPaths = {
   own: ROUTES.OPEN_CLASS_DETAIL,
 };
 
-function EventTags({ event, kind }) {
-  const changed = event.status === SESSION_STATUS.CANCELLED || Boolean(event.rescheduledAt);
-  const personal = kind !== 'management';
-  return (
-    <div className="scms-calendar-event__tags">
-      {personal && event.subject && <Tag color="blue">{event.subject}</Tag>}
-      <ScheduleStatusTag status={event.status} endAt={event.endAt} />
-      {personal && event.enrollmentStatus && <ScheduleStatusTag status={event.enrollmentStatus} />}
-      {personal && event.attendanceStatus && (
-        <StatusTag value={event.attendanceStatus} meta={ATTENDANCE_STATUS_META} />
-      )}
-      {changed && <Tag color="orange">Lịch đã thay đổi / hủy</Tag>}
-    </div>
-  );
+// Thẻ chỉ nêu trạng thái cần chú ý nhất. Chi tiết buổi vẫn có đủ thông tin đăng ký và điểm danh.
+function eventStatus(event, kind) {
+  const own = kind === 'own';
+  if (
+    event.status === SESSION_STATUS.CANCELLED ||
+    (own && event.enrollmentStatus === ENROLLMENT_STATUS.CANCELLED)
+  )
+    return SESSION_STATUS.CANCELLED;
+  if (own && event.attendanceStatus) return event.attendanceStatus;
+  if (event.status === SESSION_STATUS.COMPLETED || new Date(event.endAt) <= new Date())
+    return SESSION_STATUS.COMPLETED;
+  return own && event.enrollmentStatus ? event.enrollmentStatus : event.status;
 }
 
 function EventActions({ event, kind, actions }) {
@@ -38,8 +39,17 @@ function EventActions({ event, kind, actions }) {
   return (
     <div className="scms-calendar-event__actions">
       {detailPath && (
-        <Link className="scms-calendar-class-link" to={detailPath} state={actions.backState}>
-          Chi tiết lớp
+        <Link
+          className="scms-calendar-class-link"
+          to={detailPath}
+          state={actions.backState}
+          title="Chi tiết lớp"
+          aria-label="Chi tiết lớp"
+        >
+          <span>
+            Chi tiết<span className="scms-calendar-link-suffix"> lớp</span>
+          </span>
+          <ArrowUpOutlined aria-hidden rotate={45} />
         </Link>
       )}
       {actions.canAttend(event) && (
@@ -56,46 +66,46 @@ function EventActions({ event, kind, actions }) {
 
 /** Thông tin từng buổi và các thao tác hợp lệ trong phạm vi lịch đang mở. */
 export function ScheduleEventCard({ event, kind, actions }) {
-  const hasEnded =
-    event.status === SESSION_STATUS.COMPLETED ||
-    (event.status === SESSION_STATUS.SCHEDULED && new Date(event.endAt) < new Date());
+  const status = eventStatus(event, kind);
   const startTime = vietnamInput(event.startAt).format(DATE_FORMATS.TIME);
 
   return (
-    <Card
-      size="small"
-      className={`scms-calendar-event ${hasEnded ? 'scms-calendar-event--past' : ''}`}
-    >
+    <Card size="small" className="scms-calendar-event" data-status={status}>
       <div className="scms-calendar-event__time">
         <ClockCircleOutlined aria-hidden />
         <span>
           {startTime} – {vietnamInput(event.endAt).format(DATE_FORMATS.TIME)}
         </span>
       </div>
-      <strong className="scms-calendar-event__title">
-        <Button
-          type="text"
-          className="scms-calendar-title-button"
-          title="Xem chi tiết buổi học"
-          aria-label={`Xem buổi ${event.className} lúc ${startTime}`}
-          onClick={() => actions.onDetail(event)}
-        >
-          {event.className}
-        </Button>
-      </strong>
-      <EventTags event={event} kind={kind} />
-      {event.room && (
-        <div className="scms-calendar-event__meta">
-          <EnvironmentOutlined aria-hidden />
-          <span title={event.room}>{event.room}</span>
-        </div>
-      )}
-      {kind !== 'teaching' && event.coach && (
-        <div className="scms-calendar-event__meta scms-calendar-event__coach">
-          <UserOutlined aria-hidden />
-          <span title={event.coach}>{event.coach}</span>
-        </div>
-      )}
+      <Button
+        type="text"
+        className="scms-calendar-title-button"
+        title="Xem chi tiết buổi học"
+        aria-label={`Xem buổi ${event.className} lúc ${startTime}`}
+        onClick={() => actions.onDetail(event)}
+      >
+        {event.className}
+      </Button>
+      <div className="scms-calendar-event__info">
+        {event.room && (
+          <div className="scms-calendar-event__meta">
+            <EnvironmentOutlined aria-hidden />
+            <span title={event.room}>{event.room}</span>
+          </div>
+        )}
+        {kind !== 'teaching' && event.coach && (
+          <div className="scms-calendar-event__meta">
+            <UserOutlined aria-hidden />
+            <span title={event.coach}>{event.coach}</span>
+          </div>
+        )}
+      </div>
+      <div className="scms-calendar-event__tags">
+        <ScheduleStatusTag status={status} />
+        {event.rescheduledAt && status !== SESSION_STATUS.CANCELLED && (
+          <Tag color="orange">Đã đổi lịch</Tag>
+        )}
+      </div>
       <EventActions event={event} kind={kind} actions={actions} />
     </Card>
   );

@@ -1,24 +1,35 @@
+import sharp from 'sharp';
 import { ApiError } from '../../common/errors/api-error.js';
 import { prisma } from '../../config/db.js';
 import { PROFILE_LIMITS as L } from '../../constants/profile.js';
 import { saveProfile } from './profile.service.js';
 
-const PNG_SIGNATURE = '89504e470d0a1a0a';
-const JPEG_SIGNATURE = 'ffd8ff';
-const PNG_BYTES = 8;
-const JPEG_BYTES = 3;
-const JPEG_END_BYTES = 2;
+const MAX_EDGE = { avatar: 512, cover: 1600 };
 
-/** Kiểm tra chữ ký file thay vì tin filename/Content-Type; SVG và dữ liệu giả bị từ chối. */
-export const updateAvatar = async (body, mime, actor) => {
+async function preparePhoto(body, mime, kind) {
   if (!Buffer.isBuffer(body) || !body.length || body.length > L.AVATAR_BYTES)
-    throw ApiError.badRequest('Ảnh phải là JPG/PNG, tối đa 2 MB');
-  const png = body.subarray(0, PNG_BYTES).toString('hex') === PNG_SIGNATURE;
-  const jpeg =
-    body.subarray(0, JPEG_BYTES).toString('hex') === JPEG_SIGNATURE &&
-    body.subarray(-JPEG_END_BYTES).toString('hex') === 'ffd9';
-  if (!((mime === 'image/png' && png) || (mime === 'image/jpeg' && jpeg)))
-    throw ApiError.badRequest('Nội dung ảnh không đúng định dạng JPG/PNG');
+    throw ApiError.badRequest('Chọn ảnh JPG, PNG hoặc WebP tối đa 2 MB');
+  try {
+    const image = sharp(body, { limitInputPixels: 25000000 });
+    const { format } = await image.metadata();
+    if (!['jpeg', 'png', 'webp'].includes(format) || mime !== 'image/' + format)
+      throw new Error('Invalid format');
+    return await image
+      .rotate()
+      .resize(MAX_EDGE[kind], MAX_EDGE[kind], {
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 86 })
+      .toBuffer();
+  } catch {
+    throw ApiError.badRequest('Không đọc được ảnh. Hãy chọn ảnh JPG, PNG hoặc WebP khác.');
+  }
+}
+
+/** Chuẩn hóa và lưu ảnh cho chính HLV đang đăng nhập. */
+export const updatePhoto = async (kind, body, mime, actor) => {
+  const bytes = await preparePhoto(body, mime, kind);
   const account = await prisma.user.findUniqueOrThrow({
     where: { id: actor.id },
     select: { email: true },
@@ -30,18 +41,23 @@ export const updateAvatar = async (body, mime, actor) => {
   await saveProfile(
     'coachProfile',
     actor.id,
-    { ...(!existing && { publicEmail: account.email }), avatarData: body, avatarMime: mime },
+    {
+      ...(!existing && { publicEmail: account.email }),
+      [kind + 'Data']: bytes,
+      [kind + 'Mime']: 'image/webp',
+    },
     actor,
   );
-  return { hasAvatar: true };
+
+  return kind === 'cover' ? { hasCover: true } : { hasAvatar: true };
 };
 
-/** Lấy ảnh đại diện chính chủ HLV. */
-export const getOwnAvatar = async (id) => {
+/** Chỉ đọc loại ảnh mà HLV yêu cầu. */
+export const getOwnPhoto = async (id, kind) => {
   const item = await prisma.coachProfile.findUnique({
     where: { userId: id },
-    select: { avatarMime: true, avatarData: true },
+    select: { [kind + 'Mime']: true, [kind + 'Data']: true },
   });
-  if (!item?.avatarData) throw ApiError.notFound('Chưa có ảnh đại diện');
-  return { mime: item.avatarMime, bytes: Buffer.from(item.avatarData) };
+  if (!item?.[kind + 'Data']) throw ApiError.notFound('Chưa có ảnh');
+  return { mime: item[kind + 'Mime'], bytes: Buffer.from(item[kind + 'Data']) };
 };

@@ -20,6 +20,7 @@ export const saveProfile = (model, userId, data, actor) =>
       where: { userId },
       create: { userId, ...data },
       update: data,
+      ...(model === 'coachProfile' && { select: { userId: true } }),
     });
     await writeScheduleAudit(db, actor, {
       action: AUDIT_ACTIONS.UPDATE,
@@ -32,13 +33,22 @@ export const saveProfile = (model, userId, data, actor) =>
 
 /** Email công khai mặc định bằng email hiện tại nhưng không tự cập nhật khi đổi email đăng nhập. */
 export const ownCoach = async (id) => {
-  const [account, profile, bioMaxLength] = await Promise.all([
+  const [account, profile, primary, bioMaxLength] = await Promise.all([
     findUser(id),
-    prisma.coachProfile.findUnique({ where: { userId: id } }),
+    prisma.coachProfile.findUnique({
+      where: { userId: id },
+      omit: { avatarData: true, coverData: true },
+    }),
+    prisma.coachSubject.findFirst({
+      where: { coachId: id, subject: { isActive: true } },
+      orderBy: { subjectId: 'asc' },
+      select: { subject: { select: { name: true } } },
+    }),
     getValue(K.COACH_BIO_MAX_LENGTH),
   ]);
   return {
     ...coachProfileView(profile, account.email),
+    primarySubject: primary?.subject ?? null,
     bioMaxLength,
     avatarMaxBytes: PROFILE_LIMITS.AVATAR_BYTES,
   };
@@ -53,7 +63,10 @@ export const updateCoach = async (data, actor) => {
     ]);
   }
   const account = await findUser(actor.id);
-  const existing = await prisma.coachProfile.findUnique({ where: { userId: actor.id } });
+  const existing = await prisma.coachProfile.findUnique({
+    where: { userId: actor.id },
+    select: { userId: true },
+  });
   await saveProfile(
     'coachProfile',
     actor.id,

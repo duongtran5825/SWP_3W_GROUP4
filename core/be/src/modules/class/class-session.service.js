@@ -98,7 +98,7 @@ export const update = (id, data, actor) =>
     return { ...result, conflicts: [] };
   });
 
-/** Huỷ một buổi đã chọn, dùng chung với bảo trì phòng. */
+/** Huỷ một buổi đã chọn trong lịch lớp. */
 export const cancel = (id, reason, actor) =>
   withScheduleTransaction(async (db) =>
     cancelSession(db, await loadFutureSession(db, id), reason, actor),

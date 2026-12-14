@@ -5,12 +5,10 @@ export const saveTraining = (personal, data) => http.put(profilePath(personal), 
 export const studentDetail = (id) => http.get('/coach/members/' + id);
 export const coachDetail = (id) => http.get('/coaches/' + id);
 export const coachSubjects = () => http.get('/coaches/subjects');
-export const avatar = (id) =>
-  http.get(id ? '/coaches/' + id + '/avatar' : '/me/coach-profile/avatar', {
-    responseType: 'blob',
-  });
-export const uploadPortrait = (file) =>
-  http.put('/me/coach-profile/avatar', file, { headers: { 'Content-Type': file.type } });
+export const coachPhoto = (id, kind) =>
+  http.get((id ? '/coaches/' + id : '/me/coach-profile') + '/' + kind, { responseType: 'blob' });
+export const uploadCoachPhoto = ({ kind, file }) =>
+  http.put('/me/coach-profile/' + kind, file, { headers: { 'Content-Type': file.type } });
 export const results = (page) => http.get('/me/course-results', { params: { page } });
 export const resultPdf = (id) =>
   http.get('/me/course-results/' + id + '/pdf', { responseType: 'blob' });

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Grid, Spin } from 'antd';
+import { Alert, Button, Empty, Spin } from 'antd';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { QUERY_KEYS } from '@/constants';
 import { SCHEDULE_UI } from '@/constants/schedule';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,12 +14,36 @@ import { CenterScheduleFilters } from './CenterScheduleFilters';
 import { ScheduleDay } from './ScheduleDay';
 import { ScheduleSessionDetail } from './ScheduleSessionDetail';
 import { ScheduleToolbar } from './ScheduleToolbar';
+import { CLASS_READ_PERMISSIONS } from './scheduleNavigation';
 import { useScheduleCalendar } from './useScheduleCalendar';
 import './calendarExperience.css';
 import './scheduleLayout.css';
 import './scheduleCalendar.css';
 
+function EmptySchedule({ kind }) {
+  const { can } = usePermission();
+  const navigate = useNavigate();
+  return (
+    <Empty
+      className="scms-calendar-empty"
+      image={Empty.PRESENTED_IMAGE_SIMPLE}
+      description="Chưa có buổi học trong khoảng thời gian này"
+    >
+      {kind === 'own' && can(CLASS_READ_PERMISSIONS) && (
+        <Button type="primary" onClick={() => navigate('?tab=open')}>
+          Xem lớp đang mở
+        </Button>
+      )}
+    </Empty>
+  );
+}
+
 function CalendarGrid({ calendar, kind, actions }) {
+  const week = calendar.mode === 'week';
+  const openDay = (day) => {
+    calendar.setDate(day);
+    calendar.setMode('day');
+  };
   const days = calendar.days.map((day) => {
     const date = day.format(SCHEDULE_UI.DATE_PATTERN);
     const events = calendar.events.filter(
@@ -26,6 +51,10 @@ function CalendarGrid({ calendar, kind, actions }) {
     );
     return { day, date, events };
   });
+  // Ưu tiên bề ngang cho ngày có buổi học, vẫn giữ đủ bảy tiêu đề ngày trên desktop.
+  const columns = days
+    .map(({ events }) => (events.length ? 'minmax(0, 1fr)' : 'minmax(94px, 0.5fr)'))
+    .join(' ');
 
   if (calendar.query.isError) {
     return (
@@ -48,15 +77,21 @@ function CalendarGrid({ calendar, kind, actions }) {
         tabIndex={0}
       >
         <div
-          className={calendar.mode === 'week' ? 'scms-week-grid' : 'scms-day-grid'}
-          style={{
-            '--scms-calendar-rows': Math.max(1, ...days.map(({ events }) => events.length)) + 1,
-          }}
+          className={week ? 'scms-week-grid' : 'scms-day-grid'}
+          style={week ? { '--scms-week-columns': columns } : undefined}
         >
           {days.map(({ day, date, events }) => (
-            <ScheduleDay key={date} kind={kind} day={day} events={events} actions={actions} />
+            <ScheduleDay
+              key={date}
+              kind={kind}
+              day={day}
+              events={events}
+              actions={actions}
+              onSelect={week ? openDay : undefined}
+            />
           ))}
         </div>
+        {calendar.query.isSuccess && !calendar.events.length && <EmptySchedule kind={kind} />}
       </div>
     </Spin>
   );
@@ -76,8 +111,6 @@ export function ScheduleCalendar({ kind, initial }) {
     queryFn: getClassFilters,
     enabled: management,
   });
-  const screens = Grid.useBreakpoint();
-  const compact = calendar.mode === 'week' && screens.lg;
   const session = calendar.events.find((event) => event.id === selected?.id);
   const actions = {
     backState: calendar.backState,
@@ -87,10 +120,12 @@ export function ScheduleCalendar({ kind, initial }) {
   };
 
   return (
-    <div className={`scms-schedule-calendar-view ${compact ? 'scms-calendar--compact' : ''}`}>
-      <ScheduleToolbar calendar={calendar} kind={kind} />
+    <div className="scms-schedule-calendar-view">
+      <ScheduleToolbar calendar={calendar} />
       {management && (
-        <CenterScheduleFilters query={catalog} filters={filters} onChange={setFilters} />
+        <div className="scms-calendar-filters">
+          <CenterScheduleFilters query={catalog} filters={filters} onChange={setFilters} />
+        </div>
       )}
       <CalendarGrid calendar={calendar} kind={kind} actions={actions} />
       {session && selected.type === 'attendance' ? (

@@ -27,6 +27,7 @@ const project = (source, defaults) =>
 export const coachProfileView = (profile, email) => ({
   ...project(profile, COACH_DEFAULTS),
   publicEmail: profile ? profile.publicEmail : email,
+  hasCover: Boolean(profile?.coverMime),
   hasAvatar: Boolean(profile?.avatarMime),
   avatarUpdatedAt: profile?.updatedAt ?? null,
 });

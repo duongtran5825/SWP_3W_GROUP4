@@ -32,7 +32,7 @@ const getModalTitle = ({ role, isEdit, readOnly }) => {
   return isEdit ? `Sửa vai trò: ${role.name}` : 'Tạo vai trò mới';
 };
 
-function PermissionsField({ query, readOnly }) {
+function PermissionsField({ query, disabled, value, onChange }) {
   if (query.isPending) return <PageLoading />;
   if (query.isError) {
     const notice = getApiAvailabilityNotice(query.error, 'Ma trận quyền');
@@ -40,10 +40,17 @@ function PermissionsField({ query, readOnly }) {
       <Alert type={notice.type} showIcon title={notice.message} description={notice.description} />
     );
   }
-  return <PermissionMatrix groups={query.data?.data ?? []} disabled={readOnly} />;
+  return (
+    <PermissionMatrix
+      groups={query.data?.data ?? []}
+      disabled={disabled}
+      value={value}
+      onChange={onChange}
+    />
+  );
 }
 
-function RoleFields({ isEdit, readOnly, permissionsQuery }) {
+function RoleFields({ isEdit, readOnly, permissionsLocked, permissionsQuery }) {
   return (
     <>
       <Form.Item
@@ -79,8 +86,12 @@ function RoleFields({ isEdit, readOnly, permissionsQuery }) {
       >
         <Input.TextArea rows={2} maxLength={VALIDATION.NAME_MAX_LENGTH} />
       </Form.Item>
-      <Form.Item name="permissionCodes" label="Quyền">
-        <PermissionsField query={permissionsQuery} readOnly={readOnly} />
+      <Form.Item
+        name="permissionCodes"
+        label="Quyền"
+        extra={permissionsLocked ? 'Vai trò Quản lý trung tâm luôn có tất cả quyền.' : undefined}
+      >
+        <PermissionsField query={permissionsQuery} disabled={readOnly || permissionsLocked} />
       </Form.Item>
     </>
   );
@@ -141,7 +152,12 @@ export function RoleFormModal({ open, role, readOnly = false, onClose }) {
       destroyOnHidden
     >
       <Form form={form} layout="vertical" disabled={readOnly} onFinish={saveMutation.mutate}>
-        <RoleFields isEdit={isEdit} readOnly={readOnly} permissionsQuery={permissionsQuery} />
+        <RoleFields
+          isEdit={isEdit}
+          readOnly={readOnly}
+          permissionsLocked={role?.permissionsLocked}
+          permissionsQuery={permissionsQuery}
+        />
       </Form>
     </Modal>
   );

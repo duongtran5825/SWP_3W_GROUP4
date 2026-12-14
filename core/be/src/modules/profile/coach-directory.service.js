@@ -21,10 +21,12 @@ const COACH_SELECT = {
       zalo: true,
       showContact: true,
       avatarMime: true,
+      coverMime: true,
     },
   },
   coachSubjects: {
     where: { subject: ACTIVE_SUBJECT },
+    orderBy: { subjectId: 'asc' },
     select: { subject: { select: { id: true, name: true } } },
   },
 };
@@ -47,6 +49,7 @@ const publicCoach = ({ id, fullName, coachProfile, coachSubjects }) => {
       experienceYears: profile.experienceYears ?? 0,
       certifications: profile.certifications ?? [],
       showContact: Boolean(profile.showContact),
+      coverAvailable: Boolean(profile.coverMime),
       avatarAvailable: Boolean(profile.avatarMime),
       ...contact,
     },
@@ -84,7 +87,14 @@ export const getCoach = async (id) => {
     select: COACH_SELECT,
   });
   if (!coach) throw ApiError.notFound('Không tìm thấy hồ sơ huấn luyện viên');
-  return publicCoach(coach);
+  const completedSessions = await prisma.classSession.count({
+    where: {
+      status: { not: Enums.SessionStatus.CANCELLED },
+      endAt: { lte: new Date() },
+      OR: [{ coachId: id }, { coachId: null, gymClass: { coachId: id } }],
+    },
+  });
+  return { ...publicCoach(coach), completedSessions };
 };
 
 /** Bộ môn đang hoạt động có ít nhất một HLV đủ điều kiện giảng dạy. */
@@ -99,13 +109,14 @@ export const listCoachSubjects = () =>
   });
 
 /** Ảnh được phục vụ riêng để danh sách hồ sơ không tải blob cùng dữ liệu JSON. */
-export const getCoachAvatar = async (id) => {
+export const getCoachPhoto = async (id, kind = 'avatar') => {
   const coach = await prisma.user.findFirst({
     where: { id, ...coachWhere() },
-    select: { coachProfile: { select: { avatarData: true, avatarMime: true } } },
+    select: { coachProfile: { select: { [kind + 'Data']: true, [kind + 'Mime']: true } } },
   });
-  const avatar = coach?.coachProfile;
-  if (!avatar?.avatarData?.length || !['image/jpeg', 'image/png'].includes(avatar.avatarMime))
-    throw ApiError.notFound('Huấn luyện viên chưa có ảnh đại diện');
-  return { data: Buffer.from(avatar.avatarData), mime: avatar.avatarMime };
+  const bytes = coach?.coachProfile?.[kind + 'Data'];
+  const mime = coach?.coachProfile?.[kind + 'Mime'];
+  if (!bytes?.length || !['image/jpeg', 'image/png', 'image/webp'].includes(mime))
+    throw ApiError.notFound('Huấn luyện viên chưa có ảnh');
+  return { data: Buffer.from(bytes), mime };
 };

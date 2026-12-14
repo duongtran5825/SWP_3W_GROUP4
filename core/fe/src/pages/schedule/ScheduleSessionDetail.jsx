@@ -1,9 +1,6 @@
 import { Descriptions, Drawer, Typography } from 'antd';
-import { StatusTag } from '@/components/common/StatusTag';
-import { ATTENDANCE_STATUS_META } from '@/constants/attendance';
-import { SESSION_STATUS_META } from '@/constants/classes';
-import { ClassStatusTag } from '@/pages/courses/ClassStatusTag';
 import { formatDateTime } from '@/utils/format';
+import { ScheduleStatusTag } from './ScheduleStatusTag';
 import { SessionExcuseActions } from './SessionExcuseActions';
 
 /** Xem chi tiết buổi từ chính dữ liệu lịch mà máy chủ đã trả theo quyền. */
@@ -24,15 +21,24 @@ export function ScheduleSessionDetail({ session, own, onClose }) {
           {
             key: 'status',
             label: 'Trạng thái',
-            children: <ClassStatusTag status={session.status} statuses={SESSION_STATUS_META} />,
+            children: <ScheduleStatusTag status={session.status} endAt={session.endAt} />,
           },
+          ...(own && session.enrollmentStatus
+            ? [
+                {
+                  key: 'enrollment',
+                  label: 'Đăng ký',
+                  children: <ScheduleStatusTag status={session.enrollmentStatus} />,
+                },
+              ]
+            : []),
           ...(own
             ? [
                 {
                   key: 'attendance',
                   label: 'Điểm danh',
                   children: session.attendanceStatus ? (
-                    <StatusTag value={session.attendanceStatus} meta={ATTENDANCE_STATUS_META} />
+                    <ScheduleStatusTag status={session.attendanceStatus} />
                   ) : (
                     'Chưa điểm danh'
                   ),

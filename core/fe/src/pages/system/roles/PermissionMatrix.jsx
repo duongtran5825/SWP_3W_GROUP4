@@ -10,6 +10,8 @@ const CATEGORIES = [
 ];
 
 const MODULE_CATEGORY = {
+  training: 'schedule',
+  support: 'member',
   schedule: 'schedule',
   class: 'schedule',
   attendance: 'schedule',
@@ -40,28 +42,20 @@ function getActionRank(action = '') {
   return 25;
 }
 
-function CategoryHeader({ cat, selected, disabled, onToggleCat }) {
+function CategorySelection({ cat, selected, disabled, onToggleCat }) {
   const allCodes = cat.modules.flatMap((m) => m.permissions.map((p) => p.code));
   const count = allCodes.filter((c) => selected.has(c)).length;
   const allChecked = allCodes.length > 0 && count === allCodes.length;
 
   return (
-    <Flex
-      align="center"
-      justify="space-between"
-      style={{ width: '100%', paddingRight: 12 }}
-      onClick={(e) => e.stopPropagation()}
-    >
+    <Flex align="center" gap={SPACING.SM}>
       <Checkbox
+        aria-label={`Chọn tất cả quyền nhóm ${cat.label}`}
         disabled={disabled}
         checked={allChecked}
         indeterminate={count > 0 && !allChecked}
         onChange={(e) => onToggleCat(cat, e.target.checked)}
-      >
-        <Typography.Text strong style={{ fontSize: 15 }}>
-          {cat.label}
-        </Typography.Text>
-      </Checkbox>
+      />
       <Tag color={count > 0 ? 'blue' : 'default'} style={{ borderRadius: 12, fontWeight: 500 }}>
         {count}/{allCodes.length} quyền
       </Tag>
@@ -150,8 +144,14 @@ export function PermissionMatrix({ groups, value = [], onChange, disabled = fals
 
   const collapseItems = categorized.map((cat) => ({
     key: cat.key,
-    label: (
-      <CategoryHeader cat={cat} selected={selected} disabled={disabled} onToggleCat={toggleCat} />
+    label: <Typography.Text strong>{cat.label}</Typography.Text>,
+    extra: (
+      <CategorySelection
+        cat={cat}
+        selected={selected}
+        disabled={disabled}
+        onToggleCat={toggleCat}
+      />
     ),
     children: (
       <Flex vertical gap={SPACING.XS}>
@@ -171,6 +171,7 @@ export function PermissionMatrix({ groups, value = [], onChange, disabled = fals
 
   return (
     <Collapse
+      collapsible="header"
       defaultActiveKey={CATEGORIES.map((c) => c.key)}
       items={collapseItems}
       className="scms-permission-collapse"

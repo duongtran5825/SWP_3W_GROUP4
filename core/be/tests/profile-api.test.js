@@ -20,6 +20,7 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
     },
     rolePermission: { findMany: vi.fn() },
     systemSetting: { findUnique: vi.fn() },
+    coachSubject: { findFirst: vi.fn() },
     coachProfile: { findUnique: vi.fn(), upsert: vi.fn() },
     memberProfile: { findUnique: vi.fn(), upsert: vi.fn() },
     classEnrollment: { findMany: vi.fn() },
@@ -29,14 +30,9 @@ vi.mock('../src/config/db.js', async (importOriginal) => ({
   },
 }));
 
-const coachUser = {
-  id: 10,
-  roleId: 2,
-  status: 'ACTIVE',
-  tokenVersion: 0,
-  email: 'coach@scms.test',
-};
-const memberUser = { id: 20, roleId: 3, status: 'ACTIVE', tokenVersion: 0, email: 'mem@scms.test' };
+const account = (id, roleId, email) => ({ id, roleId, email, status: 'ACTIVE', tokenVersion: 0 });
+const coachUser = account(10, 2, 'coach@scms.test');
+const memberUser = account(20, 3, 'mem@scms.test');
 const coachToken = signAccessToken({ sub: coachUser.id });
 const memberToken = signAccessToken({ sub: memberUser.id });
 const PNG = Buffer.from(
@@ -45,8 +41,9 @@ const PNG = Buffer.from(
 );
 
 const mockAuth = (user, perms) => {
+  const users = [coachUser, memberUser];
   prisma.user.findUnique.mockImplementation(
-    async ({ where }) => [coachUser, memberUser].find(({ id }) => id === where.id) ?? null,
+    async ({ where }) => users.find((u) => u.id === where.id) ?? null,
   );
   prisma.rolePermission.findMany.mockResolvedValue(perms.map((code) => ({ permission: { code } })));
 };
@@ -133,7 +130,7 @@ describe('S3-31 & S3-32: Hồ sơ HLV & Hồ sơ tập luyện hội viên', () 
       .send(Buffer.from('<svg/>'));
     expect(badRes.status).toBe(400);
 
-    prisma.user.findUniqueOrThrow.mockResolvedValue({ email: coachUser.email });
+    prisma.user.findUniqueOrThrow.mockResolvedValue(coachUser);
     prisma.coachProfile.findUnique.mockResolvedValue({
       userId: coachUser.id,
       avatarMime: 'image/png',

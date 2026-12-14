@@ -3,6 +3,7 @@ import { PERMISSIONS as P } from '@scms/shared';
 import { createSearchParams, Link } from 'react-router';
 import { ROUTES } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
+import { CoachAvatar } from '../members/Portrait';
 import { formatCurrency, formatDate } from '@/utils/format';
 
 const shortDays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -18,7 +19,7 @@ function groupSlots(slots) {
   return [...groups];
 }
 
-function CoursePrice({ item }) {
+export function CoursePrice({ item }) {
   if (Number(item.price) === 0) return <div>Học phí: Miễn phí</div>;
   const partial = item.remainingSessions > 0 && item.remainingSessions < item.totalSessions;
   const price = formatCurrency(partial ? item.priceForRemaining : item.price);
@@ -33,7 +34,7 @@ function CoursePrice({ item }) {
   );
 }
 
-function CoachName({ coach }) {
+export function CoachName({ coach }) {
   const { can } = usePermission();
   if (!can(P.COACH_PROFILE_READ)) return coach.fullName;
   const search = createSearchParams({ search: coach.fullName }).toString();
@@ -41,7 +42,7 @@ function CoachName({ coach }) {
 }
 
 /** Giờ học, ngày, địa điểm và học phí trình bày theo thẻ của lịch trung tâm. */
-export function ClassCardSummary({ item }) {
+export function ClassCardSummary({ item, management, separatePrice = false }) {
   return (
     <div className="scms-class-card__summary">
       <div className="scms-class-card__schedule">
@@ -65,14 +66,16 @@ export function ClassCardSummary({ item }) {
         )}
         {item.coach?.fullName && (
           <div className="scms-class-card__meta">
-            <UserOutlined aria-hidden />{' '}
+            {management ? <CoachAvatar coach={item.coach} /> : <UserOutlined aria-hidden />}{' '}
             <span>
               <CoachName coach={item.coach} />
             </span>
           </div>
         )}
-        {item.description && <p className="scms-class-card__description">{item.description}</p>}
-        <CoursePrice item={item} />
+        {!management && item.description && (
+          <p className="scms-class-card__description">{item.description}</p>
+        )}
+        {!separatePrice && <CoursePrice item={item} />}
       </div>
     </div>
   );

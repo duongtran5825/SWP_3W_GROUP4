@@ -9,6 +9,7 @@ import { ClassQueryState } from '@/pages/courses/ClassQueryState';
 import { listOperatingFrames } from '@/services/classEditor.service';
 import { CATALOG_QUERY_KEYS, CATALOG_RESOURCES, listRoomTypes } from '@/services/catalog.service';
 import { ScheduleCatalogEditor } from './ScheduleCatalogEditor';
+import { RoomTypeCatalog } from './RoomTypeCatalog';
 import './operatingFrames.css';
 
 const roomTypes = {
@@ -18,20 +19,6 @@ const roomTypes = {
   list: listRoomTypes,
   create: P.ROOM_CREATE,
   update: P.ROOM_UPDATE,
-  tableProps: { scroll: { x: 'max-content' } },
-  columns: [
-    {
-      title: 'Bộ môn dạy được',
-      dataIndex: 'subjects',
-      render: (subjects) => subjects.map(({ id, name }) => <Tag key={id}>{name}</Tag>),
-    },
-    {
-      title: 'Khu tự tập',
-      dataIndex: 'isSelfTrainingArea',
-      render: (value) => (value ? 'Có' : '—'),
-    },
-    { title: 'Số phòng', dataIndex: 'roomCount' },
-  ],
 };
 
 const frames = {
@@ -89,15 +76,14 @@ function FramesHeader({ rows, showCounts, createButton }) {
   );
 }
 
-function catalogColumns(config, canUpdate, onEdit) {
-  const isFrames = config === frames;
+function frameColumns(canUpdate, onEdit) {
   return [
     {
-      title: isFrames ? 'Tên khung giờ' : 'Tên',
+      title: 'Tên khung giờ',
       dataIndex: 'name',
-      render: (name) => (isFrames ? <Typography.Text strong>{name}</Typography.Text> : name),
+      render: (name) => <Typography.Text strong>{name}</Typography.Text>,
     },
-    ...config.columns,
+    ...frames.columns,
     {
       title: 'Trạng thái',
       dataIndex: 'isActive',
@@ -112,7 +98,7 @@ function catalogColumns(config, canUpdate, onEdit) {
           {
             title: 'Thao tác',
             key: 'action',
-            align: isFrames ? 'right' : undefined,
+            align: 'right',
             render: (_, row) => <Button onClick={() => onEdit(row)}>Chỉnh sửa</Button>,
           },
         ]
@@ -127,7 +113,7 @@ function CreateCatalogItem({ config, onCreate }) {
   return (
     <Button
       type="primary"
-      icon={isFrames ? <PlusOutlined aria-hidden /> : undefined}
+      icon={<PlusOutlined aria-hidden />}
       className={isFrames ? 'scms-operating-frames__create' : undefined}
       onClick={onCreate}
     >
@@ -146,23 +132,30 @@ export function ScheduleCatalogPanel({ tab }) {
   const rows = query.data?.data ?? [];
   const createButton = <CreateCatalogItem config={config} onCreate={() => setItem({})} />;
   return (
-    <Card className={isFrames ? 'scms-operating-frames' : undefined}>
-      <Flex vertical gap={isFrames ? 20 : 'middle'}>
-        {isFrames ? (
-          <FramesHeader rows={rows} showCounts={query.isSuccess} createButton={createButton} />
-        ) : (
-          <div>{createButton}</div>
-        )}
-        <ClassQueryState query={query}>
-          <Table
-            rowKey="id"
-            columns={catalogColumns(config, can(config.update), setItem)}
-            dataSource={rows}
-            {...config.tableProps}
-          />
-        </ClassQueryState>
-      </Flex>
+    <>
+      {isFrames ? (
+        <Card className="scms-operating-frames">
+          <Flex vertical gap={20}>
+            <FramesHeader rows={rows} showCounts={query.isSuccess} createButton={createButton} />
+            <ClassQueryState query={query}>
+              <Table
+                rowKey="id"
+                columns={frameColumns(can(config.update), setItem)}
+                dataSource={rows}
+                {...frames.tableProps}
+              />
+            </ClassQueryState>
+          </Flex>
+        </Card>
+      ) : (
+        <RoomTypeCatalog
+          query={query}
+          rows={rows}
+          createButton={createButton}
+          onEdit={can(config.update) ? setItem : undefined}
+        />
+      )}
       {item && <ScheduleCatalogEditor config={config} item={item} onClose={() => setItem(null)} />}
-    </Card>
+    </>
   );
 }

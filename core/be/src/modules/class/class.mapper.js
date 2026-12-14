@@ -3,6 +3,7 @@ import { coursePrice, countedSessions, futureSessions } from '../cancellation/se
 
 export const PUBLIC_PERSON = Object.freeze({ id: true, fullName: true });
 export const CLASS_INCLUDE = Object.freeze({
+  image: { select: { path: true } },
   subject: true,
   room: true,
   coach: { select: PUBLIC_PERSON },

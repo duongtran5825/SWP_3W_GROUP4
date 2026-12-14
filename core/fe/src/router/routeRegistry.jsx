@@ -23,6 +23,7 @@ import {
   SCHEDULE_PERMISSIONS,
 } from '@/pages/schedule/scheduleNavigation';
 
+import { operationRoutes } from './operationRoutes';
 const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage'));
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const SchedulePage = lazy(() => import('@/pages/schedule/SchedulePage'));
@@ -55,6 +56,7 @@ const summaryRead = [P.COURSE_SUMMARY_MANAGE_ASSIGNED, P.COURSE_SUMMARY_VIEW_ALL
 const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
+  ...operationRoutes,
   {
     path: ROUTES.REPORTS,
     element: <ReportsPage />,

@@ -1,19 +1,8 @@
-import { Portrait } from '@/pages/members/Portrait';
+import { ArrowRightOutlined, TrophyOutlined, TeamOutlined } from '@ant-design/icons';
+import { CoachBanner } from '@/pages/members/Portrait';
 import { coachDetail, coachSubjects } from '@/services/training.service';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Select,
-  Button,
-  Card,
-  Col,
-  Empty,
-  Flex,
-  Modal,
-  Pagination,
-  Row,
-  Tag,
-  Typography,
-} from 'antd';
+import { Select, Button, Card, Empty, Flex, Modal, Pagination, Typography } from 'antd';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -21,8 +10,31 @@ import { SearchInput } from '@/components/common/SearchInput';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { listCoaches } from '@/services/course.service';
 import { SPACING } from '@/theme/theme';
-import { CoachRatingsPanel } from './CoachRatingsPanel';
+import { CoachOverview } from './CoachOverview';
 import { ClassQueryState } from './ClassQueryState';
+
+import './coaches.css';
+
+function CoachTotal({ query }) {
+  if (!query.isSuccess) return null;
+  return (
+    <span className="scms-coach-total" aria-live="polite">
+      <TeamOutlined aria-hidden /> {query.data.meta?.total ?? query.data.data.length} huấn luyện
+      viên
+    </span>
+  );
+}
+
+function CoachHeader({ coach }) {
+  return (
+    <CoachBanner
+      id={coach.id}
+      name={coach.fullName}
+      profile={coach.profile}
+      subjects={coach.subjects}
+    />
+  );
+}
 
 function CoachDetail({ coach: selected, onClose }) {
   const query = useQuery({
@@ -37,46 +49,40 @@ function CoachDetail({ coach: selected, onClose }) {
         <ClassQueryState query={query} />
       </Modal>
     );
-  const { bio, experienceYears, publicPhone, publicEmail } = coach.profile;
   return (
-    <Modal open title={coach.fullName} footer={null} width="min(880px, 100%)" onCancel={onClose}>
-      <Flex vertical gap="middle">
-        <Portrait id={coach.id} available={coach.profile.avatarAvailable} name={coach.fullName} />
-        <div>{coach.subjects.map((s) => s.name).join(' · ')}</div>
-        {coach.profile.certifications.length > 0 && (
-          <div>Chứng chỉ · {coach.profile.certifications.join(', ')}</div>
-        )}
-        {coach.profile.zalo && <div>Zalo {coach.profile.zalo}</div>}
-        {bio && <Typography.Paragraph>{bio}</Typography.Paragraph>}
-        {experienceYears > 0 && <div>{experienceYears} năm kinh nghiệm</div>}
-        {publicPhone && <div>Điện thoại {publicPhone}</div>}
-        {publicEmail && <div>Email {publicEmail}</div>}
-        <CoachRatingsPanel coachId={coach.id} />
-      </Flex>
+    <Modal
+      open
+      title="Hồ sơ huấn luyện viên"
+      footer={null}
+      width="min(810px, 100%)"
+      className="scms-coach-dialog"
+      onCancel={onClose}
+    >
+      <div className="scms-coach-detail">
+        <CoachHeader coach={coach} />
+        <CoachOverview coach={coach} />
+      </div>
     </Modal>
   );
 }
 
 function CoachCard({ coach, onView }) {
   return (
-    <Card className="scms-coach-card">
-      <Flex vertical gap={SPACING.SM} align="start">
-        <Portrait id={coach.id} available={coach.profile.avatarAvailable} name={coach.fullName} />
-        <Typography.Title level={3}>{coach.fullName}</Typography.Title>
-        <Flex wrap gap={SPACING.XS}>
-          {coach.subjects.map(({ id, name }) => (
-            <Tag key={id} color="blue">
-              {name}
-            </Tag>
-          ))}
-        </Flex>
-        {coach.profile.experienceYears > 0 && (
-          <Typography.Text type="secondary">
-            {coach.profile.experienceYears} năm kinh nghiệm
-          </Typography.Text>
-        )}
-        <Button onClick={() => onView(coach)}>Xem hồ sơ</Button>
-      </Flex>
+    <Card className="scms-coach-card" cover={<CoachHeader coach={coach} />}>
+      {coach.profile.experienceYears > 0 && (
+        <Typography.Text type="secondary">
+          <TrophyOutlined aria-hidden /> {coach.profile.experienceYears} năm kinh nghiệm
+        </Typography.Text>
+      )}
+      <Button
+        type="text"
+        block
+        icon={<ArrowRightOutlined />}
+        iconPlacement="end"
+        onClick={() => onView(coach)}
+      >
+        Xem hồ sơ
+      </Button>
     </Card>
   );
 }
@@ -101,9 +107,8 @@ export default function CoachesPage() {
         subtitle="Tìm huấn luyện viên phù hợp với bộ môn và mục tiêu tập luyện."
       />
       <Flex vertical gap={SPACING.MD}>
-        <Flex gap="small" wrap>
+        <div className="scms-coach-filters">
           <SearchInput
-            style={{ flex: '1 1 280px' }}
             key={search}
             aria-label="Tên huấn luyện viên"
             placeholder="Tìm theo tên HLV"
@@ -115,7 +120,6 @@ export default function CoachesPage() {
           />
           <Select
             aria-label="Bộ môn"
-            style={{ minWidth: 220 }}
             placeholder="Tất cả bộ môn"
             allowClear
             loading={subjects.isPending}
@@ -123,19 +127,18 @@ export default function CoachesPage() {
             fieldNames={{ label: 'name', value: 'id' }}
             onChange={(subjectId) => table.setFilters({ subjectId })}
           />
-        </Flex>
+          <CoachTotal query={query} />
+        </div>
         {subjects.isError && <Button onClick={() => subjects.refetch()}>Tải lại bộ môn</Button>}
         <ClassQueryState query={query}>
           {coaches.length === 0 ? (
             <Empty description="Không tìm thấy huấn luyện viên" />
           ) : (
-            <Row gutter={[SPACING.MD, SPACING.MD]}>
+            <div className="scms-coach-grid">
               {coaches.map((row) => (
-                <Col key={row.id} xs={24} md={12} xl={8}>
-                  <CoachCard coach={row} onView={setCoach} />
-                </Col>
+                <CoachCard key={row.id} coach={row} onView={setCoach} />
               ))}
-            </Row>
+            </div>
           )}
           <Pagination
             {...table.paginationProps(query.data?.meta)}

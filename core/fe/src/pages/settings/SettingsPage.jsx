@@ -95,10 +95,7 @@ function useSettingsState(form) {
     retry: shouldRetryApiQuery,
   });
   const groups = useMemo(
-    () =>
-      (settingsQuery.data?.data ?? []).filter(
-        (group) => GROUP_LABELS[group.group] && group.group !== SETTING_GROUPS.MEMBERSHIP,
-      ),
+    () => (settingsQuery.data?.data ?? []).filter((group) => GROUP_LABELS[group.group]),
     [settingsQuery.data],
   );
   useEffect(() => {

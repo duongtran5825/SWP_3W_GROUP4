@@ -9275,7 +9275,7 @@
     "/rooms/{id}/maintenance-preview": {
       "get": {
         "tags": ["Rooms (Phòng tập)"],
-        "summary": "Xem trước các buổi bị ảnh hưởng khi bảo trì phòng",
+        "summary": "Xem các buổi học trùng giờ bảo trì phòng",
         "security": [
           {
             "bearerAuth": []
@@ -9289,6 +9289,24 @@
             "schema": {
               "type": "integer",
               "minimum": 1
+            }
+          },
+          {
+            "name": "startAt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endAt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
             }
           }
         ],
@@ -9308,7 +9326,11 @@
                       "type": "string"
                     },
                     "data": {
-                      "type": "object"
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Danh sách rỗng nếu không có buổi học trùng giờ."
                     }
                   }
                 }
@@ -9323,6 +9345,12 @@
           },
           "403": {
             "description": "Không có quyền truy cập"
+          },
+          "404": {
+            "description": "Không tìm thấy phòng"
+          },
+          "422": {
+            "description": "Bảo trì phải bắt đầu ở tương lai"
           }
         }
       }
@@ -9330,7 +9358,8 @@
     "/rooms/{id}/maintenance": {
       "post": {
         "tags": ["Rooms (Phòng tập)"],
-        "summary": "Tạo lịch bảo trì phòng và xử lý các buổi bị ảnh hưởng",
+        "summary": "Tạo lịch bảo trì khi phòng không có buổi học trùng giờ",
+        "description": "Bảo trì có thể kết thúc đúng giờ bắt đầu hoặc bắt đầu đúng giờ kết thúc buổi học. Hệ thống kiểm tra lại lịch phòng khi lưu.",
         "security": [
           {
             "bearerAuth": []
@@ -9347,8 +9376,34 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["startAt", "endAt", "reason"],
+                "properties": {
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
+          "201": {
             "description": "Tạo lịch bảo trì thành công",
             "content": {
               "application/json": {
@@ -9378,6 +9433,15 @@
           },
           "403": {
             "description": "Không có quyền truy cập"
+          },
+          "404": {
+            "description": "Không tìm thấy phòng"
+          },
+          "409": {
+            "description": "Trùng lịch học hoặc lịch phòng đã thay đổi"
+          },
+          "422": {
+            "description": "Bảo trì phải bắt đầu ở tương lai"
           }
         }
       }

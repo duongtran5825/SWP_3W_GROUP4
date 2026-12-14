@@ -1,3 +1,4 @@
+import { managementList } from './class-management-list.js';
 import { PERMISSIONS } from '@scms/shared';
 import { ApiError } from '../../common/errors/api-error.js';
 import { buildPageMeta, toPrismaPage } from '../../common/utils/pagination.js';
@@ -72,15 +73,20 @@ export const getFilters = async (context) => {
 /** Phân trang có điều kiện ngày/trạng thái/bộ môn/HLV và phạm vi quyền. */
 export const list = async (query, context) => {
   const now = new Date();
-  const scope =
-    query.scope === 'management'
-      ? managementScope(context)
-      : {
-          status: Enums.ClassStatus.OPEN,
-          registrationStartAt: { lte: now },
-          registrationEndAt: { gt: now },
-        };
-  const where = {
+  const management = query.scope === 'management';
+  const scope = management
+    ? managementScope(context)
+    : {
+        status: Enums.ClassStatus.OPEN,
+        registrationStartAt: { lte: now },
+        registrationEndAt: { gt: now },
+      };
+  const where = listWhere(scope, query, context);
+  return readPage(management, query, where, now);
+};
+
+function listWhere(scope, query, context) {
+  return {
     AND: [
       scope,
       ...(context.permissions.has(PERMISSIONS.SCHEDULE_VIEW_TEACHING) &&
@@ -107,6 +113,10 @@ export const list = async (query, context) => {
       },
     ],
   };
+}
+
+async function readPage(management, query, where, now) {
+  if (management) return managementList(query, where, now);
   const [items, total] = await prisma.$transaction([
     prisma.gymClass.findMany({
       where,
@@ -117,7 +127,7 @@ export const list = async (query, context) => {
     prisma.gymClass.count({ where }),
   ]);
   return { data: items.map(toClassView), meta: buildPageMeta({ ...query, total }) };
-};
+}
 
 const canManageClass = (item, context) =>
   context.permissions.has(PERMISSIONS.CLASS_READ_ALL) ||

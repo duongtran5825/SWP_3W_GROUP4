@@ -2,7 +2,7 @@ import { Enums } from '../../config/db.js';
 
 const { InvoiceKind: KIND, InvoiceChannel: CHANNEL } = Enums;
 const kindNames = {
-  [KIND.MEMBERSHIP]: 'Giao dịch lịch sử',
+  [KIND.MEMBERSHIP]: 'Gói thành viên',
   [KIND.COURSE]: 'Khóa học',
   [KIND.ADJUSTMENT]: 'Chênh lệch đổi',
 };

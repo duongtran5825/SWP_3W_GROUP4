@@ -32,7 +32,15 @@ import membershipFreezeRoutes from './modules/membership-freeze/membership-freez
 import subjectRoutes from './modules/subject/subject.routes.js';
 import userRoutes from './modules/user/user.routes.js';
 
+import training from './modules/training/training.routes.js';
+import support from './modules/support/support.routes.js';
+import plans from './modules/membership-plan/membership-plan.routes.js';
+import memberships from './modules/membership/membership.routes.js';
 const router = Router();
+router.use('/training', training);
+router.use('/support', support);
+router.use('/membership-plans', plans);
+router.use('/memberships', memberships);
 
 router.use(HEALTH_PATH, healthRoutes);
 router.use('/auth', authRoutes);

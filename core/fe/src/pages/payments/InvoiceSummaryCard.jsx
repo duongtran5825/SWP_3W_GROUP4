@@ -82,7 +82,10 @@ export function InvoiceSummaryCard({ invoice }) {
         items={[
           { key: 'code', label: 'Mã hóa đơn', children: invoice.code ?? '—' },
           { key: 'member', label: 'Hội viên', children: invoice.user?.fullName ?? '—' },
-          { key: 'item', label: 'Khóa học / Giao dịch', children: invoiceLabel(invoice) },
+          { key: 'item', label: 'Nội dung', children: invoiceLabel(invoice) },
+          ...(invoice.durationDays
+            ? [{ key: 'duration', label: 'Thời hạn gói', children: invoice.durationDays + ' ngày' }]
+            : []),
           {
             key: 'channel',
             label: 'Kênh thanh toán',

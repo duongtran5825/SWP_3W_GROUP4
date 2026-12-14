@@ -11,12 +11,12 @@ import * as v from './profile.validation.js';
 
 const router = Router();
 const rawImage = express.raw({
-  type: ['image/jpeg', 'image/png'],
+  type: ['image/jpeg', 'image/png', 'image/webp'],
   limit: PROFILE_LIMITS.AVATAR_BYTES,
 });
 const parseImage = (req, res, next) =>
   rawImage(req, res, (error) =>
-    error ? next(ApiError.badRequest('Ảnh phải là JPG/PNG, tối đa 2 MB')) : next(),
+    error ? next(ApiError.badRequest('Chọn ảnh JPG, PNG hoặc WebP, tối đa 2 MB')) : next(),
   );
 
 router.get(
@@ -32,19 +32,12 @@ router.put(
   validate(v.coachSchema),
   controller.saveCoach,
 );
-router.get(
-  '/me/coach-profile/avatar',
-  authenticate,
-  authorize(P.COACH_PROFILE_UPDATE_OWN),
-  controller.ownAvatar,
-);
-router.put(
-  '/me/coach-profile/avatar',
-  authenticate,
-  authorize(P.COACH_PROFILE_UPDATE_OWN),
-  parseImage,
-  controller.uploadAvatar,
-);
+for (const kind of ['avatar', 'cover']) {
+  const own = router.route('/me/coach-profile/' + kind);
+  own.all(authenticate, authorize(P.COACH_PROFILE_UPDATE_OWN));
+  own.get(controller.ownPhoto(kind));
+  own.put(parseImage, controller.uploadPhoto(kind));
+}
 
 router.get(
   '/me/member-profile',
@@ -92,7 +85,9 @@ router.get(
 router.use('/coaches', authenticate, authorize(P.COACH_PROFILE_READ));
 router.get('/coaches/subjects', controller.coachSubjects);
 router.get('/coaches', validate(coachListSchema), controller.listCoaches);
-router.get('/coaches/:id/avatar', validate(coachIdSchema), controller.coachAvatar);
+for (const kind of ['avatar', 'cover']) {
+  router.get('/coaches/:id/' + kind, validate(coachIdSchema), controller.coachPhoto(kind));
+}
 router.get('/coaches/:id', validate(coachIdSchema), controller.coachDetail);
 
 export default router;

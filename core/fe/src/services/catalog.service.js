@@ -46,10 +46,10 @@ export const deactivateCatalogItem = (resource, id) => http.delete(`/${resource}
 /** Lấy danh mục loại phòng để chọn loại đang hoạt động khi tạo hoặc sửa phòng. */
 export const listRoomTypes = () => http.get('/room-types');
 
-/** Xem các buổi bị ảnh hưởng và phòng có thể chuyển sang. */
+/** Tìm các buổi trùng khung giờ bảo trì của phòng. */
 export const previewRoomMaintenance = (roomId, params) =>
   http.get(`/rooms/${roomId}/maintenance-preview`, { params });
 
-/** Lưu lịch bảo trì cùng cách xử lý từng buổi được xác nhận. */
+/** Lưu lịch bảo trì khi phòng trống. */
 export const saveRoomMaintenance = (roomId, values) =>
   http.post(`/rooms/${roomId}/maintenance`, values);

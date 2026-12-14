@@ -1,77 +1,74 @@
-import { LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { CalendarOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { Button, DatePicker, Segmented, Switch } from 'antd';
 import { DATE_FORMATS } from '@/constants';
 import { vietnamInput } from '@/utils/schedule';
 
-const KIND_SUBTITLES = Object.freeze({
-  own: 'Giờ Việt Nam · Lịch tập các lớp bạn đã đăng ký',
-  teaching: 'Giờ Việt Nam · Lịch dạy các lớp bạn phụ trách',
-  management: 'Giờ Việt Nam · Đăng ký và hủy áp dụng cho toàn lớp',
-});
+/** Khoảng ngày, số buổi đang hiển thị và điều hướng lịch theo giờ Việt Nam. */
+export function ScheduleToolbar({ calendar }) {
+  const dayMode = calendar.mode === 'day';
+  const range = dayMode
+    ? `Ngày ${calendar.date.format('DD/MM/YYYY')}`
+    : `Tuần ${calendar.days[0].format('DD/MM')} – ${calendar.days.at(-1).format('DD/MM/YYYY')}`;
 
-/** Điều hướng ngày/tuần không gắn cố định một tuần demo. */
-export function ScheduleToolbar({ calendar, kind }) {
   return (
     <div className="scms-calendar-toolbar">
       <div className="scms-calendar-heading">
-        <div>
-          <h3>
-            {calendar.mode === 'day'
-              ? `Ngày ${calendar.date.format('DD/MM/YYYY')}`
-              : `Tuần ${calendar.days[0].format('DD/MM')} – ${calendar.days.at(-1).format('DD/MM/YYYY')}`}
-          </h3>
-          <p>{KIND_SUBTITLES[kind] || 'Giờ Việt Nam · Theo dõi các buổi học theo tuần'}</p>
+        <CalendarOutlined aria-hidden />
+        <div aria-live="polite">
+          <h3>{range}</h3>
+          <p>
+            {calendar.query.isSuccess && (
+              <span className="scms-calendar-total">{calendar.events.length} buổi học</span>
+            )}
+            Giờ Việt Nam
+          </p>
         </div>
-        {calendar.query.isSuccess && (
-          <span className="scms-calendar-total">{calendar.events.length} buổi học</span>
-        )}
       </div>
-      <div className="scms-calendar-toolbar-controls">
-        <div className="scms-calendar-navigation">
-          <Button aria-label="Trước" icon={<LeftOutlined />} onClick={() => calendar.move(-1)}>
-            Trước
-          </Button>
-          <DatePicker
-            aria-label="Ngày xem lịch"
-            format={DATE_FORMATS.DATE}
-            value={calendar.date}
-            allowClear={false}
-            onChange={calendar.setDate}
+      <div className="scms-calendar-navigation">
+        <Button
+          aria-label="Trước"
+          title={dayMode ? 'Ngày trước' : 'Tuần trước'}
+          icon={<LeftOutlined />}
+          onClick={() => calendar.move(-1)}
+        />
+        <DatePicker
+          aria-label="Ngày xem lịch"
+          format={DATE_FORMATS.DATE}
+          value={calendar.date}
+          allowClear={false}
+          onChange={calendar.setDate}
+        />
+        <Button
+          aria-label="Sau"
+          title={dayMode ? 'Ngày sau' : 'Tuần sau'}
+          icon={<RightOutlined />}
+          onClick={() => calendar.move(1)}
+        />
+        <Button
+          className="scms-calendar-today"
+          onClick={() => calendar.setDate(vietnamInput(new Date()))}
+        >
+          Hôm nay
+        </Button>
+      </div>
+      <div className="scms-calendar-options">
+        <label className="scms-calendar-cancelled-toggle">
+          <Switch
+            aria-label="Hiện lịch đã hủy"
+            checked={calendar.showCancelled}
+            onChange={calendar.setShowCancelled}
           />
-          <Button
-            aria-label="Sau"
-            icon={<RightOutlined />}
-            iconPlacement="end"
-            onClick={() => calendar.move(1)}
-          >
-            Sau
-          </Button>
-          <Button
-            className="scms-calendar-today"
-            onClick={() => calendar.setDate(vietnamInput(new Date()))}
-          >
-            Hôm nay
-          </Button>
-        </div>
-        <div className="scms-calendar-options">
-          <Segmented
-            aria-label="Chế độ xem lịch"
-            value={calendar.mode}
-            onChange={calendar.setMode}
-            options={[
-              { value: 'day', label: 'Ngày' },
-              { value: 'week', label: 'Tuần' },
-            ]}
-          />
-          <label className="scms-calendar-cancelled-toggle">
-            <Switch
-              aria-label="Hiện lịch đã hủy"
-              checked={calendar.showCancelled}
-              onChange={calendar.setShowCancelled}
-            />
-            <span>Hiện lịch đã hủy</span>
-          </label>
-        </div>
+          Hiện lịch đã hủy
+        </label>
+        <Segmented
+          aria-label="Chế độ xem lịch"
+          value={calendar.mode}
+          onChange={calendar.setMode}
+          options={[
+            { value: 'day', label: 'Ngày' },
+            { value: 'week', label: 'Tuần' },
+          ]}
+        />
       </div>
     </div>
   );

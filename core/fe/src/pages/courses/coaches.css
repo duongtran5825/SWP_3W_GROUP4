@@ -1,0 +1,199 @@
+.scms-coach-bio-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+  color: var(--scms-blue);
+}
+
+.scms-coach-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.scms-coach-filters .scms-search-input {
+  flex: 1 1 300px;
+  max-width: 460px;
+  min-width: 0;
+}
+
+.scms-coach-filters .ant-select {
+  width: 220px;
+}
+
+.scms-coach-total {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--scms-muted);
+}
+
+.scms-coach-total .anticon {
+  color: var(--scms-blue);
+  font-size: 18px;
+}
+
+.scms-coach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+
+.scms-app-content .scms-coach-card.ant-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: var(--scms-card-radius);
+  border-color: var(--scms-border);
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-app-content .scms-coach-card.ant-card:hover {
+  border-color: var(--scms-blue-border);
+}
+
+.scms-coach-card.ant-card .ant-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 8px 14px;
+  gap: 6px;
+  text-align: center;
+}
+.scms-coach-card .ant-card-body::before,
+.scms-coach-card .ant-card-body::after {
+  display: none;
+}
+.scms-coach-card .ant-card-body > .ant-btn {
+  color: var(--scms-blue);
+  margin-top: auto;
+  font-weight: 650;
+}
+.scms-coach-card .ant-card-cover .scms-coach-banner {
+  display: flex;
+  border-radius: 0;
+}
+@media (max-width: 680px) {
+  .scms-coach-filters .ant-select,
+  .scms-coach-filters .scms-search-input {
+    width: 100%;
+    max-width: none;
+  }
+  .scms-coach-total {
+    margin-inline-start: 0;
+  }
+}
+
+.scms-coach-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.scms-coach-detail .scms-coach-banner {
+  min-height: 210px;
+}
+.scms-coach-stats {
+  display: flex;
+  border: 1px solid var(--scms-border);
+  background: var(--scms-soft-blue);
+  border-radius: 14px;
+  padding: 12px 0;
+}
+.scms-coach-stats div {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  color: var(--scms-muted);
+}
+.scms-coach-stats div + div {
+  border-inline-start: 1px solid var(--scms-border);
+}
+.scms-coach-stats strong {
+  display: block;
+  color: var(--scms-blue);
+  font-size: 20px;
+}
+.scms-coach-detail h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.scms-coach-detail h4 .anticon {
+  color: var(--scms-blue);
+}
+.scms-coach-detail p {
+  color: var(--scms-muted);
+  white-space: pre-line;
+  margin: 0;
+}
+.scms-coach-detail section + section,
+.scms-coach-detail article {
+  padding-top: 16px;
+  border-top: 1px solid var(--scms-border-soft);
+}
+.scms-coach-contact,
+.scms-review-summary,
+.scms-coach-credentials {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.scms-coach-credentials .ant-tag {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.scms-coach-course {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid var(--scms-border);
+  border-radius: 14px;
+}
+.scms-coach-course:hover {
+  background: var(--scms-soft-blue);
+}
+.scms-coach-course img {
+  width: 100%;
+  height: 74px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.scms-coach-course div span {
+  display: inline-block;
+  font-size: 13px;
+  margin-inline-end: 10px;
+}
+.scms-coach-detail article {
+  margin-top: 10px;
+}
+.scms-coach-detail .ant-rate {
+  font-size: 14px;
+}
+@media (max-width: 540px) {
+  .scms-coach-course {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .scms-coach-course img {
+    height: 54px;
+  }
+  .scms-coach-detail .scms-coach-banner {
+    min-height: 180px;
+  }
+  .scms-coach-stats div {
+    font-size: 12px;
+  }
+}

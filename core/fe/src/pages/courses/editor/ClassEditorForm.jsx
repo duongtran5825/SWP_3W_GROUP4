@@ -6,9 +6,10 @@ import { QUERY_KEYS, ROUTES } from '@/constants';
 import { createClass, previewClassUpdate, updateClass } from '@/services/classEditor.service';
 import { SPACING } from '@/theme/theme';
 import { ClassIdentityFields } from './ClassIdentityFields';
+import { ClassCoverField } from './ClassCoverField';
 import { ClassScheduleFields } from './ClassScheduleFields';
 import { ClassSessionPreview } from './ClassSessionPreview';
-import { classEditorPayload, classEditorValues } from './classEditorValues';
+import { classEditorPayload, classEditorValues, copyClassValues } from './classEditorValues';
 
 function useEditorActions(item) {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ function useEditorActions(item) {
     onError: (error) => message.error(error.message),
   });
   const preview = useMutation({
-    mutationFn: (payload) => previewClassUpdate(item.id, payload),
+    mutationFn: (payload) => previewClassUpdate(item.id, { ...payload, coverImage: undefined }),
     onSuccess: ({ data }, payload) => setReview({ payload, impact: data }),
     onError: (error) => message.error(error.message),
   });
@@ -73,9 +74,10 @@ function UpdateReview({ review, save, close }) {
 }
 
 /** Form lưu cấu hình và yêu cầu xác nhận tác động trước khi đổi lịch. */
-export function ClassEditorForm({ item, options }) {
+export function ClassEditorForm({ item, options, copyFrom }) {
   const { preview, review, clearReview, save, submit } = useEditorActions(item);
-  const pending = preview.isPending || save.isPending;
+  const [processing, setProcessing] = useState(false);
+  const pending = preview.isPending || save.isPending || processing;
   const backTo = item
     ? generatePath(ROUTES.MANAGE_CLASS_DETAIL, { classId: String(item.id) })
     : ROUTES.MANAGE_CLASSES;
@@ -83,12 +85,20 @@ export function ClassEditorForm({ item, options }) {
 
   return (
     <>
+      {copyFrom && (
+        <Alert
+          type="info"
+          showIcon
+          title={'Sao chép từ ' + copyFrom.name}
+          description="Chọn ngày học và thời gian đăng ký mới. Học viên và ảnh bìa riêng không được sao chép."
+        />
+      )}
       <Form
         layout="vertical"
         disabled={pending}
         scrollToFirstError={{ focus: true }}
-        initialValues={classEditorValues(item)}
-        onFinish={submit}
+        initialValues={copyFrom ? copyClassValues(copyFrom) : classEditorValues(item)}
+        onFinish={(values) => !pending && submit(values)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && event.target.matches('.ant-picker-input input')) {
             event.preventDefault();
@@ -99,6 +109,9 @@ export function ClassEditorForm({ item, options }) {
           <Row gutter={[SPACING.LG, SPACING.LG]}>
             <Col xs={24} lg={12}>
               <Card title="Thông tin lớp">
+                <Form.Item name="coverImage" label="Ảnh bìa lớp học">
+                  <ClassCoverField item={item} subjects={subjects} setProcessing={setProcessing} />
+                </Form.Item>
                 <ClassIdentityFields
                   item={item}
                   subjects={subjects}

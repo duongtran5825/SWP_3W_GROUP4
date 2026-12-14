@@ -1,6 +1,6 @@
 import { TeamOutlined } from '@ant-design/icons';
 
-/** Hi?n th? s? gh? ?? ??t, ?ang gi? v? c?n tr?ng t? d? li?u l?p. */
+/** Số chỗ đã đăng ký, đang giữ và còn trống. */
 export function ClassSeatProgress({ item }) {
   const capacity = Number(item.capacity) || 0;
   const enrolled = Number(item.enrolledCount) || 0;
@@ -10,7 +10,11 @@ export function ClassSeatProgress({ item }) {
     capacity > 0 ? Math.min(100 - bookedPercent, Math.round((held / capacity) * 100)) : 0;
 
   return (
-    <div className="scms-class-card__capacity">
+    <div
+      className="scms-class-card__capacity"
+      data-full={item.seatsRemaining === 0}
+      data-near={capacity > 0 && enrolled + held >= capacity * 0.8}
+    >
       <div className="scms-class-card__capacity-line">
         <span>
           <TeamOutlined aria-hidden />{' '}

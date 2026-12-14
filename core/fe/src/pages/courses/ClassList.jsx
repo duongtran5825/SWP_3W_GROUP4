@@ -10,6 +10,7 @@ import { PermissionGate } from '@/components/common/PermissionGate';
 import { getClassFilters, listClasses } from '@/services/class.service';
 import { ClassListFilters } from './ClassListFilters';
 import { ClassQueryState } from './ClassQueryState';
+import { ManagementStats, ViewSwitch } from './ManagementDashboard';
 import { ClassCards } from './ClassCards';
 
 const defaultParams = { page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE };
@@ -40,11 +41,13 @@ function useClassList(management) {
 
 /** Dùng chung cách lọc và phân trang cho danh sách hội viên và quản lý. */
 export function ClassList({ management = false }) {
+  const [view, setView] = useState('cards');
   const navigate = useNavigate();
   const { query, filters, onFilter, listProps } = useClassList(management);
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <div className="scms-class-list-panel">
+      <div className="scms-class-list-panel" data-management={management}>
+        {management && <ManagementStats meta={listProps.meta} />}
         <ClassListFilters
           management={management}
           query={filters}
@@ -62,11 +65,21 @@ export function ClassList({ management = false }) {
             </PermissionGate>
           }
         />
-        {query.data?.meta && (
-          <Typography.Text className="scms-class-results" role="status">
-            {query.data.meta.total} lớp học phù hợp
-          </Typography.Text>
-        )}
+        <div className="scms-results-row">
+          {query.data?.meta && (
+            <Typography.Text className="scms-class-results" role="status">
+              {query.data.meta.total} lớp học phù hợp
+            </Typography.Text>
+          )}
+          {management && (
+            <ViewSwitch
+              view={view}
+              setView={setView}
+              params={listProps.params}
+              onFilter={onFilter}
+            />
+          )}
+        </div>
         {filters.isError && !query.isError && (
           <Alert
             type="warning"
@@ -75,7 +88,13 @@ export function ClassList({ management = false }) {
           />
         )}
         <ClassQueryState query={query}>
-          <ClassCards {...listProps} management={management} asOf={query.dataUpdatedAt} />
+          <ClassCards
+            {...listProps}
+            tableView={management && view === 'table'}
+            onFilter={onFilter}
+            management={management}
+            asOf={query.dataUpdatedAt}
+          />
         </ClassQueryState>
       </div>
     </Space>

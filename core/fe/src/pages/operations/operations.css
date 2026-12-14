@@ -1,0 +1,32 @@
+.scms-op-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+.scms-op-grid .ant-card {
+  border: 1px solid var(--scms-border);
+  border-radius: 16px;
+  box-shadow: var(--scms-panel-shadow);
+  overflow-wrap: anywhere;
+}
+.scms-op-grid h3,
+.scms-op-grid p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.scms-op-grid summary {
+  cursor: pointer;
+  color: var(--scms-blue);
+}
+.scms-op-grid h3 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.scms-op-grid .ant-btn {
+  margin-top: 8px;
+}
+.scms-op-grid .scms-plan-price {
+  font-size: 24px;
+  color: var(--scms-blue);
+  font-weight: 700;
+}

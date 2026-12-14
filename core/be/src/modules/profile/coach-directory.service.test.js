@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERMISSIONS as P } from '@scms/shared';
 
 const mocks = vi.hoisted(() => ({
+  sessions: vi.fn(),
   transaction: vi.fn(),
   findMany: vi.fn(),
   count: vi.fn(),
@@ -10,15 +11,16 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../config/db.js', () => ({
-  Enums: { UserStatus: { ACTIVE: 'ACTIVE' } },
+  Enums: { SessionStatus: { CANCELLED: 'CANCELLED' }, UserStatus: { ACTIVE: 'ACTIVE' } },
   prisma: {
+    classSession: { count: mocks.sessions },
     $transaction: mocks.transaction,
     user: { findMany: mocks.findMany, count: mocks.count, findFirst: mocks.findFirst },
     subject: { findMany: mocks.findSubjects },
   },
 }));
 
-const { getCoach, getCoachAvatar, listCoaches, listCoachSubjects } =
+const { getCoach, getCoachPhoto, listCoaches, listCoachSubjects } =
   await import('./coach-directory.service.js');
 const teacher = {
   status: 'ACTIVE',
@@ -59,6 +61,7 @@ describe('coach directory privacy', () => {
       certifications: [],
       showContact: false,
       avatarAvailable: false,
+      coverAvailable: false,
     });
     expect(JSON.stringify(result)).not.toContain('private@example.test');
     expect(JSON.stringify(result)).not.toContain('login@example.test');
@@ -83,6 +86,19 @@ describe('coach directory privacy', () => {
     },
   );
 
+  it('counts completed teaching sessions, using the class coach only for unassigned sessions', async () => {
+    mocks.findFirst.mockResolvedValue({ id: 12, fullName: 'Lê Minh', coachSubjects: [] });
+    mocks.sessions.mockResolvedValue(9);
+    expect(await getCoach(12)).toMatchObject({ completedSessions: 9 });
+    expect(mocks.sessions).toHaveBeenCalledWith({
+      where: {
+        status: { not: 'CANCELLED' },
+        endAt: { lte: expect.any(Date) },
+        OR: [{ coachId: 12 }, { coachId: null, gymClass: { coachId: 12 } }],
+      },
+    });
+  });
+
   it('applies the same eligibility to the filter subjects, detail and avatar', async () => {
     await listCoachSubjects();
     expect(mocks.findSubjects).toHaveBeenCalledWith(
@@ -93,7 +109,7 @@ describe('coach directory privacy', () => {
     mocks.findFirst.mockResolvedValue(null);
     const where = { id: 12, ...teacher, coachSubjects: { some: { subject } } };
     await expect(getCoach(12)).rejects.toMatchObject({ statusCode: 404 });
-    await expect(getCoachAvatar(12)).rejects.toMatchObject({ statusCode: 404 });
+    await expect(getCoachPhoto(12)).rejects.toMatchObject({ statusCode: 404 });
     expect(mocks.findFirst.mock.calls.map(([query]) => query.where)).toEqual([where, where]);
   });
 });

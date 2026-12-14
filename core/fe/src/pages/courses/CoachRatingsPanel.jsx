@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PERMISSIONS } from '@scms/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Space, Table, Tag } from 'antd';
+import { Button, Card, Pagination, Rate, Space, Table, Tag } from 'antd';
 import { usePermission } from '@/hooks/usePermission';
 import { useAuth } from '@/hooks/useAuth';
 import { useTableQuery } from '@/hooks/useTableQuery';
@@ -11,16 +11,27 @@ import { ClassQueryState } from '@/pages/courses/ClassQueryState';
 import { RatingModerationModal } from './RatingModerationModal';
 
 /** HLV chỉ thấy tên viết tắt; danh tính và thao tác kiểm duyệt đều do permission và API quyết định. */
-export function CoachRatingsPanel({ coachId }) {
+export function CoachRatingsPanel({ coachId, compact = false }) {
   const { can } = usePermission();
   const { user } = useAuth();
   const table = useTableQuery();
-  const [item, setItem] = useState(null);
   const moderation = can(PERMISSIONS.COURSE_RATING_MODERATE);
   const query = useQuery({
     queryKey: [...COURSE_KEYS.RATINGS, user?.id, moderation, coachId, table.params],
     queryFn: () => listCoachRatings(coachId, table.params),
   });
+  if (compact && !moderation)
+    return (
+      <ClassQueryState query={query}>
+        <ProfileReviews result={query.data} table={table} />
+      </ClassQueryState>
+    );
+  if (compact && query.isSuccess && !query.data.data.length)
+    return <p>Chưa có đánh giá từ học viên.</p>;
+  return <RatingsTable query={query} table={table} moderation={moderation} />;
+}
+function RatingsTable({ query, table, moderation }) {
+  const [item, setItem] = useState(null);
   const columns = [
     { title: 'Người đánh giá', dataIndex: 'memberName' },
     { title: 'Điểm khóa', dataIndex: 'courseStars' },
@@ -64,5 +75,35 @@ function RatingAverages({ averages }) {
       Trung bình khóa: {averages?.courseStars ?? '—'} · Trung bình HLV:{' '}
       {averages?.coachStars ?? '—'}
     </Card>
+  );
+}
+
+function ProfileReviews({ result, table }) {
+  const { data, meta } = result;
+  if (!data.length) return <p>Chưa có đánh giá từ học viên.</p>;
+  return (
+    <>
+      <div className="scms-review-summary">
+        <strong>HLV {Number(meta.averages.coachStars.toFixed(1))}/5</strong>
+        <span>Khóa học {Number(meta.averages.courseStars.toFixed(1))}/5</span>
+        <span>{meta.total} đánh giá</span>
+      </div>
+      {data.map((row) => (
+        <article key={row.id}>
+          <strong>{row.memberName}</strong>
+          <div>
+            HLV <Rate disabled value={row.coachStars} /> · Khóa học {row.courseStars}/5
+          </div>
+          <p>{row.comment ?? 'Nhận xét đã được ẩn'}</p>
+        </article>
+      ))}
+      <Pagination
+        {...table.paginationProps(meta)}
+        size="small"
+        hideOnSinglePage
+        showSizeChanger={false}
+        onChange={(current, pageSize) => table.onTableChange({ current, pageSize })}
+      />
+    </>
   );
 }

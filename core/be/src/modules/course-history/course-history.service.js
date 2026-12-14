@@ -9,6 +9,13 @@ import {
   sessionView,
 } from './course-history.mapper.js';
 
+const feedbackFields = {
+  result: true,
+  rating: true,
+  note: true,
+  updatedAt: true,
+  author: { select: PERSON },
+};
 const ownEnrollment = (memberId) => ({
   where: { memberId },
   select: { status: true, enrolledAt: true, cancelledAt: true },
@@ -76,7 +83,7 @@ export const getCourse = async (memberId, classId) => {
           },
           feedback: {
             where: { memberId },
-            select: { rating: true, note: true, updatedAt: true, author: { select: PERSON } },
+            select: feedbackFields,
           },
         },
       },

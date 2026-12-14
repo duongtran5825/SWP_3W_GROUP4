@@ -66,6 +66,9 @@ export function CourseSessionTable({ sessions, asOf }) {
           width: 320,
           render: (_, session) => (
             <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              {session.feedback?.result && (
+                <strong style={{ display: 'block' }}>{session.feedback.result}</strong>
+              )}
               {session.feedback?.note || 'Chưa có nhận xét'}
             </div>
           ),

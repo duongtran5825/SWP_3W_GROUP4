@@ -11,6 +11,8 @@ import { startWaitlistWorker } from './modules/class/class-waitlist.service.js';
 import { startCourseCompletionWorker } from './modules/course-summary/course-completion.job.js';
 import { startInvoiceExpiryWorker } from './modules/payment/invoice-expiry.job.js';
 
+import { startMembershipReminderJob } from './modules/notification/notification.job.js';
+const stopReminders = startMembershipReminderJob();
 const server = app.listen(env.PORT, () => {
   logger.info(`API san sang tai http://localhost:${env.PORT}${env.API_PREFIX} (${env.NODE_ENV})`);
   logger.info(`Swagger UI san sang tai http://localhost:${env.PORT}/docs (${env.NODE_ENV})`);
@@ -32,6 +34,7 @@ const shutdown = async (signal) => {
   stopWaitlistWorker();
   stopInvoiceExpiryWorker();
   stopNoShowWorker();
+  stopReminders();
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

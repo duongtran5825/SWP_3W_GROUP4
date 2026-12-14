@@ -25,6 +25,7 @@ function useCancelClass(item) {
 }
 
 function ManageClassMenu({
+  source,
   editPath,
   canUpdate,
   canDelete,
@@ -34,7 +35,16 @@ function ManageClassMenu({
   description,
 }) {
   const { modal } = App.useApp();
+  const { can } = usePermission();
   const items = [
+    can(P.CLASS_CREATE) && {
+      key: 'copy',
+      label: (
+        <Link to={ROUTES.MANAGE_CLASS_NEW} state={{ copyFrom: source.id }}>
+          Sao chép lớp
+        </Link>
+      ),
+    },
     canUpdate && { key: 'edit', label: <Link to={editPath}>Sửa lớp</Link> },
     canUpdate && { key: 'change-coach', label: 'Đổi HLV', onClick: () => setCoachOpen(true) },
     canDelete && {
@@ -108,15 +118,17 @@ export function ManageClassActions({ item, menu = false }) {
   const [coachOpen, setCoachOpen] = useState(false);
   const cancel = useCancelClass(item);
 
-  if (![CLASS_STATUS.OPEN, CLASS_STATUS.CLOSED].includes(item.status)) return null;
+  const editable = [CLASS_STATUS.OPEN, CLASS_STATUS.CLOSED].includes(item.status);
+  if (!editable && !menu) return null;
 
   const editPath = generatePath(ROUTES.MANAGE_CLASS_EDIT, { classId: String(item.id) });
   const title = `Hủy lớp ${item.name}?`;
   const description = 'Hệ thống sẽ cập nhật các buổi và thông báo cho học viên đã đăng ký.';
   const props = {
     editPath,
-    canUpdate: can(P.CLASS_UPDATE),
-    canDelete: can(P.CLASS_DELETE),
+    source: item,
+    canUpdate: editable && can(P.CLASS_UPDATE),
+    canDelete: editable && can(P.CLASS_DELETE),
     cancel,
     setCoachOpen,
     title,

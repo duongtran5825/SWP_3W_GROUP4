@@ -1,3 +1,4 @@
+import { DashboardTasks } from '../operations/DashboardTasks';
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { Card, Typography } from 'antd';
 import { Link } from 'react-router';
@@ -22,6 +23,7 @@ export default function DashboardPage() {
     <div className="scms-dashboard-experience">
       <DashboardHero user={user} primary={shortcuts[0]} today={overview.today} />
       <DashboardWidgets />
+      <DashboardTasks />
       <DashboardOverview overview={overview} />
       <div className="scms-section-heading">
         <span>

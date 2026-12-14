@@ -1,8 +1,8 @@
-import { Card, Empty, Flex, Pagination, Spin, Tag, Typography } from 'antd';
-import { StatusTag } from '@/components/common/StatusTag';
+import { Empty, Flex, Pagination, Spin } from 'antd';
 import { TABLE } from '@/constants';
 import { CATALOG_RESOURCES } from '@/services/catalog.service';
 import { CatalogActions } from './ResourceCatalogActions';
+import { ResourceCard } from './ResourceCard';
 
 const statusMeta = {
   true: { label: 'Hoạt động', color: 'success' },
@@ -26,31 +26,17 @@ export function ResourceCatalogCards({
     return <Empty description={`Không tìm thấy ${catalog.singular}`} />;
   return (
     <Spin spinning={loading}>
-      <div className="scms-resource-catalog__grid">
+      <div className="scms-resource-catalog__grid" data-rooms={rooms}>
         {items.map((item) => (
-          <Card
-            key={item.id}
-            className="scms-resource-catalog__card"
-            title={item.name}
-            extra={
-              <Flex gap="small" wrap>
-                <StatusTag value={String(item.isActive)} meta={statusMeta} />
-                {rooms && <Tag color="blue">{item.roomType?.name ?? 'Chưa phân loại'}</Tag>}
-              </Flex>
-            }
-          >
-            <Flex vertical gap={12}>
-              <Typography.Text>{item.description || 'Chưa có mô tả'}</Typography.Text>
-              {rooms && <Typography.Text>Sức chứa: {item.capacity}</Typography.Text>}
-              <CatalogActions
-                item={item}
-                permissions={catalog.permissions}
-                onEdit={onEdit}
-                onDeactivate={onDeactivate}
-                onMaintenance={rooms ? onMaintenance : undefined}
-              />
-            </Flex>
-          </Card>
+          <ResourceCard key={item.id} item={item} isRoom={rooms} statusMeta={statusMeta}>
+            <CatalogActions
+              item={item}
+              permissions={catalog.permissions}
+              onEdit={onEdit}
+              onDeactivate={onDeactivate}
+              onMaintenance={rooms ? onMaintenance : undefined}
+            />
+          </ResourceCard>
         ))}
       </div>
       <Flex justify="end" className="scms-resource-catalog__pagination">

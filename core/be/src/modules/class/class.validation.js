@@ -3,6 +3,7 @@ import { paginationQuerySchema } from '../../common/utils/pagination.js';
 import { Enums } from '../../config/db.js';
 import { CLASS_LIMITS, VALIDATION } from '../../constants/index.js';
 
+const MAX_COVER_LENGTH = 900000;
 const id = z.coerce.number().int().positive();
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Giờ phải có dạng HH:mm');
 const weeklySlot = z
@@ -19,6 +20,12 @@ export const classBody = z
   .object({
     name: z.string().trim().min(VALIDATION.NAME_MIN_LENGTH).max(CLASS_LIMITS.NAME_LENGTH),
     description: z.string().trim().max(CLASS_LIMITS.DESCRIPTION_LENGTH).nullable().optional(),
+    coverImage: z
+      .string()
+      .max(MAX_COVER_LENGTH)
+      .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, 'Ảnh lớp không hợp lệ')
+      .nullable()
+      .optional(),
     subjectId: id,
     roomId: id,
     coachId: id,
@@ -42,6 +49,8 @@ export const createClassSchema = { body: classBody };
 export const updateClassSchema = { ...classIdSchema, body: classBody };
 export const listClassSchema = {
   query: paginationQuerySchema.extend({
+    sortBy: z.enum(['price', 'startsOn', 'status', 'enrolledCount']).optional(),
+    direction: z.enum(['asc', 'desc']).optional(),
     paidOnly: z.stringbool().optional(),
     search: z.string().trim().max(VALIDATION.SEARCH_MAX_LENGTH).optional(),
     subjectId: id.optional(),

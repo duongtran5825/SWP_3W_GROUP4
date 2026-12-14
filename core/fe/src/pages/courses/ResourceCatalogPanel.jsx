@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Flex, Modal, Select } from 'antd';
 import { useState } from 'react';
@@ -44,7 +44,12 @@ function CatalogFilters({ catalog, filters, onFilter, onCreate }) {
         />
       </div>
       {can(catalog.permissions.create) && (
-        <Button className="scms-catalog-filters__create" type="primary" onClick={onCreate}>
+        <Button
+          className="scms-catalog-filters__create"
+          icon={<PlusOutlined />}
+          type="primary"
+          onClick={onCreate}
+        >
           Thêm mới
         </Button>
       )}

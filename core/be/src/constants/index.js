@@ -22,6 +22,8 @@ export const AUTH = Object.freeze({
   SCHEME: 'Bearer',
 });
 
+export const CENTER_MANAGER_ROLE_CODE = 'CENTER_MANAGER';
+
 export const EMAIL_VERIFICATION = Object.freeze({
   /** 32 byte ngau nhien => token hex 64 ky tu */
   TOKEN_BYTES: 32,

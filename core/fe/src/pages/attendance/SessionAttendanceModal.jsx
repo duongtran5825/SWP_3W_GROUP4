@@ -1,3 +1,4 @@
+import { FeedbackEditor } from '../operations/FeedbackEditor';
 import { StudentLink } from '@/pages/members/StudentLink';
 import { PERMISSIONS as P } from '@scms/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -131,7 +132,8 @@ function AttendanceEditor({ data, onRefresh }) {
         onChange={(id, status) => setChanges((current) => ({ ...current, [id]: status }))}
       />
       {access.locked && can(P.ATTENDANCE_MANAGE) && <UnlockForm unlock={unlock} />}
-      <Flex justify="end">
+      <Flex justify="end" wrap gap="small">
+        <FeedbackEditor data={data} />
         <Button
           type="primary"
           disabled={!access.editable || entries.length === 0}
