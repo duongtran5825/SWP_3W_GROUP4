@@ -133,7 +133,7 @@ export function NotificationItem({
         />
         <NotificationBody notification={notification} />
       </div>
-      {selectable && (
+      {selectable && !readAt && (
         <Checkbox
           checked={selectedIds.includes(id)}
           disabled={isBusy}

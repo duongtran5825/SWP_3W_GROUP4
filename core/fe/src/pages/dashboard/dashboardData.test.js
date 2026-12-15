@@ -7,9 +7,23 @@ import {
   extractWeekSessionsFromClasses,
   getRemainingMembershipDays,
   getUpcomingSessions,
+  getNotificationPreview,
   resolveDashboardSchedule,
   resolveScheduleAction,
 } from './dashboardData';
+
+describe('Thông báo cần đọc', () => {
+  const read = { title: 'Đã xem', readAt: '2026-12-15T03:00:00Z' };
+  it('hiển thị mục chưa đọc mới nhất theo thứ tự của API', () => {
+    const items = [read, { title: 'Mới' }, { title: 'Cũ' }];
+    expect(getNotificationPreview(items, 2)).toEqual([{ title: 'Mới' }, { title: 'Cũ' }]);
+    expect(items[0]).toBe(read);
+  });
+  it('giữ mục đã đọc khi còn chỗ và xử lý lúc chưa có dữ liệu', () => {
+    expect(getNotificationPreview([read], 2)).toEqual([read]);
+    expect(getNotificationPreview(undefined, 2)).toEqual([]);
+  });
+});
 
 describe('Số ngày gói hiện tại theo hợp đồng object/null của API', () => {
   const now = Date.parse('2026-10-15T10:00:00Z');
