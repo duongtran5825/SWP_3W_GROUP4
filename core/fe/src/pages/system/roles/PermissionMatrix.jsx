@@ -84,18 +84,19 @@ function ModuleCard({ group, selected, disabled, onToggleModule, onToggleOne }) 
         </Checkbox>
       }
     >
-      <Flex wrap gap={SPACING.MD}>
+      <div className="scms-permission-grid">
         {group.permissions.map((p) => (
           <Checkbox
             key={p.code}
             disabled={disabled}
             checked={selected.has(p.code)}
             onChange={(e) => onToggleOne(p.code, e.target.checked)}
+            style={{ display: 'flex', alignItems: 'flex-start', margin: 0 }}
           >
             {p.label}
           </Checkbox>
         ))}
-      </Flex>
+      </div>
     </Card>
   );
 }
