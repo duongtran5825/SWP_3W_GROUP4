@@ -1,0 +1,113 @@
+.scms-course-session-history {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.scms-course-session-history .ant-table .ant-table-cell {
+  padding: 14px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.scms-course-session-history .ant-tag {
+  max-width: 100%;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.scms-course-session-history .ant-rate {
+  font-size: 14px;
+}
+
+.scms-course-session-history .ant-rate .ant-rate-star:not(:last-child) {
+  margin-inline-end: 3px;
+}
+
+.scms-session-feedback,
+.scms-session-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.scms-session-time strong {
+  color: var(--scms-blue);
+}
+
+.scms-session-time span:last-of-type,
+.scms-session-feedback small,
+.scms-session-label {
+  color: var(--scms-muted);
+  font-size: 13px;
+}
+
+.scms-session-feedback {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.scms-session-feedback small {
+  margin-top: 3px;
+}
+
+.scms-session-label {
+  display: none;
+}
+
+@container (max-width: 820px) {
+  .scms-course-session-history :is(colgroup, .ant-table-thead) {
+    display: none;
+  }
+
+  .scms-course-session-history :is(.ant-table-content > table, .ant-table-tbody) {
+    display: block;
+    width: 100%;
+  }
+
+  .scms-course-session-history .ant-table-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 16px 0;
+    border-top: 1px solid var(--scms-border-soft);
+  }
+
+  .scms-course-session-history .ant-table-row > td.ant-table-cell {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .scms-session-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+
+  .scms-session-label {
+    display: inline;
+  }
+
+  .scms-course-session-history .scms-session-note {
+    grid-column: 1 / -1;
+  }
+
+  .scms-session-feedback {
+    background: var(--scms-surface-soft);
+    border-radius: 10px;
+    padding: 12px;
+  }
+}
+
+@container (max-width: 480px) {
+  .scms-course-session-history .ant-table-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+}

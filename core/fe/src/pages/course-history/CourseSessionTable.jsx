@@ -1,26 +1,38 @@
-import { Rate, Table, Tag, Typography } from 'antd';
-import { formatDateTime } from '@/utils/format';
+import { Rate, Table, Tag } from 'antd';
+import { DATE_FORMATS } from '@/constants';
+import { SESSION_STATUS } from '@/constants/schedule';
+import { formatDate, formatDateTime } from '@/utils/format';
 import { sessionAttendance } from '@/utils/courseHistory';
+import './courseSessions.css';
 
-function AttendanceCell({ session, asOf }) {
-  const status = sessionAttendance(session, asOf);
-  return <Tag color={status.color}>{status.label}</Tag>;
-}
 function SessionTime({ session }) {
+  const { number, startAt, endAt, status } = session;
+  const day = formatDate(startAt);
+  const end =
+    day === formatDate(endAt) ? formatDate(endAt, DATE_FORMATS.TIME) : formatDateTime(endAt);
   return (
-    <div>
-      <Typography.Text strong>{formatDateTime(session.startAt)}</Typography.Text>
-      <br />
-      <Typography.Text type="secondary">Đến {formatDateTime(session.endAt)}</Typography.Text>
-      {session.status === 'CANCELLED' && (
-        <div>
-          <Tag>Buổi đã hủy</Tag>
-        </div>
-      )}
+    <div className="scms-session-time">
+      <strong>Buổi {number}</strong>
+      <span>{day}</span>
+      <span>
+        {formatDate(startAt, DATE_FORMATS.TIME)} – {end}
+      </span>
+      {status === SESSION_STATUS.CANCELLED && session.attendance && <Tag>Buổi đã hủy</Tag>}
     </div>
   );
 }
-/** Hiện mọi buổi theo thứ tự, kể cả buổi chưa có điểm danh hoặc nhận xét. */
+
+function Feedback({ feedback }) {
+  return (
+    <div className="scms-session-feedback">
+      {feedback?.result && <strong>{feedback.result}</strong>}
+      <span>{feedback?.note || 'Chưa có nhận xét'}</span>
+      {feedback?.author?.fullName && <small>Người nhận xét · {feedback.author.fullName}</small>}
+    </div>
+  );
+}
+
+/** Giữ nhận xét và tác giả trong cùng một ô để dành chỗ cho nội dung dài. */
 export function CourseSessionTable({ sessions, asOf }) {
   return (
     <Table
@@ -28,55 +40,45 @@ export function CourseSessionTable({ sessions, asOf }) {
       className="scms-course-session-history"
       dataSource={sessions}
       pagination={false}
-      scroll={{ x: 1250 }}
+      tableLayout="fixed"
       columns={[
         {
-          title: 'Buổi',
-          dataIndex: 'number',
-          width: 80,
-          render: (number) => <strong>Buổi {number}</strong>,
-        },
-        {
-          title: 'Thời gian',
-          width: 210,
+          title: 'Buổi học',
+          width: '18%',
           render: (_, session) => <SessionTime session={session} />,
         },
         {
-          title: 'HLV buổi học',
-          width: 170,
-          render: (_, session) => session.coach.fullName ?? 'Chưa phân công',
+          title: 'Huấn luyện viên',
+          width: '17%',
+          render: (_, session) => (
+            <>
+              <small className="scms-session-label">HLV · </small>
+              {session.coach?.fullName ?? 'Chưa phân công'}
+            </>
+          ),
         },
         {
           title: 'Điểm danh',
-          width: 180,
-          render: (_, session) => <AttendanceCell session={session} asOf={asOf} />,
+          width: '16%',
+          render: (_, session) => {
+            const status = sessionAttendance(session, asOf);
+            return <Tag color={status.color}>{status.label}</Tag>;
+          },
         },
         {
           title: 'Đánh giá',
-          width: 150,
-          render: (_, session) =>
-            session.feedback?.rating ? (
-              <Rate disabled value={session.feedback.rating} style={{ fontSize: 14 }} />
+          width: '15%',
+          render: (_, { feedback }) =>
+            feedback?.rating ? (
+              <Rate disabled value={feedback.rating} aria-label={feedback.rating + ' trên 5 sao'} />
             ) : (
               'Chưa đánh giá'
             ),
         },
         {
           title: 'Nhận xét của HLV',
-          width: 320,
-          render: (_, session) => (
-            <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-              {session.feedback?.result && (
-                <strong style={{ display: 'block' }}>{session.feedback.result}</strong>
-              )}
-              {session.feedback?.note || 'Chưa có nhận xét'}
-            </div>
-          ),
-        },
-        {
-          title: 'Người nhận xét',
-          width: 180,
-          render: (_, session) => session.feedback?.author.fullName ?? '—',
+          className: 'scms-session-note',
+          render: (_, session) => <Feedback feedback={session.feedback} />,
         },
       ]}
     />

@@ -3,26 +3,57 @@
   min-width: 0;
 }
 
-.scms-users-panel__top {
+.scms-users-workspace {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: clamp(12px, 3cqi, 24px);
 }
 
-.scms-users-panel .scms-users-panel__top .scms-page-header {
-  margin: 0;
-  padding: 0;
+.scms-user-roles {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  gap: 2px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-control-radius);
+}
+.scms-user-roles .ant-btn {
+  flex: none;
+  min-height: 40px;
+  height: auto;
+  padding-inline: 14px;
+  font-weight: 500;
+}
+.scms-user-roles .ant-btn[aria-pressed='true'] {
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
 }
 
 .scms-users-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 800px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16px;
+  gap: 10px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius);
 }
-
-.scms-users-filters > .scms-search-input,
-.scms-users-filters > .ant-select,
+.scms-users-filters > .scms-search-input.ant-input-search {
+  flex: 1 1 240px;
+  max-width: 520px;
+}
+.scms-users-filters > .ant-select {
+  width: 190px;
+}
+.scms-users-filters > .ant-btn-primary {
+  margin-inline-start: auto;
+}
 .scms-users-role-select {
   width: 100%;
   min-width: 0;
@@ -71,15 +102,24 @@
   padding-inline: 12px;
 }
 
+@container (max-width: 810px) {
+  .scms-users-filters > .scms-search-input.ant-input-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .scms-users-filters > .ant-select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@container (max-width: 520px) {
+  .scms-users-filters > .ant-btn-primary {
+    width: 100%;
+  }
+}
+
 @container (max-width: 760px) {
-  .scms-users-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .scms-users-filters > .scms-search-input {
-    grid-column: 1 / -1;
-  }
-
   .scms-users-panel .scms-user-table .ant-table-content > table,
   .scms-users-panel .scms-user-table .ant-table-tbody {
     display: block;

@@ -72,18 +72,21 @@ const buildWhere = ({ search, roleId, status }) => ({
  */
 export const list = async (query) => {
   const where = buildWhere(query);
-  const [items, total] = await prisma.$transaction([
+  const [items, counts, members] = await prisma.$transaction([
     prisma.user.findMany({
       where,
       include: USER_TEACHING_INCLUDE,
       orderBy: { id: 'desc' },
       ...toPrismaPage(query),
     }),
-    prisma.user.count({ where }),
+    prisma.user.groupBy({ by: ['status'], where, _count: true }),
+    prisma.user.count({ where: { ...where, role: { isDefault: true } } }),
   ]);
+  const total = counts.reduce((sum, row) => sum + row._count, 0);
+  const byStatus = Object.fromEntries(counts.map((row) => [row.status, row._count]));
   return {
     items: items.map((item) => withTeaching(toPublicUser(item))),
-    meta: buildPageMeta({ ...query, total }),
+    meta: { ...buildPageMeta({ ...query, total }), stats: { byStatus, members } },
   };
 };
 

@@ -1,10 +1,8 @@
-import { PlusOutlined } from '@ant-design/icons';
 import { PERMISSIONS } from '@scms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Card, Table } from 'antd';
 import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
-import { PermissionGate } from '@/components/common/PermissionGate';
 import { QUERY_KEYS } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
@@ -19,26 +17,12 @@ import { useUserLock } from './useUserLock';
 import { getUserColumns } from './UserTableColumns';
 import './usersPage.css';
 
-function UsersTableCard({ query, columns, roleOptions, table, onCreate }) {
+function UsersTableCard({ query, columns, table }) {
   const errorNotice = query.isError
     ? getApiAvailabilityNotice(query.error, 'Danh sách tài khoản')
     : null;
   return (
     <Card className="scms-data-card scms-users-panel">
-      <div className="scms-users-panel__top">
-        <PageHeader
-          title="Tài khoản"
-          subtitle="Quản lý tài khoản, phân vai trò và khóa hoặc mở khóa tài khoản."
-          extra={
-            <PermissionGate permission={PERMISSIONS.USER_CREATE}>
-              <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
-                Tạo tài khoản
-              </Button>
-            </PermissionGate>
-          }
-        />
-        <UserFilters roleOptions={roleOptions} onChange={table.setFilters} />
-      </div>
       {errorNotice ? (
         <div style={{ padding: 24 }}>
           <Alert
@@ -118,13 +102,19 @@ export default function UsersPage() {
 
   return (
     <>
-      <UsersTableCard
-        query={usersQuery}
-        columns={columns}
-        roleOptions={roleOptions}
-        table={table}
-        onCreate={() => setCreateOpen(true)}
+      <PageHeader
+        title="Tài khoản"
+        subtitle="Quản lý tài khoản, phân vai trò và theo dõi trạng thái hoạt động."
       />
+      <div className="scms-users-workspace">
+        <UserFilters
+          roleOptions={roleOptions}
+          table={table}
+          meta={usersQuery.data?.meta}
+          onCreate={() => setCreateOpen(true)}
+        />
+        <UsersTableCard query={usersQuery} columns={columns} table={table} />
+      </div>
       <UserFormModal open={createOpen} onClose={() => setCreateOpen(false)} />
       {coach && <CoachSubjectsModal coach={coach} onClose={() => setCoach(null)} />}
     </>

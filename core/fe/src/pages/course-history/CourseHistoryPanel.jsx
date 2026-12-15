@@ -1,41 +1,104 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Col, Input, Pagination, Row, Space, Tag, Typography } from 'antd';
+import {
+  ArrowRightOutlined,
+  CalendarOutlined,
+  ReadOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { Button, Card, Empty, Pagination, Tag } from 'antd';
+import { SearchInput } from '@/components/common/SearchInput';
+import { TABLE } from '@/constants';
+import { CLASS_STATUS, ENROLLMENT_STATUS_META } from '@/constants/classes';
 import { useAuth } from '@/hooks/useAuth';
-import { useTableQuery } from '@/hooks/useTableQuery';
 import { listCourseHistory } from '@/services/courseHistory.service';
 import { formatDate } from '@/utils/format';
 import { COURSE_ENROLLMENT_LABELS } from '@/utils/courseHistory';
+import { ClassCover } from '@/pages/courses/ClassCover';
 import { ClassQueryState } from '@/pages/courses/ClassQueryState';
+import { ClassStatusTag } from '@/pages/courses/ClassStatusTag';
 import { CourseHistoryDetail } from './CourseHistoryDetail';
+import './courseHistory.css';
 
 function CourseCard({ item, onSelect }) {
+  const { enrollmentStatus, status } = item;
+  const ended = status === CLASS_STATUS.COMPLETED || status === CLASS_STATUS.CANCELLED;
   return (
-    <Card title={<Typography.Text strong>{item.name}</Typography.Text>}>
-      <Space orientation="vertical">
-        <Tag>{COURSE_ENROLLMENT_LABELS[item.enrollmentStatus] ?? 'Khóa học trong lịch sử'}</Tag>
-        <Typography.Text>
-          {item.subject} · {item.totalSessions} buổi
-        </Typography.Text>
-        <Typography.Text type="secondary">
-          {formatDate(item.startsOn)} – {formatDate(item.endsOn)}
-        </Typography.Text>
-        <Button type="primary" onClick={() => onSelect(item.id)}>
-          Xem các buổi học
-        </Button>
-      </Space>
+    <Card
+      className="scms-history-course"
+      cover={
+        <div className="scms-history-cover">
+          <ClassCover subject={{ name: item.subject }} loading="lazy" />
+          <strong>{item.subject}</strong>
+          <span>
+            <ReadOutlined /> {item.totalSessions} buổi
+          </span>
+        </div>
+      }
+    >
+      <h3>{item.name}</h3>
+      <div className="scms-history-info">
+        <span>
+          <UserOutlined /> {item.coach?.fullName || 'Chưa phân công HLV'}
+        </span>
+        <span>
+          <CalendarOutlined /> {formatDate(item.startsOn)} – {formatDate(item.endsOn)}
+        </span>
+      </div>
+      <div className="scms-history-state">
+        <Tag variant="filled" color={ENROLLMENT_STATUS_META[enrollmentStatus]?.color}>
+          {COURSE_ENROLLMENT_LABELS[enrollmentStatus] ?? 'Khóa học trong lịch sử'}
+        </Tag>
+        {ended && <ClassStatusTag status={status} />}
+      </div>
+      <Button
+        block
+        type="text"
+        icon={<ArrowRightOutlined />}
+        iconPlacement="end"
+        onClick={() => onSelect(item.id)}
+      >
+        Xem các buổi học
+      </Button>
     </Card>
   );
 }
 
-/** Chọn khóa trước rồi xem tất cả buổi; dùng chung cho chính chủ và hồ sơ hội viên của admin. */
-export function CourseHistoryPanel({ memberId }) {
+function CourseGrid({ courses, search, onSelect }) {
+  return courses.length ? (
+    <div className="scms-history-grid">
+      {courses.map((item) => (
+        <CourseCard key={item.id} item={item} onSelect={onSelect} />
+      ))}
+    </div>
+  ) : (
+    <Empty
+      description={search ? 'Không tìm thấy khóa học phù hợp' : 'Chưa có khóa học trong lịch sử'}
+    />
+  );
+}
+
+const initialView = {
+  selected: null,
+  params: { page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE },
+};
+
+function useCourseView(view, onViewChange) {
+  const [localView, setLocalView] = useState(initialView);
+  const { selected, params } = view ?? localView;
+  const update = onViewChange ?? setLocalView;
+  const setSelected = (id) => update({ selected: id, params });
+  const changeList = (patch) => update({ selected: null, params: { ...params, ...patch } });
+  return { selected, params, setSelected, changeList };
+}
+
+/** Trang hội viên lưu lựa chọn theo lịch sử điều hướng, ngăn hồ sơ quản lý lưu riêng. */
+export function CourseHistoryPanel({ memberId, view, onViewChange }) {
   const { user } = useAuth();
-  const [selected, setSelected] = useState(null);
-  const table = useTableQuery();
+  const { selected, params, setSelected, changeList } = useCourseView(view, onViewChange);
   const query = useQuery({
-    queryKey: ['course-history-list', user?.id, memberId, table.params],
-    queryFn: () => listCourseHistory(table.params, memberId),
+    queryKey: ['course-history-list', user?.id, memberId, params],
+    queryFn: () => listCourseHistory(params, memberId),
     enabled: selected === null,
   });
   if (selected)
@@ -47,30 +110,38 @@ export function CourseHistoryPanel({ memberId }) {
         onBack={() => setSelected(null)}
       />
     );
+  const { data: courses = [], meta } = query.data ?? {};
+  const total = meta?.total ?? courses.length;
   return (
-    <Space orientation="vertical" className="scms-full-width">
-      <Typography.Paragraph>
-        Chọn một khóa học để xem thời gian, điểm danh và nhận xét của từng buổi.
-      </Typography.Paragraph>
-      <Input.Search
-        allowClear
-        aria-label="Tìm khóa học trong lịch sử"
-        placeholder="Tìm theo tên khóa học"
-        onSearch={(search) => table.setFilters({ search })}
-      />
+    <section className="scms-history-courses" aria-label="Danh sách khóa học">
+      <div className="scms-history-toolbar">
+        <h3>
+          Khóa học{!memberId && ' của tôi'}{' '}
+          {query.isSuccess && <span aria-live="polite">{total}</span>}
+        </h3>
+        <SearchInput
+          aria-label="Tìm khóa học trong lịch sử"
+          placeholder="Tìm theo tên khóa học"
+          defaultValue={params.search}
+          onSearch={(search) =>
+            changeList({ page: TABLE.DEFAULT_PAGE, search: search.trim() || undefined })
+          }
+        />
+      </div>
       <ClassQueryState query={query}>
-        <Row gutter={[16, 16]} className="scms-full-width">
-          {query.data?.data.map((item) => (
-            <Col key={item.id} xs={24} lg={12}>
-              <CourseCard item={item} onSelect={setSelected} />
-            </Col>
-          ))}
-        </Row>
+        <CourseGrid courses={courses} search={params.search} onSelect={setSelected} />
         <Pagination
-          {...table.paginationProps(query.data?.meta)}
-          onChange={(current, pageSize) => table.onTableChange({ current, pageSize })}
+          current={params.page}
+          pageSize={params.pageSize}
+          total={total}
+          showSizeChanger
+          pageSizeOptions={TABLE.PAGE_SIZE_OPTIONS}
+          showTotal={(total) => `Tổng ${total}`}
+          responsive
+          hideOnSinglePage={params.pageSize === TABLE.DEFAULT_PAGE_SIZE}
+          onChange={(page, pageSize) => changeList({ page, pageSize })}
         />
       </ClassQueryState>
-    </Space>
+    </section>
   );
 }

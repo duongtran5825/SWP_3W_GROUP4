@@ -11,3 +11,142 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+.scms-dashboard-experience .scms-kpi-grid,
+.scms-dashboard-experience .scms-section-heading {
+  margin: 0;
+}
+.scms-dashboard-overview-card__heading small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--scms-muted);
+}
+.scms-dashboard-list {
+  display: grid;
+  flex: 1;
+  align-content: start;
+}
+.scms-dashboard-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+  color: var(--scms-text);
+}
+.scms-dashboard-entry + .scms-dashboard-entry {
+  border-top: 1px solid var(--scms-border-soft);
+}
+.scms-dashboard-entry time {
+  display: grid;
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 12px;
+  text-align: center;
+  background: var(--scms-soft-blue);
+  color: var(--scms-blue);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.scms-dashboard-entry strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+}
+.scms-dashboard-entry span {
+  display: block;
+  margin-top: 3px;
+  color: var(--scms-muted);
+  font-size: 13px;
+}
+.scms-dashboard-entry i {
+  display: inline-block;
+  vertical-align: middle;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  background: var(--scms-blue);
+  border-radius: 50%;
+}
+.scms-dashboard-entry[data-unread='false'] strong {
+  font-weight: 500;
+}
+.scms-dashboard-overview-card__link {
+  padding-top: 14px;
+  width: 100%;
+  border-top: 1px solid var(--scms-border-soft);
+}
+.scms-dashboard-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  padding: 12px 20px;
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius);
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+}
+.scms-dashboard-tasks a {
+  display: flex;
+  flex: 1 1 300px;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+.scms-dashboard-tasks .anticon-check-circle {
+  color: var(--scms-success);
+}
+.scms-dashboard-tasks b {
+  margin-left: auto;
+  padding: 2px 10px;
+  background: var(--scms-soft-blue);
+  border-radius: 20px;
+}
+@container dashboard (max-width: 400px) {
+  .scms-dashboard-experience .scms-management-stats > div {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+  }
+  .scms-dashboard-overview-card__heading small {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+.scms-dashboard-experience .scms-section-heading h2.ant-typography {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.scms-dashboard-experience .scms-dashboard-shortcuts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.scms-dashboard-experience .scms-shortcut-card .ant-card-body {
+  height: 100%;
+  padding: 0;
+}
+.scms-dashboard-experience .scms-shortcut-card__link {
+  height: 100%;
+  padding: 20px;
+  gap: 12px;
+}
+.scms-dashboard-experience .scms-shortcut-card__icon {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--scms-control-radius, 10px);
+  background: var(--scms-soft-blue);
+  font-size: 17px;
+}
+.scms-shortcut-card__copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scms-shortcut-card__arrow {
+  align-self: center;
+  color: var(--scms-muted);
+  font-size: 12px;
+}

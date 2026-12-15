@@ -1,0 +1,174 @@
+.scms-attendance-page {
+  --scms-page-heading-space: 20px;
+}
+.scms-attendance-page .scms-page-header__copy {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+.scms-attendance-history-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 16px;
+  min-height: var(--scms-control-height);
+  border-radius: var(--scms-control-radius);
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  color: var(--scms-text);
+  font-weight: 600;
+}
+.scms-attendance-history-link .anticon,
+.scms-history-info .anticon {
+  color: var(--scms-blue);
+}
+.scms-attendance-history-link:hover {
+  color: var(--scms-blue);
+  border-color: var(--scms-blue-border);
+}
+.scms-history-courses {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--scms-text);
+}
+.scms-history-toolbar,
+.scms-history-toolbar h3,
+.scms-history-state,
+.scms-history-info > span,
+.scms-history-cover span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.scms-history-toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  gap: 14px;
+}
+.scms-history-toolbar h3,
+.scms-history-course h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--scms-text);
+}
+.scms-history-toolbar h3 span {
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border-radius: 10px;
+  padding: 3px 10px;
+  font-size: 14px;
+}
+.scms-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr));
+  gap: 20px;
+}
+.scms-history-grid .scms-history-course.ant-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius);
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+}
+.scms-history-grid .scms-history-course:is(:hover, :focus-within) {
+  border-color: var(--scms-blue-border);
+}
+.scms-history-course .ant-card-cover .scms-history-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  min-height: clamp(118px, 13cqw, 152px);
+  background: var(--scms-brand-navy);
+  color: var(--scms-on-accent);
+}
+.scms-history-cover img,
+.scms-history-cover::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.scms-history-cover::after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    transparent 12%,
+    color-mix(in srgb, var(--scms-brand-navy) 94%, transparent)
+  );
+}
+.scms-history-cover strong {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.scms-history-cover span {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+}
+.scms-history-course.ant-card .ant-card-body {
+  padding: 16px 18px 10px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.scms-history-course .ant-card-body::before,
+.scms-history-course .ant-card-body::after {
+  display: none;
+}
+.scms-history-info {
+  display: grid;
+  gap: 6px;
+  color: var(--scms-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.scms-history-state {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--scms-border-soft);
+}
+.scms-history-state .ant-tag {
+  margin: 0;
+  white-space: normal;
+  border-radius: 9px;
+}
+.scms-history-course .ant-card-body > .ant-btn {
+  justify-content: space-between;
+  padding-inline: 6px;
+  color: var(--scms-blue);
+  font-weight: 650;
+}
+.scms-history-course .ant-card-body > .ant-btn:hover {
+  background: var(--scms-soft-blue);
+}
+.scms-history-courses .ant-pagination {
+  justify-content: center;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+@container (max-width: 600px) {
+  .scms-history-toolbar .scms-search-input.ant-input-search {
+    width: 100%;
+  }
+  .scms-history-grid {
+    gap: 14px;
+  }
+}

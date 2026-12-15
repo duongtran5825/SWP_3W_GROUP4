@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Card, Statistic } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
-import { INVOICE_CHANNEL, INVOICE_STATUS } from '@/constants';
+import { BellOutlined, CalendarOutlined, ReadOutlined, AppstoreOutlined } from '@ant-design/icons';
+import { ManagementTiles } from '@/components/common/ManagementTiles';
+import { INVOICE_CHANNEL, INVOICE_STATUS, QUERY_KEYS } from '@/constants';
 import { SCHEDULE_UI } from '@/constants/schedule';
 import { usePermission } from '@/hooks/usePermission';
 import { listClasses } from '@/services/class.service';
@@ -33,7 +35,7 @@ function KpiCard({ title, query, value, currency }) {
   );
 }
 
-const useDashboardKpiQueries = (can) => {
+const useDashboardKpiQueries = (can, userId) => {
   const today = vietnamInput(new Date());
   const filters = {
     from: today.startOf('month').format(SCHEDULE_UI.DATE_PATTERN),
@@ -43,13 +45,13 @@ const useDashboardKpiQueries = (can) => {
   const teachingOnly = can(P.SCHEDULE_VIEW_TEACHING) && !can(P.CLASS_READ_ALL);
 
   const own = useQuery({
-    queryKey: ['own-course-profile'],
+    queryKey: [...QUERY_KEYS.MEMBERS, 'me', userId],
     queryFn: getOwnProfile,
     enabled: personal,
     retry: shouldRetryApiQuery,
   });
   const openClasses = useQuery({
-    queryKey: ['classes', 'open-count-widget'],
+    queryKey: [...QUERY_KEYS.CLASSES, 'open-count-widget', userId],
     queryFn: () => listClasses({ pageSize: 1 }),
     enabled: personal,
     retry: shouldRetryApiQuery,
@@ -103,26 +105,34 @@ const useDashboardKpiQueries = (can) => {
   };
 };
 
+function MemberStats({ state, overview }) {
+  const { own, openClasses } = state;
+  const { upcoming, schedule, fallbackMode, notifications } = overview;
+  const profile = own.data?.data ?? {};
+  const remaining = schedule.isSuccess && !fallbackMode ? upcoming.length : null;
+  return (
+    <ManagementTiles
+      tiles={[
+        [
+          'Khóa đã đăng ký',
+          profile.registeredCourseCount ?? profile.activeCourseCount,
+          ReadOutlined,
+          'blue',
+        ],
+        ['Lớp đang mở', openClasses.data?.meta?.total, AppstoreOutlined, 'green'],
+        ['Buổi còn lại tuần này', remaining, CalendarOutlined, 'purple'],
+        ['Thông báo chưa đọc', notifications.data?.meta?.unreadCount, BellOutlined, 'orange'],
+      ]}
+    />
+  );
+}
+
 /** Chỉ gọi API cho chỉ số có quyền; không suy luận bằng tên vai trò. */
-export function DashboardWidgets() {
+export function DashboardWidgets({ overview, userId }) {
   const { can } = usePermission();
-  const state = useDashboardKpiQueries(can);
+  const state = useDashboardKpiQueries(can, userId);
 
   const widgets = [
-    {
-      key: 'own-courses',
-      visible: state.personal,
-      title: 'Khóa học đã đăng ký',
-      query: state.own,
-      value: (r) => r?.data?.activeCourseCount ?? 0,
-    },
-    {
-      key: 'open-classes',
-      visible: state.personal,
-      title: 'Lớp đang mở đăng ký',
-      query: state.openClasses,
-      value: (r) => r?.meta?.total ?? 0,
-    },
     {
       key: 'teaching-classes',
       visible: state.teachingOnly,
@@ -176,12 +186,15 @@ export function DashboardWidgets() {
   ];
 
   return (
-    <div className="scms-kpi-grid">
-      {widgets
-        .filter((item) => item.visible)
-        .map(({ key, visible: _visible, ...props }) => (
-          <KpiCard key={key} {...props} />
-        ))}
-    </div>
+    <>
+      {state.personal && <MemberStats state={state} overview={overview} />}
+      <div className="scms-kpi-grid">
+        {widgets
+          .filter((item) => item.visible)
+          .map(({ key, visible: _visible, ...props }) => (
+            <KpiCard key={key} {...props} />
+          ))}
+      </div>
+    </>
   );
 }

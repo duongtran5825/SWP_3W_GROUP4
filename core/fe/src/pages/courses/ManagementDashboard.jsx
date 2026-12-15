@@ -1,3 +1,4 @@
+import { ManagementTiles } from '@/components/common/ManagementTiles';
 import {
   AppstoreOutlined,
   TableOutlined,
@@ -31,21 +32,7 @@ export function ManagementStats({ meta }) {
     ],
     ['Đã đầy', stats?.full, FireOutlined, 'orange', 'Lớp đang mở đã hết chỗ, kể cả chỗ đang giữ'],
   ];
-  return (
-    <div className="scms-management-stats">
-      {tiles.map(([label, value, Icon, tone, hint]) => (
-        <Tooltip key={label} title={hint}>
-          <div data-tone={tone}>
-            <Icon aria-hidden />
-            <div>
-              {label}
-              <strong>{value ?? '—'}</strong>
-            </div>
-          </div>
-        </Tooltip>
-      ))}
-    </div>
-  );
+  return <ManagementTiles tiles={tiles} />;
 }
 
 const sortOptions = [

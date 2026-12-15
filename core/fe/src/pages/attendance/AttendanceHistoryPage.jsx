@@ -1,8 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Space, Typography } from 'antd';
 import { useState } from 'react';
+import { ArrowLeftOutlined } from '@ant-design/icons';
+import { useLocation, useNavigate } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
-import { TABLE } from '@/constants';
+import { ROUTES, TABLE } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { listOwnAttendance } from '@/services/attendance.service';
 import { SPACING } from '@/theme/theme';
@@ -51,6 +53,12 @@ function AttendanceBody({ query, records, total, hasFilters, params, setParams, 
 /** Xem các bản ghi điểm danh của tài khoản hiện tại. */
 export default function AttendanceHistoryPage() {
   const { user } = useAuth();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const goBack = () => {
+    if (state?.from === ROUTES.ATTENDANCE) navigate(-1);
+    else navigate(ROUTES.ATTENDANCE, { replace: true });
+  };
   const [params, setParams] = useState(initialParams);
   const query = useQuery({
     queryKey: ['attendance', 'history', user?.id, params],
@@ -70,6 +78,11 @@ export default function AttendanceHistoryPage() {
       <PageHeader
         title="Lịch sử điểm danh"
         subtitle="Các buổi đã được ghi nhận điểm danh hoặc xin nghỉ."
+        extra={
+          <Button icon={<ArrowLeftOutlined />} onClick={goBack}>
+            Quay lại
+          </Button>
+        }
       />
       <Card className="scms-attendance-history">
         <div className="scms-attendance-history__toolbar">

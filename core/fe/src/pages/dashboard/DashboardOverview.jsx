@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { ROUTES } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
 import { routeRegistry } from '@/router/routeRegistry';
+import { vietnamInput } from '@/utils/schedule';
 import { formatDateTime } from '@/utils/format';
 import { hasRegisteredRoute, resolveScheduleAction } from './dashboardData';
 
@@ -26,6 +27,8 @@ function QueryFeedback({ query }) {
   );
 }
 
+const PREVIEW_SIZE = 3;
+
 function ScheduleBody({ overview }) {
   const { upcoming, today, fallbackMode, openClassCount } = overview;
   if (fallbackMode === 'open-classes') {
@@ -40,24 +43,34 @@ function ScheduleBody({ overview }) {
       </div>
     );
   }
-  const next = upcoming[0];
+  if (!upcoming.length) {
+    return (
+      <Typography.Text type="secondary">Không còn buổi học nào trong tuần này.</Typography.Text>
+    );
+  }
   return (
-    <div className="scms-dashboard-schedule-summary">
-      <Typography.Text className="scms-dashboard-overview-card__value">
-        {upcoming.length} <span>buổi còn lại trong tuần</span>
-      </Typography.Text>
-      {next ? (
-        <>
-          <Typography.Text strong>{next.className}</Typography.Text>
-          <Typography.Text type="secondary">
-            {new Date(next.startAt) <= today.toDate() ? 'Đang diễn ra' : 'Sắp diễn ra'}
-            {' · '}
-            {formatDateTime(next.startAt)} · {next.room}
-          </Typography.Text>
-        </>
-      ) : (
-        <Typography.Text type="secondary">Chưa có buổi học còn lại trong tuần này.</Typography.Text>
-      )}
+    <div className="scms-dashboard-list">
+      {upcoming.slice(0, PREVIEW_SIZE).map((item) => {
+        const start = vietnamInput(item.startAt);
+        return (
+          <div
+            className="scms-dashboard-entry"
+            key={item.id ?? [item.className, item.startAt, item.room].join('-')}
+          >
+            <time dateTime={item.startAt}>
+              <strong>{start.format('HH:mm')}</strong>
+              {start.format('DD/MM')}
+            </time>
+            <div>
+              <strong>{item.className}</strong>
+              <span>
+                {start.valueOf() <= today.valueOf() && 'Đang diễn ra · '}
+                {item.room}
+              </span>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -73,6 +86,9 @@ function ScheduleOverview({ overview }) {
           <CalendarOutlined />
         </span>
         <Typography.Text strong>{SCHEDULE_LABELS[kind] || 'Khám phá lớp học'}</Typography.Text>
+        {kind && schedule.isSuccess && !overview.fallbackMode && (
+          <small>{overview.upcoming.length} buổi còn lại trong tuần</small>
+        )}
       </div>
       {!kind ? (
         <Typography.Paragraph type="secondary">
@@ -93,16 +109,9 @@ function ScheduleOverview({ overview }) {
   );
 }
 
-const notificationSummaryText = (latest, unreadCount) => {
-  if (latest?.title) return latest.title;
-  return unreadCount === 0
-    ? 'Bạn đã đọc hết các thông báo.'
-    : 'Theo dõi thay đổi lớp học và cập nhật của tài khoản.';
-};
-
 function NotificationOverview({ query }) {
   const unreadCount = query.data?.meta?.unreadCount;
-  const latest = query.data?.data?.[0];
+  const items = query.data?.data ?? [];
   const hasNotificationsPage = hasRegisteredRoute(routeRegistry, ROUTES.NOTIFICATIONS);
   return (
     <Card className="scms-dashboard-overview-card">
@@ -110,18 +119,25 @@ function NotificationOverview({ query }) {
         <span className="scms-dashboard-overview-card__icon">
           <BellOutlined />
         </span>
-        <Typography.Text strong>Thông báo cần đọc</Typography.Text>
+        <Typography.Text strong>Thông báo mới nhất</Typography.Text>
+        {Number.isFinite(unreadCount) && <small>{unreadCount} chưa đọc</small>}
       </div>
       <QueryFeedback query={query} />
       {!query.isPending && !query.isError && (
-        <>
-          <Typography.Text className="scms-dashboard-overview-card__value">
-            {unreadCount ?? '—'} <span>thông báo chưa đọc</span>
-          </Typography.Text>
-          <Typography.Paragraph type="secondary">
-            {notificationSummaryText(latest, unreadCount)}
-          </Typography.Paragraph>
-        </>
+        <div className="scms-dashboard-list">
+          {items.slice(0, PREVIEW_SIZE).map((item) => (
+            <div key={item.id} className="scms-dashboard-entry" data-unread={!item.readAt}>
+              <div>
+                <strong>
+                  {!item.readAt && <i aria-label="Chưa đọc" />}
+                  {item.title}
+                </strong>
+                <span>{formatDateTime(item.createdAt)}</span>
+              </div>
+            </div>
+          ))}
+          {!items.length && <Typography.Text type="secondary">Chưa có thông báo.</Typography.Text>}
+        </div>
       )}
       {hasNotificationsPage && (
         <Link className="scms-dashboard-overview-card__link" to={ROUTES.NOTIFICATIONS}>

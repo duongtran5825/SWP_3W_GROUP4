@@ -1,10 +1,11 @@
-import { Card, Flex, Tag } from 'antd';
+import { ArrowRightOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { Link } from 'react-router';
 import { PERMISSIONS as P } from '@scms/shared';
 import { ROUTES } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
 import { useResource } from './operations';
 
+/** Lối tắt theo số việc cần xử lý của tài khoản. */
 export function DashboardTasks() {
   const { can } = usePermission();
   const query = useResource(can(P.DASHBOARD_VIEW) && '/training/overview');
@@ -20,16 +21,18 @@ export function DashboardTasks() {
     ],
   ];
   return (
-    <Card size="small" title="Việc cần theo dõi">
-      <Flex gap="large" wrap>
-        {links
-          .filter(([key]) => key in data)
-          .map(([key, title, path]) => (
-            <Link key={key} to={path}>
-              <Tag color={data[key] ? 'orange' : 'green'}>{data[key]}</Tag> {title} →
-            </Link>
-          ))}
-      </Flex>
-    </Card>
+    <section className="scms-dashboard-tasks">
+      <strong>Việc cần theo dõi</strong>
+      {links
+        .filter(([key]) => key in data)
+        .map(([key, title, path]) => (
+          <Link key={key} to={path}>
+            {data[key] ? <ClockCircleOutlined /> : <CheckCircleOutlined />}
+            <span>{title}</span>
+            <b>{data[key]}</b>
+            <ArrowRightOutlined />
+          </Link>
+        ))}
+    </section>
   );
 }

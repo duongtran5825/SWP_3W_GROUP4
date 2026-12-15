@@ -22,9 +22,9 @@ export default function DashboardPage() {
   return (
     <div className="scms-dashboard-experience">
       <DashboardHero user={user} primary={shortcuts[0]} today={overview.today} />
-      <DashboardWidgets />
-      <DashboardTasks />
+      <DashboardWidgets overview={overview} userId={user?.id} />
       <DashboardOverview overview={overview} />
+      <DashboardTasks />
       <div className="scms-section-heading">
         <span>
           <Typography.Title level={2}>Truy cập nhanh</Typography.Title>
