@@ -1,4 +1,4 @@
-import { Card, Pagination, Space } from 'antd';
+import { Button, Card, Pagination, Space } from 'antd';
 import { useState } from 'react';
 import { NotificationList } from '@/components/common/NotificationList';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -9,6 +9,8 @@ import {
   NotificationFilters,
   NotificationSelection,
 } from './NotificationActions';
+
+const isEmptyLaterPage = (page, items) => page > 1 && items.length === 0;
 
 /** S21: lọc/phân trang, đọc từng mục hoặc nhóm; các mục lỗi vẫn giữ để retry. */
 export default function NotificationsPage() {
@@ -62,6 +64,16 @@ export default function NotificationsPage() {
           isBusy={isBusy}
           failedIds={failedIds}
         />
+        {query.isSuccess && isEmptyLaterPage(table.params.page, notifications) && (
+          <Button
+            onClick={() => {
+              table.setFilters({});
+              setSelectedIds([]);
+            }}
+          >
+            Về trang đầu
+          </Button>
+        )}
         {!query.isError && notifications.length > 0 && (
           <Space className="scms-list-pagination">
             <Pagination

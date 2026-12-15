@@ -1,11 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { QUERY_KEYS, TABLE } from '@/constants';
+import { HTTP_STATUS, QUERY_KEYS, TABLE } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
-import { useLiveScheduleQuery } from '@/hooks/useLiveScheduleQuery';
 import * as notificationService from '@/services/notification.service';
 import { shouldRetryApiQuery } from '@/utils/apiAvailability';
 
+const REFRESH_MS = 10_000;
+const RECOVERY_MS = 30_000;
+const RATE_LIMIT_BACKOFF_MS = 60_000;
 const DEFAULT_PARAMS = Object.freeze({
   page: TABLE.DEFAULT_PAGE,
   pageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -14,9 +16,18 @@ const DEFAULT_PARAMS = Object.freeze({
 /** Chuông và trang dùng chung query để tự cập nhật thông báo mới từ máy chủ. */
 export const useNotifications = (params = DEFAULT_PARAMS) => {
   const { user } = useAuth();
-  return useLiveScheduleQuery({
+  return useQuery({
     queryKey: [...QUERY_KEYS.NOTIFICATIONS, user?.id, params],
     queryFn: () => notificationService.listNotifications(params),
+    enabled: Boolean(user?.id),
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
+    refetchInterval: ({ state }) => {
+      if (!state.error) return REFRESH_MS;
+      if (state.error.status === HTTP_STATUS.TOO_MANY_REQUESTS) return RATE_LIMIT_BACKOFF_MS;
+      return shouldRetryApiQuery(0, state.error) ? RECOVERY_MS : false;
+    },
     retry: shouldRetryApiQuery,
   });
 };
@@ -38,7 +49,7 @@ const markManyWithFallback = async (ids) => {
 };
 
 /** Giữ các mục đọc thất bại để retry; chỉ invalidate sau kết quả từ server. */
-export const useNotificationReadActions = () => {
+export const useNotificationReadActions = (onError) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [failedResults, setFailedResults] = useState([]);
@@ -46,6 +57,7 @@ export const useNotificationReadActions = () => {
     queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.NOTIFICATIONS, user?.id] });
   const mutation = useMutation({
     mutationFn: notificationService.markNotificationRead,
+    onError,
     onSuccess: ({ data }) => {
       setFailedResults((results) => results.filter((item) => item.id !== data.id));
       return invalidate();

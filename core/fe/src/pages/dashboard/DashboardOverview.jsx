@@ -6,7 +6,7 @@ import { usePermission } from '@/hooks/usePermission';
 import { routeRegistry } from '@/router/routeRegistry';
 import { vietnamInput } from '@/utils/schedule';
 import { formatDateTime } from '@/utils/format';
-import { hasRegisteredRoute, resolveScheduleAction } from './dashboardData';
+import { getNotificationPreview, hasRegisteredRoute, resolveScheduleAction } from './dashboardData';
 
 const SCHEDULE_LABELS = Object.freeze({
   own: 'Lịch tập của bạn',
@@ -111,7 +111,7 @@ function ScheduleOverview({ overview }) {
 
 function NotificationOverview({ query }) {
   const unreadCount = query.data?.meta?.unreadCount;
-  const items = query.data?.data ?? [];
+  const items = getNotificationPreview(query.data?.data, PREVIEW_SIZE);
   const hasNotificationsPage = hasRegisteredRoute(routeRegistry, ROUTES.NOTIFICATIONS);
   return (
     <Card className="scms-dashboard-overview-card">
@@ -119,13 +119,13 @@ function NotificationOverview({ query }) {
         <span className="scms-dashboard-overview-card__icon">
           <BellOutlined />
         </span>
-        <Typography.Text strong>Thông báo mới nhất</Typography.Text>
+        <Typography.Text strong>Thông báo</Typography.Text>
         {Number.isFinite(unreadCount) && <small>{unreadCount} chưa đọc</small>}
       </div>
       <QueryFeedback query={query} />
       {!query.isPending && !query.isError && (
         <div className="scms-dashboard-list">
-          {items.slice(0, PREVIEW_SIZE).map((item) => (
+          {items.map((item) => (
             <div key={item.id} className="scms-dashboard-entry" data-unread={!item.readAt}>
               <div>
                 <strong>

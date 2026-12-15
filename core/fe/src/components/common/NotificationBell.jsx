@@ -1,13 +1,10 @@
 import { BellOutlined } from '@ant-design/icons';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { App, Badge, Button, Grid, Popover } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { NotificationList } from '@/components/common/NotificationList';
-import { QUERY_KEYS, ROUTES } from '@/constants';
-import { useAuth } from '@/hooks/useAuth';
-import { useNotifications } from '@/hooks/useNotifications';
-import * as notificationService from '@/services/notification.service';
+import { ROUTES } from '@/constants';
+import { useNotificationReadActions, useNotifications } from '@/hooks/useNotifications';
 import { getApiOperationErrorMessage } from '@/utils/apiAvailability';
 
 const PANEL_WIDTH = 'min(360px, calc(100vw - 32px))';
@@ -16,22 +13,16 @@ const PANEL_WIDTH = 'min(360px, calc(100vw - 32px))';
 export function NotificationBell() {
   const { message } = App.useApp();
   const screens = Grid.useBreakpoint();
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const queryKey = [...QUERY_KEYS.NOTIFICATIONS, user?.id];
   const query = useNotifications();
-  const mutation = useMutation({
-    mutationFn: notificationService.markNotificationRead,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
-    onError: (error) =>
-      message.error(getApiOperationErrorMessage(error, 'đánh dấu thông báo đã đọc')),
-  });
+  const { mutation } = useNotificationReadActions((error) =>
+    message.error(getApiOperationErrorMessage(error, 'đánh dấu thông báo đã đọc')),
+  );
   const notifications = query.data?.data ?? [];
   const unreadCount = query.data?.meta?.unreadCount ?? 0;
   const handleOpenChange = (nextOpen) => {
     setOpen(nextOpen);
-    if (nextOpen) query.refetch();
+    if (nextOpen) query.refetch({ cancelRefetch: false });
   };
 
   return (
@@ -43,6 +34,7 @@ export function NotificationBell() {
             query={query}
             notifications={notifications}
             mutation={mutation}
+            isBusy={mutation.isPending}
             compact
           />
           <div className="scms-notification-panel__footer">

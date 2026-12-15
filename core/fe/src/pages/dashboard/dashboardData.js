@@ -3,6 +3,10 @@ import { MS_PER_DAY, ROUTES } from '@/constants';
 import { ENROLLMENT_STATUS, SESSION_STATUS } from '@/constants/schedule';
 import { canAccessRoute } from '@/router/canAccessRoute';
 
+/** Ưu tiên mục chưa đọc trong trang mới nhất, giữ thứ tự API trong từng nhóm. */
+export const getNotificationPreview = (items = [], limit) =>
+  [...items.filter((item) => !item.readAt), ...items.filter((item) => item.readAt)].slice(0, limit);
+
 /** API gói hiện tại trả một object hoặc null; gói hết hạn có số ngày còn lại bằng 0. */
 export const getRemainingMembershipDays = (membership, now = Date.now()) => {
   const endDate = new Date(membership?.endDate).getTime();
