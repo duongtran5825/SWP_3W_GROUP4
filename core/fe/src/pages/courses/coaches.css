@@ -96,46 +96,12 @@
   gap: 18px;
   overflow-wrap: anywhere;
 }
-.scms-coach-detail .scms-coach-banner {
-  min-height: 210px;
-}
-.scms-coach-stats {
-  display: flex;
-  border: 1px solid var(--scms-border);
-  background: var(--scms-soft-blue);
-  border-radius: 14px;
-  padding: 12px 0;
-}
-.scms-coach-stats div {
-  flex: 1;
-  text-align: center;
-  font-size: 13px;
-  color: var(--scms-muted);
-}
-.scms-coach-stats div + div {
-  border-inline-start: 1px solid var(--scms-border);
-}
-.scms-coach-stats strong {
-  display: block;
-  color: var(--scms-blue);
-  font-size: 20px;
-}
-.scms-coach-detail h4 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 16px;
-  margin: 0 0 8px;
-}
-.scms-coach-detail h4 .anticon {
-  color: var(--scms-blue);
-}
 .scms-coach-detail p {
-  color: var(--scms-muted);
+  line-height: 1.75;
+  color: var(--scms-text);
   white-space: pre-line;
   margin: 0;
 }
-.scms-coach-detail section + section,
 .scms-coach-detail article {
   padding-top: 16px;
   border-top: 1px solid var(--scms-border-soft);
@@ -189,11 +155,5 @@
   }
   .scms-coach-course img {
     height: 54px;
-  }
-  .scms-coach-detail .scms-coach-banner {
-    min-height: 180px;
-  }
-  .scms-coach-stats div {
-    font-size: 12px;
   }
 }

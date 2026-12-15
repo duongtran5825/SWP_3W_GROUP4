@@ -14,6 +14,7 @@ import { CoachOverview } from './CoachOverview';
 import { ClassQueryState } from './ClassQueryState';
 
 import './coaches.css';
+import './coach-detail.css';
 
 function CoachTotal({ query }) {
   if (!query.isSuccess) return null;
@@ -52,9 +53,10 @@ function CoachDetail({ coach: selected, onClose }) {
   return (
     <Modal
       open
+      centered
       title="Hồ sơ huấn luyện viên"
       footer={null}
-      width="min(810px, 100%)"
+      width={760}
       className="scms-coach-dialog"
       onCancel={onClose}
     >

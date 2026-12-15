@@ -1,3 +1,5 @@
+import { HTTP_STATUS } from '@/constants';
+import { CATALOG_RESOURCES, listActiveCatalogOptions } from './catalog.service';
 import { http } from './http';
 
 const BASE = '/users';
@@ -16,7 +18,16 @@ export const updateUserStatus = (id, status, confirmed) =>
   http.patch(`${BASE}/${id}/status`, { status, confirmed });
 
 /** Tùy chọn bộ môn đang hoạt động để phân công cho huấn luyện viên. */
-export const listTeachingSubjects = () => http.get(`${BASE}/teaching-subjects`);
+export async function listTeachingSubjects() {
+  try {
+    return await http.get(`${BASE}/teaching-subjects`);
+  } catch (error) {
+    // Backend cũ chưa có API chuyên môn riêng nhưng đã hỗ trợ danh mục bộ môn.
+    if (error.status !== HTTP_STATUS.NOT_FOUND) throw error;
+    const data = await listActiveCatalogOptions(CATALOG_RESOURCES.SUBJECTS);
+    return { data: data.sort((a, b) => a.name.localeCompare(b.name, 'vi')) };
+  }
+}
 
 /** Cập nhật các bộ môn huấn luyện viên được dạy. */
 export const updateCoachSubjects = (id, subjectIds) =>

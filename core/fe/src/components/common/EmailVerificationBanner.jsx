@@ -12,6 +12,8 @@ export function EmailVerificationBanner({ user }) {
   });
 
   if (!user?.email || user.emailVerifiedAt) return null;
+  // Tài khoản mẫu của trung tâm không có hộp thư để nhận liên kết xác minh.
+  if (user.email.trim().toLowerCase().endsWith('@scms.local')) return null;
   return (
     <Alert
       type="warning"
