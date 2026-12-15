@@ -75,6 +75,7 @@ function UpdateReview({ review, save, close }) {
 
 /** Form lưu cấu hình và yêu cầu xác nhận tác động trước khi đổi lịch. */
 export function ClassEditorForm({ item, options, copyFrom }) {
+  const navigate = useNavigate();
   const { preview, review, clearReview, save, submit } = useEditorActions(item);
   const [processing, setProcessing] = useState(false);
   const pending = preview.isPending || save.isPending || processing;
@@ -127,8 +128,8 @@ export function ClassEditorForm({ item, options, copyFrom }) {
             </Col>
           </Row>
           <ClassSessionPreview editing={Boolean(item)} />
-          <Flex gap="small" justify="end">
-            <Link to={backTo}>Quay lại</Link>
+          <Flex align="center" gap="small" justify="end">
+            <Button onClick={() => navigate(backTo)}>Quay lại</Button>
             <Button type="primary" htmlType="submit" loading={pending}>
               {item ? 'Xem ảnh hưởng và lưu' : 'Tạo lớp'}
             </Button>
