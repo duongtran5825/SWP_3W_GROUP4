@@ -1,9 +1,13 @@
 import { DatePicker, Form, Input, Modal, Select } from 'antd';
-import { ExerciseBuilder } from './ExerciseBuilder';
 import dayjs from 'dayjs';
+import { ExerciseBuilder } from './ExerciseBuilder';
 import { kinds, useSave } from './operations';
 
 const required = [{ required: true }];
+const MODAL_WIDTH = 680;
+const MODAL_STYLES = {
+  body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto', paddingRight: 8 },
+};
 
 function Audience({ classes }) {
   const form = Form.useFormInstance();
@@ -54,6 +58,9 @@ export function WorkEditor({ classes, item, close }) {
   return (
     <Modal
       open
+      centered
+      width={MODAL_WIDTH}
+      styles={MODAL_STYLES}
       title={item.id ? 'Chỉnh sửa nội dung' : 'Giao bài và gửi thông báo'}
       onCancel={close}
       okText={item.id ? 'Cập nhật' : 'Gửi'}
