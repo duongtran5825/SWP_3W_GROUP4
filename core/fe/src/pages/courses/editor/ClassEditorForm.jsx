@@ -123,7 +123,7 @@ export function ClassEditorForm({ item, options, copyFrom }) {
             </Col>
             <Col xs={24} lg={12}>
               <Card title="Ngày và giờ học">
-                <ClassScheduleFields frames={frames} />
+                <ClassScheduleFields frames={frames} subjects={subjects} editing={Boolean(item)} />
               </Card>
             </Col>
           </Row>

@@ -48,12 +48,13 @@ function RoomTypeField({ item }) {
   );
 }
 
-function catalogValues({ name, description, capacity, roomTypeId }, item, isRoom) {
+function catalogValues({ name, description, capacity, roomTypeId, sessionCount }, item, isRoom) {
   const values = { name: name.trim(), description: description?.trim() || null };
   if (isRoom) {
     values.capacity = capacity;
     if (roomTypeId && roomTypeId !== item.roomTypeId) values.roomTypeId = roomTypeId;
   }
+  if (!isRoom) values.sessionCount = sessionCount ?? null;
   return values;
 }
 
@@ -99,7 +100,18 @@ export function ResourceCatalogForm({ item, singular, isRoom, mutation, onClose 
         >
           <Input maxLength={VALIDATION.NAME_MAX_LENGTH} />
         </Form.Item>
-        {isRoom && <RoomTypeField item={item} />}
+        {isRoom ? (
+          <RoomTypeField item={item} />
+        ) : (
+          <Form.Item
+            name="sessionCount"
+            label="Số buổi mỗi khóa"
+            extra="Áp dụng khi tạo lớp mới. Để trống nếu bộ môn chưa tổ chức lớp."
+            rules={[{ type: 'integer', min: 1, message: 'Số buổi phải là số nguyên dương' }]}
+          >
+            <InputNumber min={1} placeholder="Ví dụ 8" style={{ width: '100%' }} />
+          </Form.Item>
+        )}
         <Form.Item name="description" label="Mô tả">
           <Input.TextArea maxLength={DESCRIPTION_MAX_LENGTH} />
         </Form.Item>

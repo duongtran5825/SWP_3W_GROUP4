@@ -25,7 +25,7 @@ export function ClassSessionPreview({ editing }) {
   );
 
   return (
-    <Card title="Lịch từng buổi dự kiến">
+    <Card title="Lịch từng buổi dự kiến" extra={`${rows.length} buổi`}>
       {editing && (
         <Typography.Paragraph type="secondary">
           Máy chủ giữ lịch sử các buổi đã diễn ra và kiểm tra ảnh hưởng đến các buổi sắp tới trước

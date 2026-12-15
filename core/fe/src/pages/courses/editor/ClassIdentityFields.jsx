@@ -30,7 +30,16 @@ function ClassResourceFields({ item, subjects, rooms, coaches }) {
   const subjectsForCoach = item
     ? subjects.filter((subject) => instructor?.subjectIds?.includes(subject.id))
     : subjects;
-  const subjectOptions = includeSavedOption(subjectsForCoach.map(option), item?.subject);
+  const subjectOptions = includeSavedOption(
+    subjectsForCoach.map((subject) => ({
+      value: subject.id,
+      label:
+        item || !subject.sessionCount
+          ? subject.name
+          : `${subject.name} · ${subject.sessionCount} buổi`,
+    })),
+    item?.subject,
+  );
   const roomsForSubject = rooms.filter((room) => roomAllowsSubject(room, subjectId));
   const roomOptions = includeSavedOption(roomsForSubject.map(option), item?.room);
   const coachOptions = item

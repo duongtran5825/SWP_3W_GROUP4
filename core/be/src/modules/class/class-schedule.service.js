@@ -56,6 +56,16 @@ export const assertCoachTeachesSubject = (coach, subjectId) => {
 export const ROOM_WITH_TYPE = { roomType: { include: { subjects: true } } };
 export const COACH_WITH_SUBJECTS = { coachSubjects: true };
 
+/** Kiểm tra lịch thực tế khi tạo, kể cả khi cấu hình môn đổi sau lúc mở form. */
+export function assertSessionCount(required, sessions) {
+  if (!required) throw ApiError.businessRule('Hãy cấu hình số buổi cho bộ môn trước khi tạo lớp.');
+  if (sessions.length !== required) {
+    throw ApiError.businessRule(
+      `Khóa học cần đúng ${required} buổi. Lịch hiện có ${sessions.length} buổi.`,
+    );
+  }
+}
+
 /**
  * BR-2.4 + góp ý GV: giờ học nằm trong khung giờ hoạt động, phòng đúng loại cho bộ môn và đủ sức
  * chứa, HLV đúng chuyên môn; không trùng phòng/HLV với lớp OPEN lẫn CLOSED chưa huỷ.
@@ -77,6 +87,7 @@ export const validateResources = async (db, data, sessions, excludeId) => {
   ]);
   if (!subject || !room || !coach)
     throw ApiError.businessRule('Bộ môn, phòng hoặc HLV không hoạt động');
+  if (!excludeId) assertSessionCount(subject.sessionCount, sessions);
   if (data.capacity > room.capacity)
     throw ApiError.businessRule('Sức chứa lớp vượt sức chứa phòng');
   assertRoomServesSubject(room, subject.id);

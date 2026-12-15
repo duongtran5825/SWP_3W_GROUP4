@@ -15,10 +15,11 @@ export const listCatalogSchema = {
       .optional(),
   }),
 };
-export const subjectBody = z
-  .object({ name, description, isActive: z.boolean().optional() })
-  .strict();
-export const roomBody = subjectBody.extend({ capacity: id, roomTypeId: id });
+const catalogBody = z.object({ name, description, isActive: z.boolean().optional() }).strict();
+export const subjectBody = catalogBody.extend({
+  sessionCount: z.number().int().positive().nullable().optional(),
+});
+export const roomBody = catalogBody.extend({ capacity: id, roomTypeId: id });
 /** Ghép schema theo tài nguyên; PUT cập nhật từng phần nhưng không nhận body rỗng. */
 export const catalogBodySchema = (body, isUpdate = false) => ({
   ...(isUpdate && catalogIdSchema),

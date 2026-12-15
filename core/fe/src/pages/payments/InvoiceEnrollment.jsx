@@ -1,3 +1,4 @@
+import { CalendarOutlined, ReadOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Descriptions, Skeleton, Tag, Typography } from 'antd';
 import { generatePath, Link } from 'react-router';
@@ -63,6 +64,34 @@ function EnrollmentDetails({ course, invoice, own, status }) {
   );
 }
 
+function MembershipTerm({ invoice }) {
+  return (
+    <Card
+      className="invoice-term"
+      title={
+        <>
+          <CalendarOutlined /> Kỳ gói tập
+        </>
+      }
+    >
+      <div className="invoice-plan">
+        <strong>{invoiceLabel(invoice)}</strong>
+        {invoice.durationDays > 0 && <span>{invoice.durationDays} ngày</span>}
+      </div>
+      <dl className="invoice-dates">
+        <div>
+          <dt>Bắt đầu</dt>
+          <dd>{formatDateTime(invoice.membership.startDate)}</dd>
+        </div>
+        <div>
+          <dt>Kết thúc</dt>
+          <dd>{formatDateTime(invoice.membership.endDate)}</dd>
+        </div>
+      </dl>
+    </Card>
+  );
+}
+
 /** Hiển thị đăng ký theo đúng hội viên, khóa học và hóa đơn trong phạm vi API. */
 export default function InvoiceEnrollment({ invoice, viewerId }) {
   const { can } = usePermission();
@@ -78,24 +107,19 @@ export default function InvoiceEnrollment({ invoice, viewerId }) {
     enabled,
   });
   if (!classId && invoice.kind === 'MEMBERSHIP' && invoice.membership) {
-    return (
-      <Card title="Kỳ gói tập">
-        <Descriptions column={1}>
-          <Descriptions.Item label="Bắt đầu">
-            {formatDateTime(invoice.membership.startDate)}
-          </Descriptions.Item>
-          <Descriptions.Item label="Kết thúc">
-            {formatDateTime(invoice.membership.endDate)}
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
-    );
+    return <MembershipTerm invoice={invoice} />;
   }
   if (!classId) return null;
 
   const course = enabled ? query.data?.data : null;
   return (
-    <Card title="Đăng ký liên quan">
+    <Card
+      title={
+        <>
+          <ReadOutlined /> Đăng ký liên quan
+        </>
+      }
+    >
       <EnrollmentDetails course={course} invoice={invoice} own={own} status={{ enabled, query }} />
     </Card>
   );

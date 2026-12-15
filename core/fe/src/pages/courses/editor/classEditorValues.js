@@ -94,7 +94,10 @@ function previewSlotsForDay(date, slots, now) {
 }
 
 /** Xem trước các buổi chưa diễn ra. Máy chủ xác nhận lịch khi lưu. */
-export function previewClassSessions({ startsOn, endsOn, weeklySchedule }, now = Date.now()) {
+export function previewClassSessions(
+  { startsOn, endsOn, weeklySchedule, limit },
+  now = Date.now(),
+) {
   const slots = (weeklySchedule ?? [])
     .filter(({ hours } = {}) => hours?.[0] && hours?.[1])
     .map(toPreviewSlot);
@@ -108,6 +111,7 @@ export function previewClassSessions({ startsOn, endsOn, weeklySchedule }, now =
     for (const entry of previewSlotsForDay(date, slots, now)) {
       result.set(entry.key, entry);
     }
+    if (result.size >= limit) break;
   }
   return [...result.values()]
     .sort((a, b) => a.startAt.valueOf() - b.startAt.valueOf())
@@ -128,5 +132,37 @@ export function copyClassValues(item) {
     price,
     weeklySchedule,
     status: CLASS_STATUS.OPEN,
+  };
+}
+
+/** Chốt theo ngày của buổi cuối vì API sinh tất cả khung giờ trong ngày đó. */
+export function courseSchedulePlan({ startsOn, weeklySchedule, total }, now = Date.now()) {
+  if (!startsOn || !Number.isInteger(total) || total < 1 || !weeklySchedule?.length) return null;
+  const complete = weeklySchedule.every(
+    (slot) => Number.isInteger(slot?.dayOfWeek) && slot.hours?.[0] && slot.hours?.[1],
+  );
+  if (!complete) return null;
+  const sessions = previewClassSessions(
+    {
+      startsOn,
+      weeklySchedule,
+      endsOn: startsOn.add(SLOTS_PREVIEW_DAY_LIMIT, 'day'),
+      limit: total,
+    },
+    now,
+  );
+  if (sessions.length < total)
+    return {
+      error: 'Không đủ buổi trong giới hạn lịch. Hãy tăng số buổi mỗi tuần hoặc đổi ngày bắt đầu.',
+    };
+  if (sessions.length > total)
+    return {
+      error:
+        'Ngày cuối có nhiều khung giờ làm vượt số buổi của khóa. Hãy đổi ngày học hoặc ngày bắt đầu.',
+    };
+  const last = dayjs(sessions.at(-1).startAt).tz(VIETNAM_TIME_ZONE);
+  return {
+    endsOn: dayjs(last.format(DATE_INPUT_FORMAT)),
+    weeks: Math.ceil(total / weeklySchedule.length),
   };
 }

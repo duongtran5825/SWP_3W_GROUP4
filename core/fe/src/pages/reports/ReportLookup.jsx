@@ -15,30 +15,33 @@ function Lookup({ label, load, field, onChange }) {
     enabled: open,
   });
   return (
-    <Select
-      aria-label={label}
-      placeholder={label}
-      style={{ minWidth: 158 }}
-      allowClear
-      showSearch={{ filterOption: false, onSearch: setSearch }}
-      onOpenChange={setOpen}
-      loading={query.isFetching}
-      onChange={(value) => {
-        setSearch('');
-        onChange(value);
-      }}
-      options={query.data?.data.map((item) => ({
-        value: item.id,
-        label: item[field] + ' · #' + item.id,
-      }))}
-      notFoundContent={
-        query.isError
-          ? 'Không tải được danh sách'
-          : query.isFetching
-            ? 'Đang tìm…'
-            : 'Không có kết quả'
-      }
-    />
+    <div>
+      <span>{label}</span>
+      <Select
+        aria-label={label}
+        placeholder={label}
+
+        allowClear
+        showSearch={{ filterOption: false, onSearch: setSearch }}
+        onOpenChange={setOpen}
+        loading={query.isFetching}
+        onChange={(value) => {
+          setSearch('');
+          onChange(value);
+        }}
+        options={query.data?.data.map((item) => ({
+          value: item.id,
+          label: item[field] + ' · #' + item.id,
+        }))}
+        notFoundContent={
+          query.isError
+            ? 'Không tải được danh sách'
+            : query.isFetching
+              ? 'Đang tìm…'
+              : 'Không có kết quả'
+        }
+      />
+    </div>
   );
 }
 export function ReportLookup({ update }) {

@@ -1,0 +1,170 @@
+@import './reportStats.css';
+.report-page {
+  container: reports / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  color: var(--scms-text);
+  --tone-blue: var(--scms-blue);
+  --tone-cyan: #089abc;
+  --tone-orange: #ee812e;
+  --tone-purple: #8b63db;
+  --tone-green: var(--scms-success);
+  --tone: var(--tone-blue);
+}
+.report-page [data-tone='cyan'] {
+  --tone: var(--tone-cyan);
+}
+.report-page [data-tone='orange'] {
+  --tone: var(--tone-orange);
+}
+.report-page [data-tone='purple'] {
+  --tone: var(--tone-purple);
+}
+.report-page [data-tone='green'] {
+  --tone: var(--tone-green);
+}
+.report-header,
+.report-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.report-header {
+  align-items: flex-end;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--scms-border);
+}
+.report-header > div:first-child > span {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--scms-blue);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--scms-soft-blue);
+}
+.report-header h1 {
+  margin: 8px 0;
+  font-size: clamp(24px, 3cqi, 32px);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.report-page p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--scms-muted);
+}
+.report-header .anticon-file-pdf {
+  color: var(--scms-danger);
+}
+.report-header .anticon-file-excel {
+  color: var(--scms-success);
+}
+.report-tabs {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  border: 1px solid var(--scms-border);
+  background: var(--scms-surface);
+  padding: 5px;
+  border-radius: 14px;
+}
+.report-tabs a {
+  color: var(--scms-text);
+  padding: 10px 12px;
+  font-weight: 500;
+}
+.report-tabs a:hover {
+  color: var(--scms-blue);
+}
+.report-tabs .ant-btn {
+  height: 38px;
+}
+.report-filters .report-row {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--scms-border-soft);
+}
+.report-filters .anticon-filter {
+  margin-right: 6px;
+  color: var(--scms-blue);
+}
+.report-fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  padding-top: 16px;
+}
+.report-fields > div {
+  min-width: 0;
+}
+.report-fields > div > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.report-fields .ant-picker,
+.report-fields .ant-select {
+  width: 100%;
+  background: var(--scms-surface-soft);
+}
+.report-filters .ant-checkbox-wrapper {
+  margin-top: 14px;
+}
+.report-details .ant-collapse-body {
+  overflow-x: auto;
+}
+.report-details .ant-flex {
+  min-width: 0;
+}
+.report-details .ant-table-wrapper {
+  overflow-x: auto;
+}
+@container reports (max-width:940px) {
+  .report-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .report-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container reports (max-width:600px) {
+  .report-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-stats article {
+    padding: 15px 12px;
+  }
+  .report-stats .anticon {
+    float: none;
+    display: flex;
+    width: fit-content;
+    padding: 6px;
+    margin: 0 0 6px;
+  }
+  .report-stats strong {
+    font-size: 17px;
+  }
+  .report-page .ant-card .ant-card-body {
+    padding: 15px;
+  }
+  .report-tabs .ant-btn,
+  .report-tabs a {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+}
+@container reports (max-width:355px) {
+  .report-fields,
+  .report-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

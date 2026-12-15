@@ -27,6 +27,9 @@ export function ResourceCard({ item, isRoom, statusMeta, children }) {
           </span>
         </div>
       )}
+      {!isRoom && (
+        <p>{item.sessionCount ? item.sessionCount + ' buổi / khóa' : 'Chưa cấu hình số buổi'}</p>
+      )}
       {item.description && <p>{item.description}</p>}
       {children}
     </Card>

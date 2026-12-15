@@ -1,5 +1,6 @@
 import { Button, DatePicker, Flex, Form, Select, TimePicker, Typography } from 'antd';
 import { DATE_FORMATS } from '@/constants';
+import { CourseDuration } from './CourseDuration';
 import { CLASS_WEEKDAYS } from './classEditorValues';
 
 const REQUIRED = [{ required: true, message: 'Vui lòng chọn thời gian' }];
@@ -101,7 +102,7 @@ function ClassWeeklySchedule({ frames }) {
 }
 
 /** Ngày khóa, cửa sổ đăng ký và mẫu giờ học hằng tuần theo giờ Việt Nam. */
-export function ClassScheduleFields({ frames }) {
+export function ClassScheduleFields({ frames, subjects, editing }) {
   const form = Form.useFormInstance();
   return (
     <>
@@ -114,14 +115,18 @@ export function ClassScheduleFields({ frames }) {
       <Form.Item name="startsOn" label="Ngày bắt đầu khóa" rules={REQUIRED}>
         <DatePicker format={DATE_FORMATS.DATE} style={FULL_WIDTH} />
       </Form.Item>
-      <Form.Item
-        name="endsOn"
-        label="Ngày kết thúc khóa"
-        dependencies={['startsOn']}
-        rules={[...REQUIRED, afterField(form, 'startsOn')]}
-      >
-        <DatePicker format={DATE_FORMATS.DATE} style={FULL_WIDTH} />
-      </Form.Item>
+      {editing ? (
+        <Form.Item
+          name="endsOn"
+          label="Ngày kết thúc khóa"
+          dependencies={['startsOn']}
+          rules={[...REQUIRED, afterField(form, 'startsOn')]}
+        >
+          <DatePicker format={DATE_FORMATS.DATE} style={FULL_WIDTH} />
+        </Form.Item>
+      ) : (
+        <CourseDuration subjects={subjects} />
+      )}
       <Form.Item name="registrationStartAt" label="Mở đăng ký lúc" rules={REQUIRED}>
         <DatePicker showTime format={DATE_FORMATS.DATE_TIME} style={FULL_WIDTH} />
       </Form.Item>

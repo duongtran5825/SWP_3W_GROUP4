@@ -17,10 +17,10 @@ import InvoiceEnrollment from './InvoiceEnrollment';
 import InvoicePaymentHistory from './InvoicePaymentHistory';
 import InvoicePaymentInfo from './InvoicePaymentInfo';
 import InvoiceReceiptActions from './InvoiceReceiptActions';
-import InvoiceStatusTag from './InvoiceStatusTag';
 import { InvoiceSummaryCard } from './InvoiceSummaryCard';
 import { InvoiceTransferClaim } from './InvoiceTransferClaim';
 import './invoices.css';
+import './invoiceDetail.css';
 
 const REFRESH_INTERVAL_MS = 5000;
 const canRefresh = (invoice) =>
@@ -36,7 +36,6 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
     <>
       <PageHeader
         title={`Hóa đơn ${invoice.code}`}
-        subtitle={<InvoiceStatusTag status={invoice.status} />}
         extra={
           <>
             <InvoiceTransferClaim invoice={invoice} viewerId={viewerId} />
@@ -60,9 +59,7 @@ function InvoiceDetails({ invoice, viewerId, cashCollected, onCollectCash }) {
         />
       )}
       <div className="scms-invoice-summary">
-        <div className="scms-invoice-summary__payment">
-          <InvoiceSummaryCard invoice={invoice} />
-        </div>
+        <InvoiceSummaryCard invoice={invoice} />
         <InvoiceEnrollment invoice={invoice} viewerId={viewerId} />
       </div>
       {invoice.status === INVOICE_STATUS.PENDING && invoice.channel === INVOICE_CHANNEL.ONLINE && (
@@ -116,7 +113,7 @@ export default function InvoiceDetailPage() {
   });
 
   return (
-    <div className="scms-invoice-page">
+    <div className="scms-invoice-page invoice-detail">
       <div>
         <Link className="scms-invoice-back" to={ROUTES.PAYMENTS}>
           <ArrowLeftOutlined aria-hidden />

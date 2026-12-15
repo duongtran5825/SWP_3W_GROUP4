@@ -8,7 +8,7 @@ vi.mock('../../config/db.js', () => ({
   },
 }));
 
-const { buildSessions } = await import('./class-schedule.service.js');
+const { buildSessions, assertSessionCount } = await import('./class-schedule.service.js');
 
 const schedule = {
   startsOn: '2025-01-05',
@@ -43,5 +43,14 @@ describe('buildSessions', () => {
     expect(() => buildSessions(input, new Date('2025-01-01T00:00:00.000Z'))).toThrow(
       'Các buổi trong lớp bị trùng nhau',
     );
+  });
+});
+
+describe('số buổi của bộ môn', () => {
+  it('chỉ chấp nhận đúng số buổi cấu hình', () => {
+    expect(() => assertSessionCount(8, Array(8))).not.toThrow();
+    expect(() => assertSessionCount(8, Array(6))).toThrow('đúng 8 buổi');
+    expect(() => assertSessionCount(8, Array(9))).toThrow('đúng 8 buổi');
+    expect(() => assertSessionCount(null, Array(8))).toThrow('cấu hình');
   });
 });

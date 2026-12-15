@@ -999,6 +999,8 @@ model Subject {
 
   id          Int               @id @default(autoincrement())
 
+  sessionCount Int?             @map("session_count")
+
   name        String            @unique @db.VarChar(100)
 
   description String?           @db.VarChar(500)

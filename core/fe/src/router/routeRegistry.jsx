@@ -57,6 +57,7 @@ const invoiceRead = [P.INVOICE_READ_OWN, P.INVOICE_READ_ALL];
 
 export const routeRegistry = [
   ...operationRoutes,
+  { path: `${ROUTES.REPORTS}/revenue`, element: <ReportsPage />, permission: P.REPORT_VIEW },
   {
     path: ROUTES.REPORTS,
     element: <ReportsPage />,

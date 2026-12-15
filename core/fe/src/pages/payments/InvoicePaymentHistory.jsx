@@ -1,40 +1,47 @@
-import { Card, Empty, Table } from 'antd';
+import { HistoryOutlined } from '@ant-design/icons';
+import { Card, Empty } from 'antd';
 import { PAYMENT_PROVIDER_LABELS } from '@/constants';
 import { formatCurrency, formatDateTime } from '@/utils/format';
 
-const getColumns = (currency) => [
-  { title: 'Thời điểm', dataIndex: 'paidAt', render: (value) => formatDateTime(value) || '—' },
-  {
-    title: 'Phương thức',
-    dataIndex: 'provider',
-    render: (provider) => PAYMENT_PROVIDER_LABELS[provider] ?? provider,
-  },
-  { title: 'Mã tham chiếu', dataIndex: 'reference', render: (reference) => reference || '—' },
-  { title: 'Người thu', dataIndex: ['actor', 'fullName'], render: (name) => name ?? 'Hệ thống' },
-  {
-    title: 'Số tiền thực nhận',
-    dataIndex: 'receivedAmount',
-    align: 'right',
-    render: (amount) => formatCurrency(amount, currency),
-  },
-];
-
-/** Liệt kê từng lần thanh toán gắn với hóa đơn. */
+/** Liệt kê từng khoản thực nhận, kể cả khi hóa đơn cần đối soát. */
 export default function InvoicePaymentHistory({ payments, currency }) {
   return (
-    <Card title="Lịch sử thanh toán">
-      <Table
-        rowKey="id"
-        columns={getColumns(currency)}
-        dataSource={payments}
-        pagination={false}
-        scroll={{ x: 'max-content' }}
-        locale={{
-          emptyText: (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có thanh toán" />
-          ),
-        }}
-      />
+    <Card
+      className="invoice-history"
+      title={
+        <>
+          <HistoryOutlined /> Lịch sử thanh toán
+        </>
+      }
+      extra={<span>{payments.length} giao dịch</span>}
+    >
+      {payments.length === 0 && (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có thanh toán" />
+      )}
+      {payments.map((payment) => (
+        <dl key={payment.id} className="invoice-transaction">
+          <div>
+            <dt>Thời điểm</dt>
+            <dd>{formatDateTime(payment.paidAt) || '—'}</dd>
+          </div>
+          <div>
+            <dt>Phương thức</dt>
+            <dd>{PAYMENT_PROVIDER_LABELS[payment.provider] ?? payment.provider}</dd>
+          </div>
+          <div>
+            <dt>Mã tham chiếu</dt>
+            <dd>{payment.reference || '—'}</dd>
+          </div>
+          <div>
+            <dt>Người thu</dt>
+            <dd>{payment.actor?.fullName ?? 'Hệ thống'}</dd>
+          </div>
+          <div>
+            <dt>Số tiền thực nhận</dt>
+            <dd>{formatCurrency(payment.receivedAmount, currency)}</dd>
+          </div>
+        </dl>
+      ))}
     </Card>
   );
 }
