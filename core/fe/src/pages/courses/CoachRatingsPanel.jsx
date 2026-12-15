@@ -11,7 +11,7 @@ import { formatDate } from '@/utils/format';
 import './course-ratings.css';
 import { PERMISSIONS } from '@scms/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Avatar, Button, Empty, Pagination, Rate, Tag } from 'antd';
+import { Avatar, Button, Empty, Pagination, Tag } from 'antd';
 import { usePermission } from '@/hooks/usePermission';
 import { useAuth } from '@/hooks/useAuth';
 import { useTableQuery } from '@/hooks/useTableQuery';
@@ -30,12 +30,6 @@ export function CoachRatingsPanel({ coachId, compact = false }) {
     queryKey: [...COURSE_KEYS.RATINGS, user?.id, moderation, coachId, table.params],
     queryFn: () => listCoachRatings(coachId, table.params),
   });
-  if (compact && !moderation)
-    return (
-      <ClassQueryState query={query}>
-        <ProfileReviews result={query.data} table={table} />
-      </ClassQueryState>
-    );
   if (compact && query.isSuccess && !query.data.data.length)
     return <p>Chưa có đánh giá từ học viên.</p>;
   return (
@@ -155,35 +149,5 @@ function RatingList({ result, table, moderation }) {
       </section>
       {item && <RatingModerationModal item={item} onClose={() => setItem(null)} />}
     </div>
-  );
-}
-
-function ProfileReviews({ result, table }) {
-  const { data, meta } = result;
-  if (!data.length) return <p>Chưa có đánh giá từ học viên.</p>;
-  return (
-    <>
-      <div className="scms-review-summary">
-        <strong>HLV {Number(meta.averages.coachStars.toFixed(1))}/5</strong>
-        <span>Khóa học {Number(meta.averages.courseStars.toFixed(1))}/5</span>
-        <span>{meta.total} đánh giá</span>
-      </div>
-      {data.map((row) => (
-        <article key={row.id}>
-          <strong>{row.memberName}</strong>
-          <div>
-            HLV <Rate disabled value={row.coachStars} /> · Khóa học {row.courseStars}/5
-          </div>
-          <p>{row.comment ?? 'Nhận xét đã được ẩn'}</p>
-        </article>
-      ))}
-      <Pagination
-        {...table.paginationProps(meta)}
-        size="small"
-        hideOnSinglePage
-        showSizeChanger={false}
-        onChange={(current, pageSize) => table.onTableChange({ current, pageSize })}
-      />
-    </>
   );
 }

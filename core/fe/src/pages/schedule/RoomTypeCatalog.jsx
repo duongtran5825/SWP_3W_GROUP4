@@ -1,6 +1,7 @@
 import { EditOutlined, HomeOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
 import { Button, Card, Empty, Flex, Input, Pagination, Select, Tag } from 'antd';
 import { useState } from 'react';
+import { normalizeSearch as normalize } from '@/utils/normalizeSearch';
 import { ClassQueryState } from '@/pages/courses/ClassQueryState';
 import { catalogPhoto } from '@/pages/courses/catalogPhoto';
 import '../courses/resourceCatalog.css';
@@ -11,8 +12,6 @@ const statuses = [
   { value: 'active', label: 'Đang hoạt động' },
   { value: 'inactive', label: 'Ngừng hoạt động' },
 ];
-const normalize = (value) =>
-  value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim();
 
 function RoomTypeCard({ item, onEdit }) {
   const { name, subjects, isSelfTrainingArea, roomCount, isActive, description } = item;

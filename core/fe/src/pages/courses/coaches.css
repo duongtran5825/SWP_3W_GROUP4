@@ -93,7 +93,7 @@
 .scms-coach-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 12px;
   overflow-wrap: anywhere;
 }
 .scms-coach-detail p {
@@ -102,12 +102,7 @@
   white-space: pre-line;
   margin: 0;
 }
-.scms-coach-detail article {
-  padding-top: 16px;
-  border-top: 1px solid var(--scms-border-soft);
-}
 .scms-coach-contact,
-.scms-review-summary,
 .scms-coach-credentials {
   display: flex;
   gap: 8px 16px;
@@ -141,12 +136,6 @@
   display: inline-block;
   font-size: 13px;
   margin-inline-end: 10px;
-}
-.scms-coach-detail article {
-  margin-top: 10px;
-}
-.scms-coach-detail .ant-rate {
-  font-size: 14px;
 }
 @media (max-width: 540px) {
   .scms-coach-course {

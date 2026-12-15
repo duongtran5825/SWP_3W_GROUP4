@@ -1,4 +1,5 @@
-import { Card, Descriptions, Typography } from 'antd';
+import { ClassCover } from './ClassCover';
+import './classOverview.css';
 import { formatCurrency, formatDate, formatDateTime } from '@/utils/format';
 import { ClassStatusTag } from './ClassStatusTag';
 
@@ -25,16 +26,24 @@ export function ClassOverview({ item }) {
   ];
 
   return (
-    <Card>
-      <Descriptions bordered column={{ xs: 1, sm: 2, xl: 3 }} items={fields} />
+    <section className="scms-class-overview" aria-label="Thông tin khóa học">
+      <div className="scms-class-overview__main">
+        <ClassCover item={item} />
+        <dl>
+          {fields.map(({ key, label, children }) => (
+            <div key={key}>
+              <dt>{label}</dt>
+              <dd>{children ?? '—'}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       {item.description && (
-        <div style={{ marginTop: 16 }}>
-          <Typography.Title level={5}>Mô tả khóa học</Typography.Title>
-          <Typography.Paragraph style={{ marginBottom: 0 }}>
-            {item.description}
-          </Typography.Paragraph>
+        <div className="scms-class-overview__description">
+          <h3>Mô tả khóa học</h3>
+          <p>{item.description}</p>
         </div>
       )}
-    </Card>
+    </section>
   );
 }

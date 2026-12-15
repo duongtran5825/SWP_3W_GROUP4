@@ -1,0 +1,89 @@
+.scms-roster > header .ant-input-affix-wrapper {
+  width: min(320px, 100%);
+}
+.scms-roster-head,
+.scms-roster-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr 1.2fr minmax(140px, 1fr);
+  gap: 16px;
+}
+.scms-roster-head {
+  padding: 10px 22px;
+  color: var(--scms-muted);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--scms-surface-soft);
+  border-top: 1px solid var(--scms-border-soft);
+}
+.scms-roster-head span:last-child {
+  text-align: right;
+}
+.scms-roster-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.scms-roster-member .ant-avatar {
+  flex: none;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  font-weight: 650;
+}
+.scms-roster-member .ant-btn-link {
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  text-align: left;
+  white-space: normal;
+  font-weight: 650;
+}
+.scms-roster-member div > span,
+.scms-roster-row small {
+  display: block;
+  font-size: 13px;
+  color: var(--scms-muted);
+}
+.scms-roster-row small {
+  display: none;
+}
+.scms-roster .ant-pagination {
+  padding: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--scms-border-soft);
+}
+@container (max-width: 770px) {
+  .scms-roster-head {
+    display: none;
+  }
+  .scms-roster-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .scms-roster-row small {
+    display: block;
+  }
+  .scms-roster-row .ant-tag {
+    grid-area: 1 / 2;
+  }
+  .scms-roster-row time {
+    text-align: right;
+  }
+}
+@container (max-width: 510px) {
+  .scms-roster > header .ant-input-affix-wrapper {
+    width: 100%;
+  }
+  .scms-roster-row {
+    padding: 16px 14px;
+    font-size: 13px;
+  }
+  .scms-roster-member {
+    grid-column: 1 / -1;
+  }
+  .scms-roster-row .ant-tag {
+    grid-area: 3 / 1 / auto / -1;
+    justify-self: start;
+  }
+}

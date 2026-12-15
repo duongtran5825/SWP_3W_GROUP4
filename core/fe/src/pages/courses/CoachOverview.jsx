@@ -1,6 +1,9 @@
+import './coach-detail.css';
 import { CoachBio } from './CoachBio';
 import {
   CalendarOutlined,
+  ReadOutlined,
+  TrophyOutlined,
   RightOutlined,
   StarOutlined,
   SafetyCertificateOutlined,
@@ -147,14 +150,17 @@ export function CoachOverview({ coach }) {
     <>
       <div className="scms-coach-stats">
         <div>
-          <strong>{coach.subjects.length}</strong>Bộ môn
+          <ReadOutlined />
+          <strong>{coach.subjects.length}</strong> Bộ môn
         </div>
         <div>
-          <strong>{coach.completedSessions}</strong>Buổi đã dạy
+          <CalendarOutlined />
+          <strong>{coach.completedSessions}</strong> Buổi đã dạy
         </div>
         {experienceYears > 0 && (
           <div>
-            <strong>{experienceYears} năm</strong>Kinh nghiệm
+            <TrophyOutlined />
+            <strong>{experienceYears} năm</strong> Kinh nghiệm
           </div>
         )}
       </div>

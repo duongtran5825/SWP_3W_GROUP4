@@ -14,7 +14,6 @@ import { CoachOverview } from './CoachOverview';
 import { ClassQueryState } from './ClassQueryState';
 
 import './coaches.css';
-import './coach-detail.css';
 
 function CoachTotal({ query }) {
   if (!query.isSuccess) return null;
