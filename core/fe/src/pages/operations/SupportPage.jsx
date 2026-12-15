@@ -19,6 +19,10 @@ const options = Object.entries(labels).map(([value, label]) => ({ value, label }
 const required = [{ required: true }];
 const path = '/support';
 const statusTag = (status) => <Tag color={colors[status]}>{labels[status]}</Tag>;
+const MODAL_WIDTH = 680;
+const MODAL_STYLES = {
+  body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto', paddingRight: 8 },
+};
 
 function SupportDialog({ item, close }) {
   const { can } = usePermission();
@@ -40,6 +44,9 @@ function SupportDialog({ item, close }) {
   return (
     <Modal
       open
+      centered
+      width={MODAL_WIDTH}
+      styles={MODAL_STYLES}
       title={item.subject ?? 'Tạo yêu cầu hỗ trợ'}
       onCancel={close}
       okText="Lưu"

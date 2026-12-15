@@ -1185,3 +1185,20 @@ body {
   gap: 8px;
   margin-inline-end: 0;
 }
+
+.ant-alert-success {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(16, 185, 129, 0.08) !important;
+}
+.ant-alert-success .ant-alert-icon {
+  color: #059669 !important;
+  font-size: 16px !important;
+}
+.ant-alert-success .ant-alert-message,
+.ant-alert-success .ant-alert-description {
+  color: #065f46 !important;
+  font-weight: 600 !important;
+}
