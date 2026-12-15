@@ -12,7 +12,7 @@ import {
 } from '@/utils/apiAvailability';
 import { PermissionMatrix } from './PermissionMatrix';
 
-const MODAL_WIDTH = 900;
+const MODAL_WIDTH = 960;
 const MODAL_STYLES = {
   body: { maxHeight: 'calc(100vh - 220px)', overflowY: 'auto', paddingRight: 8 },
 };

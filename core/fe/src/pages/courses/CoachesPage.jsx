@@ -1,17 +1,22 @@
-import { ArrowRightOutlined, TrophyOutlined, TeamOutlined } from '@ant-design/icons';
-import { CoachBanner } from '@/pages/members/Portrait';
-import { coachDetail, coachSubjects } from '@/services/training.service';
+import {
+  ArrowRightOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+  TrophyOutlined,
+} from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Select, Button, Card, Empty, Flex, Modal, Pagination, Typography } from 'antd';
+import { Button, Empty, Flex, Modal, Pagination, Select } from 'antd';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SearchInput } from '@/components/common/SearchInput';
 import { useTableQuery } from '@/hooks/useTableQuery';
+import { CoachBanner } from '@/pages/members/Portrait';
 import { listCoaches } from '@/services/course.service';
+import { coachDetail, coachSubjects } from '@/services/training.service';
 import { SPACING } from '@/theme/theme';
-import { CoachOverview } from './CoachOverview';
 import { ClassQueryState } from './ClassQueryState';
+import { CoachOverview } from './CoachOverview';
 
 import './coaches.css';
 
@@ -68,23 +73,47 @@ function CoachDetail({ coach: selected, onClose }) {
 }
 
 function CoachCard({ coach, onView }) {
+  const { profile, subjects } = coach;
+  const { experienceYears = 0, bio = '', certifications = [] } = profile;
+
+  const bioText = bio.trim()
+    ? bio.trim()
+    : subjects.length > 0
+      ? `Huấn luyện viên phụ trách bộ môn ${subjects.map((s) => s.name).join(', ')} tại trung tâm.`
+      : 'Huấn luyện viên tại trung tâm.';
+
   return (
-    <Card className="scms-coach-card" cover={<CoachHeader coach={coach} />}>
-      {coach.profile.experienceYears > 0 && (
-        <Typography.Text type="secondary">
-          <TrophyOutlined aria-hidden /> {coach.profile.experienceYears} năm kinh nghiệm
-        </Typography.Text>
-      )}
-      <Button
-        type="text"
-        block
-        icon={<ArrowRightOutlined />}
-        iconPlacement="end"
-        onClick={() => onView(coach)}
-      >
-        Xem hồ sơ
-      </Button>
-    </Card>
+    <div className="scms-coach-card">
+      <CoachHeader coach={coach} />
+      <div className="scms-coach-card-body">
+        <div className="scms-coach-card-content">
+          {/* Pills Row (Kinh nghiệm & Số chứng chỉ) */}
+          {(experienceYears > 0 || certifications.length > 0) && (
+            <div className="scms-coach-card-pills">
+              {experienceYears > 0 && (
+                <span className="scms-pill scms-pill-gold">
+                  <TrophyOutlined /> {experienceYears} năm kinh nghiệm
+                </span>
+              )}
+              {certifications.length > 0 && (
+                <span className="scms-pill scms-pill-blue">
+                  <SafetyCertificateOutlined /> {certifications.length} chứng chỉ
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Short Bio (line-clamp-2 text-sm text-slate-600) */}
+          <p className="scms-coach-card-bio">{bioText}</p>
+        </div>
+
+        {/* Action Button */}
+        <button type="button" className="scms-coach-card-btn" onClick={() => onView(coach)}>
+          <span>Xem hồ sơ chi tiết</span>
+          <ArrowRightOutlined />
+        </button>
+      </div>
+    </div>
   );
 }
 

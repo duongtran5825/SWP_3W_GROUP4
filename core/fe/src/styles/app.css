@@ -1164,26 +1164,73 @@ body {
   padding-top: 6px;
 }
 
-.scms-permission-grid {
-  display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 10px 16px;
+.scms-permission-matrix-wrapper {
+  width: 100%;
 }
-@media (min-width: 640px) {
-  .scms-permission-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+
+.scms-permission-table {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px;
+  overflow: hidden;
 }
-@media (min-width: 768px) {
-  .scms-permission-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+
+.scms-permission-table .ant-table-thead > tr > th {
+  background-color: #f8fafc !important;
+  font-weight: 600;
+  color: #334155;
+  font-size: 13px;
+  padding: 8px 12px !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  border-right: 1px solid #e2e8f0 !important;
 }
-.scms-permission-grid .ant-checkbox-wrapper {
+
+.scms-permission-table .ant-table-thead > tr > th:last-child {
+  border-right: none !important;
+}
+
+.scms-permission-table .ant-table-tbody > tr > td {
+  padding: 8px 12px !important;
+  vertical-align: top;
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-right: 1px solid #e2e8f0 !important;
+}
+
+.scms-permission-table .ant-table-tbody > tr > td:last-child {
+  border-right: none !important;
+}
+
+.scms-permission-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.scms-permission-table .ant-checkbox-wrapper {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
+  line-height: 1.4;
   margin-inline-end: 0;
+  color: #334155;
+}
+
+.scms-permission-table .ant-checkbox {
+  margin-top: 2px;
+}
+
+.scms-permission-collapse .ant-collapse-item {
+  border-radius: 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.scms-permission-collapse .ant-collapse-content-box {
+  padding: 0 !important;
+}
+
+.scms-permission-collapse .ant-collapse-header {
+  align-items: center !important;
+  padding: 10px 14px !important;
+  background-color: #f8fafc !important;
 }
 
 .ant-alert-success {
