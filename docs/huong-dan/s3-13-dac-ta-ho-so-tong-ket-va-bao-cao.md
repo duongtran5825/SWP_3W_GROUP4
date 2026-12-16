@@ -46,6 +46,10 @@ Nguồn triển khai: [router tổng kết và đánh giá](../../core/be/src/mo
 
 ## Báo cáo và file xuất
 
+Để mở `/reports`, tài khoản cần `REPORT_VIEW` hoặc `COURSE_SUMMARY_VIEW_ALL` theo [cấu hình route](../../core/fe/src/router/routeRegistry.jsx). Trên [trang báo cáo](../../core/fe/src/pages/reports/ReportsPage.jsx), người dùng thấy tối đa bốn mục theo quyền. Doanh thu và Hội viên cho tải PDF, Excel và CSV. Hiệu suất lớp dùng báo cáo tổng kết và chỉ cho tải Excel. Đối soát thanh toán cần `PAYMENT_RECONCILE`, đọc danh sách phân trang từ `GET /reconciliations` và có nút **Làm mới** riêng. Mục này không dùng bộ lọc ngày hay nút xuất của ba báo cáo kia. Liên kết **Nhật ký hệ thống** chỉ hiện khi có `AUDIT_READ`.
+
+Các khoảng nhanh 7, 30, 90 ngày, tháng này và năm nay đều tính đến hôm nay theo giờ Việt Nam. [Hàm chọn kỳ mặc định](../../core/fe/src/pages/reports/reportValues.js) nhóm theo ngày cho khoảng tối đa 90 ngày tính cả hai đầu, theo tháng khi dài hơn. Khi so sánh doanh thu, giao diện gửi `compare=previous`.
+
 | Nhóm | Endpoint và quyền | Kỳ và cách tính |
 | --- | --- | --- |
 | Tổng kết khóa | `GET /reports/course-summaries`, `GET /reports/course-summaries/filters`, `GET /reports/course-summaries/export` · `COURSE_SUMMARY_VIEW_ALL` | Lọc `from`, `to` theo ngày của buổi cuối chưa hủy, thêm `coachId` hoặc `subjectId` khi cần. Tỷ lệ công bố là số bản `PUBLISHED` chia cho tổng số bản trong bộ lọc. Chuyên cần lấy snapshot khi có bản công bố đã chốt, và tính từ điểm danh cho bản nháp hoặc dữ liệu cũ thiếu snapshot. Xuất XLSX dùng cùng bộ tính, gồm chi tiết và trang tình trạng công bố. |

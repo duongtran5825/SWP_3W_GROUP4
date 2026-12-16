@@ -16,9 +16,10 @@ Phân biệt các luồng:
 
 - Mua khóa có học phí dùng `POST /classes/:id/orders`, tạo hóa đơn và PENDING_PAYMENT.
 - API enrollment trực tiếp chỉ phục vụ lớp giá 0; không dùng để bỏ qua thanh toán khóa có học phí.
-- Hủy/đổi khóa đã trả tiền dùng `/enrollments/:id/cancel-preview`, `/cancel`, `/change-preview`, `/change`.
+- Xem trước bằng `GET /enrollments/:id/cancel-preview`, sau đó hủy bằng `POST /enrollments/:id/cancel`. Router hiện tại không đăng ký `change-preview` và `change` cho đăng ký lớp.
 - Khai báo đã chuyển chỉ tạo phiếu cần kiểm tra. Webhook nhận tiền và đối soát có điều kiện riêng.
-- Các đường dẫn `/memberships` và `/membership-plans` được router nghỉ dùng chặn bằng HTTP 410 sau xác thực; các hàm cũ còn trong code không có nghĩa luồng bán gói vẫn mở.
-- API số dư còn để xử lý dữ liệu tài chính; hủy/đổi khóa không cho chọn CREDIT trong validation hiện hành.
+- Backend đăng ký danh mục gói tại `/membership-plans`, đơn gói tại `/memberships/orders` và `/memberships/me/orders`. Xem quyền cụ thể trong [danh mục route](api-hien-hanh.md).
+- API bộ môn cho phép `sessionCount` là số nguyên dương hoặc `null`. Khi tạo lớp, backend yêu cầu số buổi đã cấu hình và lịch đúng số buổi đó. Xem [ví dụ và giới hạn](cap-nhat-2026-12-16.md).
+- `GET /users` trả `meta.stats` theo bộ lọc. `GET /notifications` trả `meta.unreadCount` trên toàn bộ hộp thư của người dùng. Hai giá trị này không tính riêng trang đang xem.
 
-Nguồn: `core/be/src/common/utils/api-response.js`, `common/middlewares/error.middleware.js`, `modules/course-order`, `modules/cancellation`, `modules/purchase-change`, `modules/membership/retired-membership.routes.js`.
+Đối chiếu [router chính](../../core/be/src/routes.js), [router thanh toán](../../core/be/src/modules/payment/payment.routes.js) và [hàm trả phản hồi](../../core/be/src/common/utils/api-response.js).

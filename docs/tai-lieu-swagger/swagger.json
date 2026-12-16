@@ -3,7 +3,7 @@
   "info": {
     "title": "SWP391 Sports Center Management System API",
     "version": "1.0.0",
-    "description": "Tài liệu OpenAPI 3.0 cho các route Backend của hệ thống quản lý trung tâm thể thao SWP391, gồm Health, Auth, Members, Notifications, Users, Roles & Permissions và Settings."
+    "description": "Đặc tả các API được mô tả trong Swagger. Xem danh mục router đầy đủ tại docs/huong-dan/api-hien-hanh.md."
   },
   "servers": [
     {
@@ -279,6 +279,13 @@
           "name": {
             "type": "string",
             "example": "Cầu lông"
+          },
+          "sessionCount": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true,
+            "example": 8,
+            "description": "Số buổi mỗi khóa. Giá trị null cho phép lưu bộ môn nhưng chặn tạo lớp mới."
           }
         }
       },
@@ -720,7 +727,34 @@
             }
           },
           "meta": {
-            "$ref": "#/components/schemas/PaginationMeta"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "stats": {
+                    "type": "object",
+                    "properties": {
+                      "byStatus": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "description": "Số tài khoản từng trạng thái theo bộ lọc, trước phân trang."
+                      },
+                      "members": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Số tài khoản có vai trò mặc định trong tập kết quả."
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -3089,11 +3123,11 @@
         }
       }
     },
-    "/notifications": {
+    "/training/overview": {
       "get": {
-        "tags": ["Notifications (Thông báo)"],
-        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-07 - Thái Bảo)",
-        "description": "Lấy thông báo của người dùng đang đăng nhập, hỗ trợ lọc trạng thái đọc và loại thông báo.",
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Tổng quan hoạt động",
+        "description": "DASHBOARD_VIEW.",
         "security": [
           {
             "bearerAuth": []
@@ -3102,8 +3136,579 @@
         "responses": {
           "200": {
             "description": "Thành công"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
           }
         }
+      }
+    },
+    "/training/assigned": {
+      "get": {
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Xem lớp, bài tập và lịch sử phụ trách",
+        "description": "TRAINING_MANAGE_ASSIGNED. Có CLASS_READ_ALL thì xem cả bài do người khác giao. Nếu thiếu quyền này, chỉ xem bài mình tạo trong phạm vi phụ trách. Lịch sử có phạm vi riêng theo ATTENDANCE_MANAGE.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        }
+      }
+    },
+    "/training/mine": {
+      "get": {
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Xem bài tập và lịch sử cá nhân",
+        "description": "TRAINING_READ_OWN.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        }
+      }
+    },
+    "/training/work": {
+      "post": {
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Giao nội dung tập luyện",
+        "description": "TRAINING_MANAGE_ASSIGNED. Bỏ memberId để giao cho cả lớp. Chỉ lấy đăng ký BOOKED. Đặt dueAt là null nếu không có hạn, nếu có phải là thời điểm tương lai.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "classId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "memberId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["PLAN", "HOMEWORK", "NOTICE"]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true,
+                    "example": null
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["classId", "kind", "title", "instructions", "dueAt"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/work/{id}": {
+      "put": {
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Sửa nội dung đã giao",
+        "description": "TRAINING_MANAGE_ASSIGNED. Chỉ tác giả được sửa bài thuộc phạm vi cho phép.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true,
+                    "example": null
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["title", "instructions", "dueAt"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/work/{id}/completion": {
+      "patch": {
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Cập nhật tiến độ cá nhân",
+        "description": "TRAINING_READ_OWN. Chỉ người nhận được đổi tiến độ. Loại NOTICE không có thao tác hoàn thành.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "done": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["done"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/sessions/{id}": {
+      "put": {
+        "tags": ["Training (Tập luyện)"],
+        "summary": "Ghi nhận xét theo buổi",
+        "description": "TRAINING_MANAGE_ASSIGNED. Dùng phiên bản hiện tại để kiểm tra cập nhật đồng thời.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "memberId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "result": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["memberId", "result", "note", "rating", "version"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/support": {
+      "get": {
+        "tags": ["Support (Hỗ trợ)"],
+        "summary": "Xem phiếu và lịch sử hỗ trợ",
+        "description": "SUPPORT_RECORD hoặc SUPPORT_RESOLVE. Sắp xếp theo lần cập nhật gần nhất.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Support (Hỗ trợ)"],
+        "summary": "Tạo phiếu hỗ trợ",
+        "description": "SUPPORT_RECORD. Phiếu bắt đầu ở trạng thái NEW.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "memberId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["memberId", "subject", "category", "note"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/support/{id}": {
+      "patch": {
+        "tags": ["Support (Hỗ trợ)"],
+        "summary": "Cập nhật phiếu hỗ trợ",
+        "description": "SUPPORT_RECORD hoặc SUPPORT_RESOLVE. Phiếu ESCALATED cần SUPPORT_RESOLVE. Phiếu RESOLVED đã đóng.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Chưa xác thực"
+          },
+          "403": {
+            "description": "Không đủ quyền hoặc ngoài phạm vi được phép"
+          },
+          "409": {
+            "description": "Trạng thái đã thay đổi. Tải lại phiếu trước khi cập nhật."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "previous": {
+                    "type": "string",
+                    "enum": ["NEW", "PROCESSING", "ESCALATED", "RESOLVED"]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["PROCESSING", "ESCALATED", "RESOLVED"]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["previous", "status", "note"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": ["Notifications (Thông báo)"],
+        "summary": "Danh sách thông báo người dùng (Màn S21 - Task S1-07 - Thái Bảo)",
+        "description": "Mới nhất trước, cùng thời điểm thì ID lớn hơn đứng trước. meta.total theo bộ lọc, meta.unreadCount tính trên toàn bộ thông báo của tài khoản.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "readAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginationMeta"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "unreadCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "readStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["READ", "UNREAD"]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Mã loại thông báo trong NotificationKind."
+            }
+          }
+        ]
       }
     },
     "/notifications/read": {
@@ -4941,17 +5546,70 @@
         ],
         "responses": {
           "200": {
-            "description": "Lấy danh sách bộ môn thành công"
+            "description": "Lấy danh sách bộ môn thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Subject"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Chưa xác thực"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ]
       },
       "post": {
         "tags": ["Subjects (Bộ môn)"],
         "summary": "Tạo bộ môn mới (Màn 13 - Task S1-35 - Dương)",
-        "description": "Tạo mới một bộ môn với tên và mô tả.",
+        "description": "Tạo bộ môn. Có thể để trống số buổi nếu chưa tổ chức lớp.",
         "security": [
           {
             "bearerAuth": []
@@ -4971,9 +5629,22 @@
                   },
                   "description": {
                     "type": "string",
-                    "example": "Bộ môn cầu lông chuyên nghiệp"
+                    "example": "Bộ môn cầu lông chuyên nghiệp",
+                    "nullable": true
+                  },
+                  "sessionCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "nullable": true,
+                    "example": 8,
+                    "description": "Số buổi mỗi khóa. Giá trị null cho phép lưu bộ môn nhưng chặn tạo lớp mới."
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "example": true
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
           }
@@ -4995,7 +5666,7 @@
       "put": {
         "tags": ["Subjects (Bộ môn)"],
         "summary": "Sửa bộ môn (Màn 13 - Task S1-35 - Dương)",
-        "description": "Cập nhật thông tin tên, mô tả hoặc trạng thái hoạt động của bộ môn.",
+        "description": "Cập nhật ít nhất một trường. Bỏ qua sessionCount để giữ nguyên, gửi null để xóa cấu hình. Lịch đã tạo giữ nguyên.",
         "security": [
           {
             "bearerAuth": []
@@ -5024,13 +5695,23 @@
                   },
                   "description": {
                     "type": "string",
-                    "example": "Mô tả cập nhật"
+                    "example": "Mô tả cập nhật",
+                    "nullable": true
                   },
                   "isActive": {
                     "type": "boolean",
                     "example": true
+                  },
+                  "sessionCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "nullable": true,
+                    "example": 8,
+                    "description": "Số buổi mỗi khóa. Giá trị null cho phép lưu bộ môn nhưng chặn tạo lớp mới."
                   }
-                }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
               }
             }
           }
@@ -5169,7 +5850,7 @@
       "post": {
         "tags": ["Classes (Khóa/Lớp học)"],
         "summary": "Tạo khóa học có học phí, cửa sổ đăng ký và lịch buổi (Màn tạo khóa - Task S1-36 - Dương)",
-        "description": "Tạo mới khóa học đầy đủ thông tin: tên, bộ môn, phòng tập, HLV, học phí trọn khóa, sức chứa, cửa sổ mở/đóng đăng ký và lịch tuần. Hệ thống tự sinh danh sách các buổi học.",
+        "description": "Chọn bộ môn đã có sessionCount. Backend sinh lịch từ startsOn, endsOn và weeklySchedule, chỉ đếm buổi chưa bắt đầu, sau đó kiểm tra đúng số buổi, phòng, sức chứa và HLV. Không gửi sessionCount trong yêu cầu tạo lớp.",
         "security": [
           {
             "bearerAuth": []
@@ -5219,19 +5900,21 @@
                     "example": 15
                   },
                   "price": {
-                    "type": "number",
+                    "type": "integer",
+                    "minimum": 0,
                     "example": 1500000,
-                    "description": "Học phí trọn khóa (VND)"
+                    "description": "Học phí trọn khóa (VND). 0 là lớp miễn phí."
                   },
                   "startsOn": {
                     "type": "string",
                     "format": "date",
-                    "example": "2026-12-10"
+                    "example": "2027-01-04"
                   },
                   "endsOn": {
                     "type": "string",
                     "format": "date",
-                    "example": "2027-01-10"
+                    "example": "2027-01-25",
+                    "description": "Ngày cuối theo giờ Việt Nam. Ví dụ dưới đây dùng 4 buổi thứ Hai. Điều chỉnh theo cấu hình bộ môn và ngày mở lớp thực tế."
                   },
                   "registrationStartAt": {
                     "type": "string",
@@ -5241,7 +5924,7 @@
                   "registrationEndAt": {
                     "type": "string",
                     "format": "date-time",
-                    "example": "2026-12-09T23:59:59+07:00"
+                    "example": "2027-01-03T20:00:00+07:00"
                   },
                   "weeklySchedule": {
                     "type": "array",
@@ -5262,9 +5945,27 @@
                           "example": "19:30"
                         }
                       }
-                    }
+                    },
+                    "example": [
+                      {
+                        "dayOfWeek": 1,
+                        "startTime": "18:00",
+                        "endTime": "19:00"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["OPEN", "CLOSED"]
+                  },
+                  "coverImage": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 900000,
+                    "description": "Ảnh dạng data URL base64 JPEG, PNG hoặc WebP."
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
           }
@@ -5275,6 +5976,9 @@
           },
           "400": {
             "description": "Dữ liệu không hợp lệ hoặc trùng lịch"
+          },
+          "422": {
+            "description": "Bộ môn chưa đặt số buổi, lịch sinh ra sai số buổi hoặc vi phạm ràng buộc nghiệp vụ."
           }
         }
       }

@@ -1,6 +1,12 @@
 # Tài liệu Swagger API (OpenAPI 3.0)
 
-Thư mục này chứa tài liệu OpenAPI / Swagger API cho hệ thống SWP391.
+Swagger UI đọc `swagger.json` khi backend khởi động. Khởi động lại backend sau khi thay file. Tra [danh mục Express](../huong-dan/api-hien-hanh.md) để tìm cả các route chưa có biểu mẫu trong Swagger.
+
+## Kiểm tra bản cập nhật 16/12/2026
+
+1. Chọn server `/api/v1` và đăng nhập bằng tài khoản thử có quyền phù hợp. Dùng **Authorize** cho các API yêu cầu JWT.
+2. Gọi `GET /subjects`, xác định ID bộ môn. Với bộ môn thử, đặt số buổi bằng `PUT /subjects/{id}` với body `{"sessionCount":4}`. Ví dụ trong `POST /classes` dùng bốn buổi thứ Hai. Thay ngày, phòng, HLV và bộ môn bằng dữ liệu phù hợp trước khi gửi.
+3. Kiểm tra `GET /notifications?readStatus=UNREAD`, `GET /users` và các trường `meta.unreadCount`, `meta.stats`. Thử nhóm Training và Support theo [phạm vi tài khoản](../huong-dan/cap-nhat-2026-12-16.md).
 
 ## File OpenAPI Spec
 - File cấu hình JSON chính: `docs/tai-lieu-swagger/swagger.json`

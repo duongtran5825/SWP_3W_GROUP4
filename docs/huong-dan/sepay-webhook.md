@@ -12,7 +12,15 @@ Trong tài khoản SePay cần đối chiếu tài khoản ngân hàng đang the
 
 Dùng JSON mặc định của SePay. Backend kiểm tra `gateway` và `accountNumber` so với cấu hình hiện hành. Giao dịch tiền ra hoặc khác tài khoản được ghi `IGNORED`. Khi chưa có khóa webhook hoặc thiếu cấu hình nhận tiền vào, backend trả 503 để SePay có thể gửi lại.
 
-Khi thử trên dev/test, đối chiếu sự kiện mô phỏng theo thời gian và mã hóa đơn.
+## Kiểm tra thời điểm giao dịch
+
+Khi webhook đã đến nhưng hóa đơn vẫn chờ, đối chiếu thời điểm tạo hóa đơn, giờ giao dịch và đồng hồ máy chủ. Với `transactionDate` có giá trị, [hàm kiểm tra thời gian](../../core/be/src/modules/payment/sepay-time.js) đọc định dạng `YYYY-MM-DD HH:mm:ss` theo UTC+7.
+
+- Thời gian sai định dạng, sớm hơn giây tạo hóa đơn hoặc vượt quá 60 giây về tương lai so với lúc xử lý đều khiến giao dịch cần đối soát.
+- Giao dịch từ thời điểm hết hạn trở đi cũng cần đối soát. Kiểm tra thêm [điều kiện giữ chỗ và thời hạn](../../core/be/src/modules/payment/sepay-course-policy.service.js).
+- Nếu tài khoản đã bị trừ tiền, kiểm tra mã giao dịch, sao kê và phiếu đối soát trước khi xử lý tiếp. Tránh chuyển thêm tiền cho cùng hóa đơn.
+
+## Đối chiếu sự kiện mô phỏng trên môi trường thử nghiệm
 
 1. Có giao dịch trong ngân hàng/SePay nhưng không có lịch sử gửi callback: kiểm tra liên kết tài khoản và cấu hình webhook.
 2. Có lịch sử gửi nhưng không vào BE: kiểm tra URL, tunnel/reverse proxy và tiến trình BE. HTTP 404 thường cần kiểm tra tiền tố/đường dẫn; 401 cần đối chiếu xác thực; 400 cần đọc lỗi payload; 5xx cần xem lỗi backend và retry. Không chỉ dựa vào ảnh QR.
