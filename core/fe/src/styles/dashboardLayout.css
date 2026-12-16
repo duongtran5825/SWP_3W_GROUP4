@@ -19,7 +19,9 @@
   border: 1px solid var(--scms-border);
   border-radius: 14px;
   box-shadow: var(--scms-panel-shadow);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .scms-dashboard-kpi:hover {
   border-color: var(--scms-blue-border);
@@ -61,9 +63,15 @@
   background: color-mix(in srgb, var(--kpi-tone, var(--scms-blue)) 12%, transparent);
   font-size: 16px;
 }
-.scms-dashboard-kpi[data-tone='green'] { --kpi-tone: var(--scms-success); }
-.scms-dashboard-kpi[data-tone='orange'] { --kpi-tone: var(--scms-warning); }
-.scms-dashboard-kpi[data-tone='purple'] { --kpi-tone: var(--scms-purple); }
+.scms-dashboard-kpi[data-tone='green'] {
+  --kpi-tone: var(--scms-success);
+}
+.scms-dashboard-kpi[data-tone='orange'] {
+  --kpi-tone: var(--scms-warning);
+}
+.scms-dashboard-kpi[data-tone='purple'] {
+  --kpi-tone: var(--scms-purple);
+}
 .scms-dashboard-overview-card__heading small {
   margin-left: auto;
   font-size: 12px;

@@ -10,7 +10,20 @@ npm run dev
 
 `scripts/dev.mjs` và `scripts/setup.mjs` chuẩn bị dependency, file môi trường từ mẫu, MySQL, Prisma/migration và seed trước khi chạy frontend/backend. Mặc định frontend ở cổng 5173 và backend ở cổng 3000; cấu hình thực tế có thể đổi bằng môi trường. Dùng `npm run dev -- --prepare-only` nếu chỉ cần chuẩn bị.
 
-Quy trình từng bước khi môi trường đã được cấu hình:
+## Chạy lại sau khi pull
+
+Từ thư mục gốc, kiểm tra container và cập nhật dependency nếu `package-lock.json` thay đổi. Khi `scms-mysql` đang healthy và trùng cấu hình database trong `core/be/.env`, dùng các lệnh sau để giữ dữ liệu hiện có.
+
+```bash
+docker ps --filter name=scms-mysql
+node scripts/dev.mjs --no-docker --no-seed
+```
+
+Lệnh trên vẫn tạo Prisma Client và áp dụng migration đang chờ. Nếu container có sẵn nhưng đang dừng, chạy `docker start scms-mysql` rồi chờ healthy. Không tạo thêm container trùng tên. Với môi trường mới chưa có database, dùng quy trình mặc định ở đầu trang.
+
+Kiểm tra [frontend](http://localhost:5173), [API health](http://localhost:3000/api/v1/health) và [Swagger UI](http://localhost:3000/docs/). Health cần trả `data.database = "up"`. Sau khi cập nhật, kiểm tra [số buổi từng bộ môn](cap-nhat-2026-12-16.md) trước khi tạo lớp.
+
+## Cài đặt từng bước cho môi trường mới
 
 ```bash
 npm install

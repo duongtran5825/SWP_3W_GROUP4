@@ -110,16 +110,8 @@
   background: var(--scms-surface-soft);
 }
 
-.scms-permission-matrix-wrapper
-  .scms-permission-table
-  .ant-table-thead
-  > tr
-  > th:last-child,
-.scms-permission-matrix-wrapper
-  .scms-permission-table
-  .ant-table-tbody
-  > tr
-  > td:last-child {
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-thead > tr > th:last-child,
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-tbody > tr > td:last-child {
   border-right: 0 !important;
 }
 

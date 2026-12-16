@@ -41,6 +41,8 @@ Chuyên cần tính trên các buổi đã kết thúc, chưa hủy và bắt đ
 
 ## Chuẩn bị trước buổi demo
 
+**Điều kiện tạo lớp từ bản ngày 16/12/2026.** Kiểm tra **Số buổi mỗi khóa** của bộ môn. Chọn ngày bắt đầu và các khung giờ trong tuần để giao diện tự tính ngày kết thúc. Backend đếm lại các buổi chưa bắt đầu, kể cả các khung cùng ngày cuối. Xem [ví dụ lịch 8 buổi và các trường hợp bị từ chối](cap-nhat-2026-12-16.md).
+
 1. Dùng môi trường demo có MySQL đã migrate, seed nền, khung hoạt động và tài khoản quản lý. Cấu hình thanh toán online và webhook SePay ở chế độ mô phỏng.
 2. Từ thư mục gốc, chạy `npm run demo:prepare` để xem trước lịch theo giờ Việt Nam. Chạy `npm run demo:prepare -- --apply` khi sẵn sàng tạo dữ liệu và bộ tài liệu hội đồng. Xem các điều kiện cài đặt ở [hướng dẫn chuẩn bị hội đồng](demo-hoi-dong.md).
 3. Mở [manifest của lượt demo](../bao-cao/demo-data.json). Ghi lại ngày demo, tài khoản của bốn vai trò, dữ liệu tạo A trong `createAInWorkflow1.form`, ID của B/C/C_BAD và buổi B đã kết thúc trong `courses.B.sessions[0]`. Mở riêng phiên quản lý, lễ tân, HLV và hội viên M. Dùng thông tin đăng nhập từ cấu hình máy demo.

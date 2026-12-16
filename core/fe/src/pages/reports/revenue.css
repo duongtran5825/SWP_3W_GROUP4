@@ -20,7 +20,9 @@
   border-color: var(--scms-border);
   border-radius: var(--scms-card-radius);
   box-shadow: var(--scms-panel-shadow);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .report-charts .ant-card:hover {
   border-color: var(--scms-blue-border);
