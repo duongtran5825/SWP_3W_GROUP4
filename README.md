@@ -14,15 +14,6 @@ npm run dev
 
 Script chuẩn bị môi trường và chạy backend/frontend. Hướng dẫn từng bước, cấu hình và dữ liệu demo ở [hướng dẫn khởi động](docs/huong-dan/onboarding.md) và [dữ liệu khóa học](docs/huong-dan/refresh-course-data.md). Mật khẩu và khóa tích hợp lấy từ cấu hình trên máy, không lưu trong tài liệu.
 
-## Tài liệu hiện hành
-
-- [Mục lục tài liệu](docs/README.md)
-- [Báo cáo cuối kỳ Word](docs/bao-cao/SWP391_BaoCaoCuoiKy.docx) · [PDF](docs/bao-cao/SWP391_BaoCaoCuoiKy.pdf)
-- [Slide PowerPoint](docs/bao-cao/SWP391_ThuyetTrinh.pptx) · [Kịch bản demo](docs/bao-cao/SWP391_KichBanDemo.docx)
-- [Đặc tả use case](docs/yeu-cau/01_Use_Case_Tong_Hop.docx) · [Business Rules](docs/yeu-cau/07_Business_Rules.docx)
-- [Task Sprint 1–4 và đối chiếu Git](docs/ke-hoach/)
-- [Test case](docs/kiem-thu/SWP391_TestCase.xlsx)
-
 ## Cấu trúc và công nghệ
 
 | Phần | Nội dung |
