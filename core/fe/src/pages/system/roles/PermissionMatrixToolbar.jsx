@@ -9,11 +9,7 @@ export function CategoryHeader({ cat, selected, disabled, onToggleCat }) {
   const allChecked = allCodes.length > 0 && count === allCodes.length;
 
   return (
-    <Flex
-      align="center"
-      justify="space-between"
-      className="scms-permission-category-header"
-    >
+    <Flex align="center" justify="space-between" className="scms-permission-category-header">
       <Flex align="center" gap={8}>
         <Checkbox
           aria-label={`Chọn tất cả quyền nhóm ${cat.label}`}
@@ -43,13 +39,7 @@ export function PermissionMatrixToolbar({
   onChange,
 }) {
   return (
-    <Flex
-      align="center"
-      justify="space-between"
-      wrap
-      gap={12}
-      className="scms-permission-toolbar"
-    >
+    <Flex align="center" justify="space-between" wrap gap={12} className="scms-permission-toolbar">
       <Input
         className="scms-permission-search"
         placeholder="Tìm quyền hoặc chức năng..."

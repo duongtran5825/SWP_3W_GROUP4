@@ -30,7 +30,12 @@ const supportColumns = (setItem) => [
     width: 130,
     render: (category) => <Tag className="scms-support-category">{category}</Tag>,
   },
-  { title: 'Trạng thái', dataIndex: 'status', width: 130, render: (status) => <SupportStatusTag status={status} /> },
+  {
+    title: 'Trạng thái',
+    dataIndex: 'status',
+    width: 130,
+    render: (status) => <SupportStatusTag status={status} />,
+  },
   { title: 'Cập nhật', width: 180, render: (_, r) => formatDateTime(r.updatedAt) },
   {
     title: 'Thao tác',
@@ -63,11 +68,7 @@ export default function SupportPage() {
         subtitle="Theo dõi yêu cầu từ khi tiếp nhận đến lúc xử lý xong."
         extra={
           can(P.SUPPORT_RECORD) && (
-            <Button
-              type="primary"
-              icon={<CustomerServiceOutlined />}
-              onClick={() => setItem({})}
-            >
+            <Button type="primary" icon={<CustomerServiceOutlined />} onClick={() => setItem({})}>
               Tạo yêu cầu
             </Button>
           )
