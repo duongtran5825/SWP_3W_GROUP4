@@ -82,11 +82,7 @@ function ClassWeeklySchedule({ frames }) {
                 </Button>
               </Flex>
               <div className="scms-weekly-slot__fields">
-                <Form.Item
-                  name={[name, 'dayOfWeek']}
-                  label="Ngày học trong tuần"
-                  rules={REQUIRED}
-                >
+                <Form.Item name={[name, 'dayOfWeek']} label="Ngày học trong tuần" rules={REQUIRED}>
                   <Select options={CLASS_WEEKDAYS} placeholder="Chọn ngày học" />
                 </Form.Item>
                 <WeeklyHoursFields name={name} frames={frames} />

@@ -31,9 +31,7 @@ export default function DashboardPage() {
         today={overview.today}
         teaching={teaching}
       />
-      <div
-        className={`scms-dashboard-panels${teaching ? ' scms-dashboard-panels--teaching' : ''}`}
-      >
+      <div className={`scms-dashboard-panels${teaching ? ' scms-dashboard-panels--teaching' : ''}`}>
         <DashboardWidgets overview={overview} userId={user?.id} />
         <DashboardOverview overview={overview} />
       </div>

@@ -71,7 +71,10 @@ const test = base.extend({
     } finally {
       await cleanupPaymentFixture(fixture);
       if (bankSettings.length)
-        await updateMany(bankSettings.map(({ key, value }) => ({ key, value })), adminUser);
+        await updateMany(
+          bankSettings.map(({ key, value }) => ({ key, value })),
+          adminUser,
+        );
     }
   },
 });

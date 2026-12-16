@@ -1,4 +1,9 @@
-import { CheckCircleOutlined, EditOutlined, PoweroffOutlined, ToolOutlined } from '@ant-design/icons';
+import {
+  CheckCircleOutlined,
+  EditOutlined,
+  PoweroffOutlined,
+  ToolOutlined,
+} from '@ant-design/icons';
 import { Button, Flex, Tooltip } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
 import { usePermission } from '@/hooks/usePermission';

@@ -15,7 +15,9 @@
   margin: 0 !important;
   padding: 9px 15px;
   border-radius: 10px;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
 }
 .scms-profile-page__tabs .ant-tabs-tab-active {
   background: var(--scms-soft-blue);

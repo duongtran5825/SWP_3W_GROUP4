@@ -15,9 +15,7 @@ export function DashboardKpiCard({ title, query, value, currency, Icon, tone, he
             <Skeleton.Input active size="small" />
           ) : (
             !query.isError && (
-              <span className="scms-dashboard-kpi-heading__count">
-                {value(query.data)} lớp
-              </span>
+              <span className="scms-dashboard-kpi-heading__count">{value(query.data)} lớp</span>
             )
           )}
         </div>

@@ -79,11 +79,7 @@ function CoachFields({ data, name }) {
       </Form.Item>
       <Row gutter={[16, 0]}>
         <Col xs={24} md={12}>
-          <Form.Item
-            name="experienceYears"
-            label="Số năm kinh nghiệm"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="experienceYears" label="Số năm kinh nghiệm" rules={[{ required: true }]}>
             <InputNumber min={0} max={80} precision={0} />
           </Form.Item>
         </Col>
