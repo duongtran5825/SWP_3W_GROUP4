@@ -5,7 +5,7 @@ import { formatDateTime } from '@/utils/format';
 import { previewClassSessions } from './classEditorValues';
 
 const SESSION_COLUMNS = [
-  { title: 'Buổi', dataIndex: 'number', width: 68 },
+  { title: 'Buổi', dataIndex: 'number', width: 88, render: (number) => `Buổi ${number}` },
   { title: 'Bắt đầu', dataIndex: 'startAt', render: formatDateTime },
   { title: 'Kết thúc', dataIndex: 'endAt', render: formatDateTime },
 ];
@@ -25,7 +25,11 @@ export function ClassSessionPreview({ editing }) {
   );
 
   return (
-    <Card title="Lịch từng buổi dự kiến" extra={`${rows.length} buổi`}>
+    <Card
+      className="scms-class-editor__card scms-class-session-card"
+      title="Lịch từng buổi dự kiến"
+      extra={<span className="scms-class-session-count">{rows.length} buổi</span>}
+    >
       {editing && (
         <Typography.Paragraph type="secondary">
           Máy chủ giữ lịch sử các buổi đã diễn ra và kiểm tra ảnh hưởng đến các buổi sắp tới trước
@@ -33,6 +37,7 @@ export function ClassSessionPreview({ editing }) {
         </Typography.Paragraph>
       )}
       <Table
+        className="scms-class-session-table"
         rowKey="key"
         size="small"
         columns={SESSION_COLUMNS}

@@ -1,6 +1,6 @@
 # Đặc tả hồ sơ tổng kết đánh giá và báo cáo
 
-S3-13 mô tả hợp đồng API và mô hình dữ liệu trên nhánh Sprint 3 của Thái Bảo. Tài liệu dùng cho tích hợp, kiểm thử và đối chiếu khi demo. [Kịch bản S3-10](s3-10-mo-hinh-khoa-hoc-va-demo.md) hướng dẫn thứ tự trình bày.
+S3-13 mô tả hợp đồng API và mô hình dữ liệu của các luồng hồ sơ, tổng kết, đánh giá và báo cáo. Nội dung được đối chiếu với mã nguồn hiện hành để tích hợp, kiểm thử và demo. [Kịch bản S3-10](s3-10-mo-hinh-khoa-hoc-va-demo.md) hướng dẫn thứ tự trình bày.
 
 ## Quy ước chung
 
@@ -13,8 +13,8 @@ Các đường dẫn bên dưới tương đối với `API_PREFIX`, mặc đị
 | `GET /me/member-profile` · `PUT /me/member-profile` | `MEMBER_PROFILE_READ_OWN` khi đọc, `MEMBER_PROFILE_UPDATE_OWN` khi ghi | Hồ sơ của chủ token. Các trường gồm ngày sinh, giới tính, chiều cao, cân nặng, mục tiêu, trình độ, ghi chú sức khỏe, liên hệ khẩn cấp và `shareWithCoach`. |
 | `GET /members/:id/profile` · `PUT /members/:id/profile` | `MEMBER_READ` khi đọc, `MEMBER_UPDATE` khi ghi | Nhân viên xem hoặc cập nhật hồ sơ tập luyện của người dùng được chọn. Cùng validation với hồ sơ chính chủ. |
 | `GET /me/coach-profile` · `PUT /me/coach-profile` | `COACH_PROFILE_UPDATE_OWN` | Hồ sơ HLV của chủ token. Cho cập nhật giới thiệu, kinh nghiệm, chứng chỉ, email/SĐT công khai, Zalo và `showContact`. Giới thiệu tuân theo `COACH_BIO_MAX_LENGTH`. |
-| `GET /me/coach-profile/avatar` · `PUT /me/coach-profile/avatar` | `COACH_PROFILE_UPDATE_OWN` | Xem hoặc gửi ảnh JPG/PNG tối đa 2 MiB. Gửi nội dung ảnh trực tiếp với `Content-Type` tương ứng. |
-| `GET /coaches` · `GET /coaches/:id` · `GET /coaches/subjects` · `GET /coaches/:id/avatar` | `COACH_PROFILE_READ` | Danh bạ chỉ gồm HLV đang hoạt động, có quyền xem lịch dạy và có bộ môn đang hoạt động. Danh sách hỗ trợ `search`, `subjectId`, `page` và `pageSize`. Thông tin liên hệ chỉ xuất hiện khi `showContact` bật. |
+| `GET/PUT /me/coach-profile/avatar` · `GET/PUT /me/coach-profile/cover` | `COACH_PROFILE_UPDATE_OWN` | Xem hoặc gửi ảnh JPG/PNG/WebP tối đa 2 MiB; gửi nội dung ảnh trực tiếp với `Content-Type` tương ứng. Backend chuẩn hóa ảnh thành WebP; cạnh tối đa là 512 px cho avatar và 1600 px cho cover. |
+| `GET /coaches` · `GET /coaches/:id` · `GET /coaches/subjects` · `GET /coaches/:id/avatar` · `GET /coaches/:id/cover` | `COACH_PROFILE_READ` | Danh bạ chỉ gồm HLV đang hoạt động, có quyền xem lịch dạy và có bộ môn đang hoạt động. Danh sách hỗ trợ `search`, `subjectId`, `page` và `pageSize`. Thông tin liên hệ chỉ xuất hiện khi `showContact` bật. |
 | `GET /coach/members` · `GET /coach/members/:id` | `MEMBER_PROFILE_VIEW_ASSIGNED` | Danh sách trả danh tính và liên hệ cơ bản trong phạm vi phân công, hỗ trợ tìm qua `q`. Chi tiết trả lớp, chuyên cần thuộc các buổi đã dạy và kết quả đã công bố do HLV đó phụ trách. |
 
 Khi đọc chi tiết học viên, backend xét buổi không hủy, HLV của từng buổi và khoảng thời gian hội viên có đăng ký. Đăng ký đang chờ thanh toán không cấp phạm vi truy cập. Với khóa đã kết thúc, phạm vi lịch sử dựa trên buổi thực dạy và cấu hình `COACH_MEMBER_VIEW_DAYS`. Hội viên ngoài phạm vi trả `403`.
@@ -103,4 +103,4 @@ erDiagram
 | Công bố, mở lại, PDF, đánh giá và xuất báo cáo | [E2E S3-12](../../tests/e2e/sprint3-summary-reports.spec.mjs) |
 | Dữ liệu tổng kết và báo cáo hội viên | [Kiểm thử S3-08](../../core/be/tests/course-report.test.js) và [kiểm thử S3-09](../../core/be/tests/report-members.test.js) |
 
-Màn hình báo cáo chưa được gắn menu ở frontend của nhánh này. Khi nghiệm thu báo cáo, dùng API và file xuất như trong kịch bản S3-10.
+Màn hình báo cáo hiện được đăng ký tại `/reports` và có mục menu trong [routeRegistry.jsx](../../core/fe/src/router/routeRegistry.jsx); quyền vào trang là `REPORT_VIEW` hoặc `COURSE_SUMMARY_VIEW_ALL`. Quyền xem từng báo cáo và gọi API vẫn được kiểm tra riêng ở backend.

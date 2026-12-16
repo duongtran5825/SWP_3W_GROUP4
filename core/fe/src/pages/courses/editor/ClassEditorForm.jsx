@@ -10,6 +10,7 @@ import { ClassCoverField } from './ClassCoverField';
 import { ClassScheduleFields } from './ClassScheduleFields';
 import { ClassSessionPreview } from './ClassSessionPreview';
 import { classEditorPayload, classEditorValues, copyClassValues } from './classEditorValues';
+import './classEditor.css';
 
 function useEditorActions(item) {
   const navigate = useNavigate();
@@ -95,6 +96,7 @@ export function ClassEditorForm({ item, options, copyFrom }) {
         />
       )}
       <Form
+        className="scms-class-editor"
         layout="vertical"
         disabled={pending}
         scrollToFirstError={{ focus: true }}
@@ -106,10 +108,10 @@ export function ClassEditorForm({ item, options, copyFrom }) {
           }
         }}
       >
-        <Flex vertical gap="large">
+        <Flex className="scms-class-editor__content" vertical gap="large">
           <Row gutter={[SPACING.LG, SPACING.LG]}>
             <Col xs={24} lg={12}>
-              <Card title="Thông tin lớp">
+              <Card className="scms-class-editor__card" title="Thông tin lớp">
                 <Form.Item name="coverImage" label="Ảnh bìa lớp học">
                   <ClassCoverField item={item} subjects={subjects} setProcessing={setProcessing} />
                 </Form.Item>
@@ -122,13 +124,13 @@ export function ClassEditorForm({ item, options, copyFrom }) {
               </Card>
             </Col>
             <Col xs={24} lg={12}>
-              <Card title="Ngày và giờ học">
+              <Card className="scms-class-editor__card" title="Ngày và giờ học">
                 <ClassScheduleFields frames={frames} subjects={subjects} editing={Boolean(item)} />
               </Card>
             </Col>
           </Row>
           <ClassSessionPreview editing={Boolean(item)} />
-          <Flex align="center" gap="small" justify="end">
+          <Flex className="scms-class-editor__actions" align="center" gap="small" justify="end">
             <Button onClick={() => navigate(backTo)}>Quay lại</Button>
             <Button type="primary" htmlType="submit" loading={pending}>
               {item ? 'Xem ảnh hưởng và lưu' : 'Tạo lớp'}

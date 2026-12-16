@@ -1,3 +1,4 @@
+import { CheckOutlined } from '@ant-design/icons';
 import { Alert, Button, Checkbox, Segmented, Typography } from 'antd';
 import { NOTIFICATION_READ_STATUS } from '@/constants';
 import { getApiOperationErrorMessage, shouldRetryApiQuery } from '@/utils/apiAvailability';
@@ -93,6 +94,7 @@ export function NotificationSelection({
         type="primary"
         disabled={selectedIds.length === 0 || isBusy}
         loading={bulkMutation.isPending}
+        icon={<CheckOutlined />}
         onClick={() => bulkMutation.mutate(selectedIds)}
       >
         Đánh dấu đã đọc ({selectedIds.length})

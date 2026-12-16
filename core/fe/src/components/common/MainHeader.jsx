@@ -55,7 +55,7 @@ export function MainSidebar({ groupedNavItems, selectedKey, user, onNavigate, co
     <Layout.Sider
       className="scms-sidebar"
       theme="light"
-      width={248}
+      width={260}
       collapsedWidth={80}
       collapsed={collapsed}
       trigger={null}
@@ -66,6 +66,7 @@ export function MainSidebar({ groupedNavItems, selectedKey, user, onNavigate, co
       <Menu
         className="scms-sidebar-nav"
         mode="inline"
+        inlineIndent={12}
         items={groupedNavItems}
         selectedKeys={selectedKey ? [selectedKey] : []}
         key={selectedKey}

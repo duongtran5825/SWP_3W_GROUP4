@@ -48,6 +48,7 @@ export function NotificationList({
           {...{
             notification,
             mutation,
+            compact,
             selectable,
             selectedIds,
             onSelectionChange,

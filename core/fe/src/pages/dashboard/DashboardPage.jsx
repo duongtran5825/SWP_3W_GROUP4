@@ -11,6 +11,9 @@ import { DashboardWidgets } from './DashboardWidgets';
 import { buildDashboardShortcuts } from './dashboardData';
 import { useDashboardOverview } from './useDashboardOverview';
 import '@/styles/dashboardExperience.css';
+import '@/styles/dashboardCoach.css';
+import '@/styles/dashboardCoachPanels.css';
+import '@/styles/dashboardTasks.css';
 
 /** Tổng quan công việc và lịch thực tế theo quyền của tài khoản đang đăng nhập (S3-47). */
 export default function DashboardPage() {
@@ -18,12 +21,22 @@ export default function DashboardPage() {
   const { can } = usePermission();
   const shortcuts = buildDashboardShortcuts(routeRegistry, can);
   const overview = useDashboardOverview(can);
+  const teaching = overview.kind === 'teaching';
 
   return (
-    <div className="scms-dashboard-experience">
-      <DashboardHero user={user} primary={shortcuts[0]} today={overview.today} />
-      <DashboardWidgets overview={overview} userId={user?.id} />
-      <DashboardOverview overview={overview} />
+    <div className="scms-dashboard-experience" data-audience={teaching ? 'teaching' : 'general'}>
+      <DashboardHero
+        user={user}
+        primary={shortcuts[0]}
+        today={overview.today}
+        teaching={teaching}
+      />
+      <div
+        className={`scms-dashboard-panels${teaching ? ' scms-dashboard-panels--teaching' : ''}`}
+      >
+        <DashboardWidgets overview={overview} userId={user?.id} />
+        <DashboardOverview overview={overview} />
+      </div>
       <DashboardTasks />
       <div className="scms-section-heading">
         <span>

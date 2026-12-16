@@ -1,3 +1,4 @@
+import { BellOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Space, Tag, Typography } from 'antd';
 import { NOTIFICATION_KIND_LABELS } from '@/constants';
 import { formatDateTime } from '@/utils/format';
@@ -18,13 +19,14 @@ function NotificationHeader({ notification, readAt, mutation, isBusy }) {
       className="scms-notification-header"
       style={{
         display: 'flex',
-        justify: 'space-between',
+        justifyContent: 'space-between',
         alignItems: 'flex-start',
         gap: 8,
         marginBottom: 4,
       }}
     >
       <Typography.Text
+        className="scms-notification-title"
         strong={!readAt}
         style={{ fontSize: 14, lineHeight: 1.4, color: 'var(--scms-text)' }}
       >
@@ -81,13 +83,10 @@ function NotificationTags({ notification, kind, readAt, failedIds }) {
 function NotificationBody({ notification }) {
   return (
     <div className="scms-notification-description">
-      <Typography.Paragraph
-        className="scms-notification-message"
-        style={{ color: 'var(--scms-subtle)', fontSize: 12, margin: '0 0 4px 0', lineHeight: 1.5 }}
-      >
+      <Typography.Paragraph className="scms-notification-message">
         {formatMessage(notification.message)}
       </Typography.Paragraph>
-      <Typography.Text type="secondary" style={{ fontSize: 11, color: 'var(--scms-subtle)' }}>
+      <Typography.Text className="scms-notification-timestamp" type="secondary">
         {formatDateTime(notification.createdAt)}
       </Typography.Text>
     </div>
@@ -98,6 +97,7 @@ function NotificationBody({ notification }) {
 export function NotificationItem({
   notification,
   mutation,
+  compact,
   selectable,
   selectedIds = [],
   onSelectionChange,
@@ -106,18 +106,23 @@ export function NotificationItem({
 }) {
   const { kind, readAt, id } = notification;
   const itemClass = `scms-notification-item${!readAt ? ' scms-notification-list__item--unread' : ''}`;
-
-  return (
-    <div
-      className={itemClass}
-      style={{
+  const compactStyle = compact
+    ? {
         padding: '12px 14px',
         borderRadius: 8,
         marginBottom: 8,
         border: '1px solid var(--scms-border-soft, var(--scms-border))',
         transition: 'all 0.2s ease',
-      }}
-    >
+      }
+    : undefined;
+
+  return (
+    <div className={itemClass} style={compactStyle}>
+      {!compact && (
+        <span className="scms-notification-item__icon" aria-hidden="true">
+          <BellOutlined />
+        </span>
+      )}
       <div className="scms-notification-meta" style={{ flex: 1, minWidth: 0 }}>
         <NotificationHeader
           notification={notification}
@@ -139,7 +144,7 @@ export function NotificationItem({
           disabled={isBusy}
           aria-label={`Chọn thông báo: ${notification.title}`}
           onChange={(event) => onSelectionChange(id, event.target.checked)}
-          style={{ marginLeft: 8 }}
+          className="scms-notification-select"
         />
       )}
     </div>

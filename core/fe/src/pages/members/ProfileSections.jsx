@@ -75,6 +75,7 @@ export function ProfileEnrolledCourses({ courseSummary, loading }) {
   return (
     <Card
       title={`Khóa học đã đăng ký (${courseSummary.enrolledCount})`}
+      className="scms-profile-membership"
       loading={loading}
       extra={<Link to={ROUTES.OPEN_CLASSES}>Xem lớp đang mở</Link>}
     >

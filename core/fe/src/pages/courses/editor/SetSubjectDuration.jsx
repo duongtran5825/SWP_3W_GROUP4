@@ -23,6 +23,8 @@ export function SetSubjectDuration({ subject }) {
   return (
     <>
       <Button
+        type="primary"
+        size="small"
         onClick={() => {
           mutation.reset();
           setEditing(true);

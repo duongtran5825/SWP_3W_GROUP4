@@ -77,21 +77,37 @@ function CoachFields({ data, name }) {
       <Form.Item name="bio" label="Giới thiệu">
         <Input.TextArea showCount maxLength={data.bioMaxLength} rows={4} />
       </Form.Item>
-      <Form.Item name="experienceYears" label="Số năm kinh nghiệm" rules={[{ required: true }]}>
-        <InputNumber min={0} max={80} precision={0} />
-      </Form.Item>
-      <Form.Item name="certifications" label="Chứng chỉ">
-        <Select mode="tags" placeholder="Nhấn Enter sau mỗi chứng chỉ" />
-      </Form.Item>
-      <Form.Item name="publicEmail" label="Email công khai" rules={[{ type: 'email' }]}>
-        <Input />
-      </Form.Item>
-      <Form.Item name="publicPhone" label="Điện thoại công khai">
-        <Input />
-      </Form.Item>
-      <Form.Item name="zalo" label="Zalo">
-        <Input />
-      </Form.Item>
+      <Row gutter={[16, 0]}>
+        <Col xs={24} md={12}>
+          <Form.Item
+            name="experienceYears"
+            label="Số năm kinh nghiệm"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={0} max={80} precision={0} />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12}>
+          <Form.Item name="certifications" label="Chứng chỉ">
+            <Select mode="tags" placeholder="Nhấn Enter sau mỗi chứng chỉ" />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12}>
+          <Form.Item name="publicEmail" label="Email công khai" rules={[{ type: 'email' }]}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12}>
+          <Form.Item name="publicPhone" label="Điện thoại công khai">
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12}>
+          <Form.Item name="zalo" label="Zalo">
+            <Input />
+          </Form.Item>
+        </Col>
+      </Row>
       <Form.Item
         name="showContact"
         valuePropName="checked"
@@ -124,6 +140,7 @@ export function TrainingProfile({ personal = false }) {
     <ClassQueryState query={query}>
       {data && (
         <Form
+          className="scms-training-profile-form"
           layout="vertical"
           initialValues={data}
           disabled={!writable || save.isPending}

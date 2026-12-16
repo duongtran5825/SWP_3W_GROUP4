@@ -124,6 +124,10 @@ export const INVOICE_CHANNEL_LABELS = Object.freeze({
 
 export const NOTIFICATION_READ_STATUS = Object.freeze({ READ: 'READ', UNREAD: 'UNREAD' });
 
+export const NOTIFICATION_KIND = Object.freeze({
+  TRAINING_RESULT_CREATED: 'TRAINING_RESULT_CREATED',
+});
+
 export const NOTIFICATION_KIND_LABELS = Object.freeze({
   MEMBERSHIP_EXPIRY_REMINDER: 'Nhắc hạn gói tập',
   MEMBERSHIP_EXPIRED: 'Gói tập hết hạn',

@@ -10,6 +10,7 @@ export function WelcomeHero() {
     <section className="scms-welcome-hero" aria-labelledby="welcome-hero-title">
       <div className="scms-welcome-container scms-welcome-hero__grid">
         <div className="scms-welcome-hero__copy">
+          <p className="scms-welcome-eyebrow">LỚP HỌC · LỊCH TẬP · HUẤN LUYỆN VIÊN</p>
           <h1 id="welcome-hero-title">
             Tập đúng lớp, đúng lịch, <span>có huấn luyện viên đồng hành.</span>
           </h1>

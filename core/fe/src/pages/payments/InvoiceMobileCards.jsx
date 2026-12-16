@@ -55,7 +55,11 @@ export function InvoiceMobileCards({
       ) : loading ? (
         <Spin tip="Đang tải hóa đơn…" />
       ) : (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có hóa đơn" />
+        <Empty
+          className="scms-invoice-empty"
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={canReadAll ? 'Chưa có hóa đơn phù hợp' : 'Bạn chưa có hóa đơn nào'}
+        />
       )}
       <Pagination
         size="small"

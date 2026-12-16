@@ -130,6 +130,20 @@
   color: var(--scms-danger);
 }
 
+.scms-catalog-actions .ant-btn.scms-catalog-action--activate:not(.ant-btn-dangerous) {
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+  border-color: var(--scms-success);
+  font-weight: 700;
+}
+
+.scms-catalog-actions .scms-catalog-action--activate.ant-btn:hover:not(:disabled) {
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+  border-color: var(--scms-success);
+  transform: translateY(-1px);
+}
+
 .scms-resource-catalog__toolbar {
   justify-content: space-between;
   display: flex;

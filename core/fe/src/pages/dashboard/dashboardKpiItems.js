@@ -13,6 +13,7 @@ function buildClassItems(state, can) {
       key: 'teaching-classes',
       visible: state.teachingOnly,
       title: 'Lớp đang phụ trách',
+      heading: true,
       Icon: AppstoreOutlined,
       tone: 'blue',
       query: state.managedClasses,

@@ -52,7 +52,7 @@ function WeeklyHoursFields({ name, frames }) {
   const startField = ['weeklySchedule', name, 'hours', 0];
 
   return (
-    <>
+    <div className="scms-weekly-hours">
       <Form.Item name={[name, 'hours', 0]} label="Giờ bắt đầu" rules={REQUIRED}>
         <TimePicker format={DATE_FORMATS.TIME} placeholder="Bắt đầu" style={FULL_WIDTH} />
       </Form.Item>
@@ -64,7 +64,7 @@ function WeeklyHoursFields({ name, frames }) {
       >
         <TimePicker format={DATE_FORMATS.TIME} placeholder="Kết thúc" style={FULL_WIDTH} />
       </Form.Item>
-    </>
+    </div>
   );
 }
 
@@ -74,17 +74,23 @@ function ClassWeeklySchedule({ frames }) {
       {(fields, { add, remove }, { errors }) => (
         <Flex vertical gap="middle">
           {fields.map(({ key, name }, index) => (
-            <section key={key}>
+            <section className="scms-weekly-slot" key={key}>
               <Flex align="center" justify="space-between" wrap>
                 <Typography.Text strong>Buổi {index + 1} trong tuần</Typography.Text>
                 <Button type="text" danger onClick={() => remove(name)}>
                   Xóa buổi
                 </Button>
               </Flex>
-              <Form.Item name={[name, 'dayOfWeek']} label="Ngày học trong tuần" rules={REQUIRED}>
-                <Select options={CLASS_WEEKDAYS} placeholder="Chọn ngày học" />
-              </Form.Item>
-              <WeeklyHoursFields name={name} frames={frames} />
+              <div className="scms-weekly-slot__fields">
+                <Form.Item
+                  name={[name, 'dayOfWeek']}
+                  label="Ngày học trong tuần"
+                  rules={REQUIRED}
+                >
+                  <Select options={CLASS_WEEKDAYS} placeholder="Chọn ngày học" />
+                </Form.Item>
+                <WeeklyHoursFields name={name} frames={frames} />
+              </div>
             </section>
           ))}
           <Form.ErrorList errors={errors} />

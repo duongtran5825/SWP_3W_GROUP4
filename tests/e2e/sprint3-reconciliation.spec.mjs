@@ -1,13 +1,28 @@
 import { expect, test as base } from '@playwright/test';
+import { SETTING_KEYS as K } from '@scms/shared';
 import { prisma } from '../../core/be/src/config/db.js';
 import { env } from '../../core/be/src/config/env.js';
+import { updateMany } from '../../core/be/src/modules/setting/setting.service.js';
 import { authenticated, call, login } from './helpers/api-request.mjs';
 import { cleanupPaymentFixture, createPaymentFixture } from './helpers/payment-reconciliation.mjs';
 
 const test = base.extend({
   checkout: async ({ request }, use) => {
     const fixture = await createPaymentFixture();
+    const adminUser = await prisma.user.findUniqueOrThrow({
+      where: { email: env.SEED_ADMIN_EMAIL },
+    });
+    const bankSettings = await prisma.systemSetting.findMany({
+      where: { key: { in: [K.PAYMENT_BANK_CODE, K.PAYMENT_ACCOUNT_NUMBER] } },
+    });
     try {
+      await updateMany(
+        [
+          { key: K.PAYMENT_BANK_CODE, value: 'ACB' },
+          { key: K.PAYMENT_ACCOUNT_NUMBER, value: '0000000000' },
+        ],
+        adminUser,
+      );
       const member = await login(request, fixture.member.email, fixture.password);
       const manager = await login(request, env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
       const asMember = authenticated(request, member);
@@ -19,6 +34,8 @@ const test = base.extend({
             id: `${fixture.tag}:${id}`,
             transferType: 'in',
             transferAmount: amount,
+            gateway: 'ACB',
+            accountNumber: '0000000000',
             content: code,
           },
           headers: { Authorization: `Apikey ${env.SEPAY_WEBHOOK_API_KEY}` },
@@ -53,6 +70,8 @@ const test = base.extend({
       });
     } finally {
       await cleanupPaymentFixture(fixture);
+      if (bankSettings.length)
+        await updateMany(bankSettings.map(({ key, value }) => ({ key, value })), adminUser);
     }
   },
 });

@@ -2,9 +2,9 @@
 
 [Đặc tả S3-13](s3-13-dac-ta-ho-so-tong-ket-va-bao-cao.md) mô tả quyền, phạm vi dữ liệu, cách tính báo cáo và ERD cho các luồng hồ sơ, tổng kết, đánh giá và báo cáo.
 
-Đối chiếu với router Express tại commit `f053b89` ngày 16/12/2026. Bảng liệt kê 194 cặp phương thức và đường dẫn, gồm các bí danh hóa đơn dưới `/payments/invoices`. Thêm tiền tố `/api/v1` nếu dùng cấu hình mặc định. Các quyền phân cách bằng dấu phẩy là lựa chọn thay thế. Service có thể kiểm tra thêm quyền sở hữu, lớp phụ trách hoặc trạng thái dữ liệu.
+Đã đối chiếu với router Express và các router module tại HEAD `d5f7fa6` (16/12/2026). Backend API không đổi so với `f053b89`. Bảng liệt kê 194 cặp phương thức và đường dẫn, gồm các bí danh hóa đơn dưới `/payments/invoices`. Thêm tiền tố lấy từ `API_PREFIX` (mặc định `/api/v1`). Các quyền phân cách bằng dấu phẩy là lựa chọn thay thế theo `authorize`; service có thể kiểm tra thêm quyền sở hữu, lớp phụ trách hoặc trạng thái dữ liệu.
 
-Xem [quy tắc và ví dụ mới](cap-nhat-2026-12-16.md) và [hướng dẫn Swagger](../tai-lieu-swagger/README.md). Các dòng liên quan đến gói tập phản ánh route đã đăng ký ở backend. Quyền và tính khả dụng trên giao diện phụ thuộc cấu hình từng tài khoản.
+Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-khoa-hoc-va-demo.md) và [hướng dẫn Swagger](../tai-lieu-swagger/README.md). Các dòng liên quan đến gói tập phản ánh route đã đăng ký ở backend. Quyền và tính khả dụng trên giao diện phụ thuộc cấu hình từng tài khoản.
 
 | Method | Đường dẫn | Quyền tại route | Nguồn |
 | --- | --- | --- | --- |

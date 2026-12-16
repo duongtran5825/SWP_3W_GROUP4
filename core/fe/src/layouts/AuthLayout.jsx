@@ -10,6 +10,7 @@ import { env } from '@/config/env';
 import { ThemeSelector } from '@/components/common/ThemeSelector';
 import { ROUTES } from '@/constants';
 import '@/styles/authExperience.css';
+import '@/styles/authPolish.css';
 
 const AUTH_BENEFITS = [
   {

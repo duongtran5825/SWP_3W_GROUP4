@@ -21,7 +21,7 @@ node scripts/dev.mjs --no-docker --no-seed
 
 Lệnh trên vẫn tạo Prisma Client và áp dụng migration đang chờ. Nếu container có sẵn nhưng đang dừng, chạy `docker start scms-mysql` rồi chờ healthy. Không tạo thêm container trùng tên. Với môi trường mới chưa có database, dùng quy trình mặc định ở đầu trang.
 
-Kiểm tra [frontend](http://localhost:5173), [API health](http://localhost:3000/api/v1/health) và [Swagger UI](http://localhost:3000/docs/). Health cần trả `data.database = "up"`. Sau khi cập nhật, kiểm tra [số buổi từng bộ môn](cap-nhat-2026-12-16.md) trước khi tạo lớp.
+Kiểm tra [frontend](http://localhost:5173), [API health](http://localhost:3000/api/v1/health) và [Swagger UI](http://localhost:3000/docs/). Health cần trả `data.database = "up"`. Trước khi tạo lớp, kiểm tra số buổi bộ môn và lịch theo [mô hình khóa học](s3-10-mo-hinh-khoa-hoc-va-demo.md).
 
 ## Cài đặt từng bước cho môi trường mới
 

@@ -1,4 +1,4 @@
-import { Form, Input, InputNumber, Select } from 'antd';
+import { Col, Form, Input, InputNumber, Row, Select } from 'antd';
 import { CLASS_STATUS_META } from '@/constants/classes';
 import { EDITABLE_CLASS_STATUSES } from './classEditorValues';
 
@@ -64,16 +64,22 @@ function ClassResourceFields({ item, subjects, rooms, coaches }) {
       <Form.Item name="subjectId" label="Bộ môn" rules={REQUIRED}>
         <Select options={subjectOptions} onChange={onSubjectChange} placeholder="Chọn bộ môn" />
       </Form.Item>
-      <Form.Item name="roomId" label="Phòng tập" rules={REQUIRED}>
-        <Select options={roomOptions} disabled={!subjectId} placeholder="Chọn phòng tập" />
-      </Form.Item>
-      <Form.Item name="coachId" label="Huấn luyện viên" rules={REQUIRED}>
-        <Select
-          options={coachOptions}
-          disabled={Boolean(item) || !subjectId}
-          placeholder="Chọn huấn luyện viên"
-        />
-      </Form.Item>
+      <Row gutter={16}>
+        <Col xs={24} sm={12}>
+          <Form.Item name="roomId" label="Phòng tập" rules={REQUIRED}>
+            <Select options={roomOptions} disabled={!subjectId} placeholder="Chọn phòng tập" />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={12}>
+          <Form.Item name="coachId" label="Huấn luyện viên" rules={REQUIRED}>
+            <Select
+              options={coachOptions}
+              disabled={Boolean(item) || !subjectId}
+              placeholder="Chọn huấn luyện viên"
+            />
+          </Form.Item>
+        </Col>
+      </Row>
     </>
   );
 }
@@ -86,12 +92,18 @@ export function ClassIdentityFields({ item, subjects, rooms, coaches }) {
         <Input />
       </Form.Item>
       <ClassResourceFields item={item} subjects={subjects} rooms={rooms} coaches={coaches} />
-      <Form.Item name="capacity" label="Sức chứa" rules={CAPACITY_RULES}>
-        <InputNumber min={1} precision={0} style={FULL_WIDTH} />
-      </Form.Item>
-      <Form.Item name="price" label="Học phí trọn khóa (VNĐ)" rules={PRICE_RULES}>
-        <InputNumber min={0} precision={0} style={FULL_WIDTH} />
-      </Form.Item>
+      <Row gutter={16}>
+        <Col xs={24} sm={12}>
+          <Form.Item name="capacity" label="Sức chứa" rules={CAPACITY_RULES}>
+            <InputNumber min={1} precision={0} style={FULL_WIDTH} />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={12}>
+          <Form.Item name="price" label="Học phí trọn khóa (VNĐ)" rules={PRICE_RULES}>
+            <InputNumber min={0} precision={0} style={FULL_WIDTH} />
+          </Form.Item>
+        </Col>
+      </Row>
       <Form.Item name="status" label="Trạng thái đăng ký">
         <Select options={STATUS_OPTIONS} />
       </Form.Item>

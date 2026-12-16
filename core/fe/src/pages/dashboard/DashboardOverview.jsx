@@ -1,7 +1,13 @@
-import { ArrowRightOutlined, BellOutlined, CalendarOutlined } from '@ant-design/icons';
+import {
+  ArrowRightOutlined,
+  BellOutlined,
+  CalendarOutlined,
+  ClockCircleOutlined,
+  InboxOutlined,
+} from '@ant-design/icons';
 import { Button, Card, Skeleton, Typography } from 'antd';
 import { Link } from 'react-router';
-import { ROUTES } from '@/constants';
+import { NOTIFICATION_KIND, ROUTES } from '@/constants';
 import { usePermission } from '@/hooks/usePermission';
 import { routeRegistry } from '@/router/routeRegistry';
 import { vietnamInput } from '@/utils/schedule';
@@ -28,9 +34,12 @@ function QueryFeedback({ query }) {
 }
 
 const PREVIEW_SIZE = 3;
+const NOTIFICATION_ICONS = Object.freeze({
+  [NOTIFICATION_KIND.TRAINING_RESULT_CREATED]: ClockCircleOutlined,
+});
 
 function ScheduleBody({ overview }) {
-  const { upcoming, today, fallbackMode, openClassCount } = overview;
+  const { upcoming, today, fallbackMode, openClassCount, kind } = overview;
   if (fallbackMode === 'open-classes') {
     return (
       <div className="scms-dashboard-schedule-summary">
@@ -45,7 +54,19 @@ function ScheduleBody({ overview }) {
   }
   if (!upcoming.length) {
     return (
-      <Typography.Text type="secondary">Không còn buổi học nào trong tuần này.</Typography.Text>
+      <div className="scms-dashboard-empty">
+        <span className="scms-dashboard-empty__icon" aria-hidden="true">
+          <ClockCircleOutlined />
+        </span>
+        <div>
+          <Typography.Text strong>
+            {kind === 'teaching'
+              ? 'Tuần này chưa có buổi dạy nào.'
+              : 'Tuần này chưa có buổi tập nào.'}
+          </Typography.Text>
+          <Typography.Text type="secondary">Lịch sắp tới sẽ được cập nhật tại đây.</Typography.Text>
+        </div>
+      </div>
     );
   }
   return (
@@ -125,18 +146,39 @@ function NotificationOverview({ query }) {
       <QueryFeedback query={query} />
       {!query.isPending && !query.isError && (
         <div className="scms-dashboard-list">
-          {items.map((item) => (
-            <div key={item.id} className="scms-dashboard-entry" data-unread={!item.readAt}>
+          {items.map((item) => {
+            const NotificationIcon = NOTIFICATION_ICONS[item.kind] ?? BellOutlined;
+            return (
+              <div
+                key={item.id}
+                className="scms-dashboard-notification-preview"
+                data-unread={!item.readAt}
+              >
+                <span className="scms-dashboard-empty__icon" aria-hidden="true">
+                  <NotificationIcon />
+                </span>
+                <div>
+                  <Typography.Text strong={!item.readAt}>{item.title}</Typography.Text>
+                  <Typography.Text type="secondary">
+                    {formatDateTime(item.createdAt)}
+                  </Typography.Text>
+                </div>
+              </div>
+            );
+          })}
+          {!items.length && (
+            <div className="scms-dashboard-empty">
+              <span className="scms-dashboard-empty__icon" aria-hidden="true">
+                <InboxOutlined />
+              </span>
               <div>
-                <strong>
-                  {!item.readAt && <i aria-label="Chưa đọc" />}
-                  {item.title}
-                </strong>
-                <span>{formatDateTime(item.createdAt)}</span>
+                <Typography.Text strong>Chưa có thông báo mới.</Typography.Text>
+                <Typography.Text type="secondary">
+                  Các cập nhật từ lớp sẽ xuất hiện tại đây.
+                </Typography.Text>
               </div>
             </div>
-          ))}
-          {!items.length && <Typography.Text type="secondary">Chưa có thông báo.</Typography.Text>}
+          )}
         </div>
       )}
       {hasNotificationsPage && (

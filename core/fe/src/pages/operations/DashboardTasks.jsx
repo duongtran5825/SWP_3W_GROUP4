@@ -22,11 +22,16 @@ export function DashboardTasks() {
   ];
   return (
     <section className="scms-dashboard-tasks">
-      <strong>Việc cần theo dõi</strong>
+      <div className="scms-dashboard-tasks__heading">
+        <span aria-hidden="true">
+          <CheckCircleOutlined />
+        </span>
+        <strong>Việc cần theo dõi</strong>
+      </div>
       {links
         .filter(([key]) => key in data)
         .map(([key, title, path]) => (
-          <Link key={key} to={path}>
+          <Link key={key} to={path} data-pending={Boolean(data[key])}>
             {data[key] ? <ClockCircleOutlined /> : <CheckCircleOutlined />}
             <span>{title}</span>
             <b>{data[key]}</b>

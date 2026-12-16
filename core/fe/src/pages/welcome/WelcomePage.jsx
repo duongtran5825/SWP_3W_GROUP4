@@ -5,6 +5,10 @@ import { WelcomeHeader } from './WelcomeHeader';
 import { WelcomeHero } from './WelcomeHero';
 import { WelcomeBenefits, WelcomeClasses, WelcomeSteps } from './WelcomeSections';
 import './welcome.css';
+import './welcomeHero.css';
+import './welcomeSections.css';
+import './welcomeFooter.css';
+import './welcomeResponsive.css';
 
 const MAIN_CONTENT_ID = 'welcome-main';
 

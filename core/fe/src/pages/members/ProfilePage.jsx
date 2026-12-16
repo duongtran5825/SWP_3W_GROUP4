@@ -20,6 +20,7 @@ import {
 } from '@/utils/apiAvailability';
 import { ProfileEnrolledCourses, ProfileForm, ProfileSummary } from './ProfileSections';
 import { resolveProfileCourseSummary } from './profileSummary';
+import './profile.css';
 
 const MEMBER_CLASSES_QUERY = Object.freeze({ page: 1, pageSize: 50, scope: 'open' });
 
@@ -99,7 +100,7 @@ function AccountPage() {
           }
         />
       ) : (
-        <Row gutter={[SPACING.LG, SPACING.LG]}>
+        <Row className="scms-profile-layout" gutter={[SPACING.LG, SPACING.LG]}>
           <Col xs={24} lg={8}>
             {profileQuery.isPending ? (
               <Card loading />
@@ -140,7 +141,7 @@ export default function ProfilePage() {
       key: 'professional',
       label: 'Hồ sơ huấn luyện viên',
       children: (
-        <Card title="Hồ sơ huấn luyện viên">
+        <Card title="Hồ sơ huấn luyện viên" className="scms-profile-professional">
           <TrainingProfile />
         </Card>
       ),
@@ -149,7 +150,7 @@ export default function ProfilePage() {
       key: 'training',
       label: 'Hồ sơ tập luyện',
       children: (
-        <Card title="Hồ sơ tập luyện">
+        <Card title="Hồ sơ tập luyện" className="scms-profile-training">
           <TrainingProfile personal />
         </Card>
       ),
@@ -160,5 +161,13 @@ export default function ProfilePage() {
       children: <CourseResults />,
     },
   ].filter(Boolean);
-  return items.length === 1 ? <AccountPage /> : <Tabs items={items} />;
+  return (
+    <div className="scms-profile-page">
+      {items.length === 1 ? (
+        <AccountPage />
+      ) : (
+        <Tabs className="scms-profile-page__tabs" items={items} />
+      )}
+    </div>
+  );
 }

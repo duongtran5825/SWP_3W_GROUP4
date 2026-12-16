@@ -41,14 +41,14 @@ Chuyên cần tính trên các buổi đã kết thúc, chưa hủy và bắt đ
 
 ## Chuẩn bị trước buổi demo
 
-**Điều kiện tạo lớp từ bản ngày 16/12/2026.** Kiểm tra **Số buổi mỗi khóa** của bộ môn. Chọn ngày bắt đầu và các khung giờ trong tuần để giao diện tự tính ngày kết thúc. Backend đếm lại các buổi chưa bắt đầu, kể cả các khung cùng ngày cuối. Xem [ví dụ lịch 8 buổi và các trường hợp bị từ chối](cap-nhat-2026-12-16.md).
+**Điều kiện tạo lớp.** Kiểm tra **Số buổi mỗi khóa** của bộ môn. Chọn ngày bắt đầu và các khung giờ trong tuần để giao diện tự tính ngày kết thúc. Backend dựng lại lịch từ request và từ chối nếu bộ môn chưa cấu hình số buổi hoặc lịch không có đúng số buổi đã cấu hình. Xem thêm [quy ước API](api-convention.md).
 
 1. Dùng môi trường demo có MySQL đã migrate, seed nền, khung hoạt động và tài khoản quản lý. Cấu hình thanh toán online và webhook SePay ở chế độ mô phỏng.
 2. Từ thư mục gốc, chạy `npm run demo:prepare` để xem trước lịch theo giờ Việt Nam. Chạy `npm run demo:prepare -- --apply` khi sẵn sàng tạo dữ liệu và bộ tài liệu hội đồng. Xem các điều kiện cài đặt ở [hướng dẫn chuẩn bị hội đồng](demo-hoi-dong.md).
 3. Mở [manifest của lượt demo](../bao-cao/demo-data.json). Ghi lại ngày demo, tài khoản của bốn vai trò, dữ liệu tạo A trong `createAInWorkflow1.form`, ID của B/C/C_BAD và buổi B đã kết thúc trong `courses.B.sessions[0]`. Mở riêng phiên quản lý, lễ tân, HLV và hội viên M. Dùng thông tin đăng nhập từ cấu hình máy demo.
 4. Trước giờ trình bày, xác nhận C còn hạn đánh giá và bản tổng kết vẫn là `DRAFT`. Lượt diễn tập làm thay đổi dữ liệu. Tạo namespace mới bằng lệnh chuẩn bị khi cần diễn lại từ đầu.
 
-Kịch bản này khớp router của nhánh S3-10. Đổi khóa, xem trước đổi lịch và ghi điểm danh hoặc nhận xét từng buổi chưa được gắn vào router của nhánh. Chặng B dùng lịch sử đã chuẩn bị. Chặng A kết thúc khi thanh toán hoàn tất.
+Kịch bản này đối chiếu router hiện hành. API đổi khóa và xem trước đổi lịch chưa được mount. API ghi điểm danh buổi (`PUT /classes/sessions/:id/attendance`) đã được mount; API ghi nhận xét từng buổi chưa được mount. Chặng B dùng lịch sử đã chuẩn bị. Chặng A kết thúc khi thanh toán hoàn tất.
 
 ## Trình tự trình bày 30 phút
 
@@ -64,7 +64,7 @@ Kịch bản này khớp router của nhánh S3-10. Đổi khóa, xem trước �
 
 ### Đối chiếu API khi trình bày
 
-Các đường dẫn dưới đây dùng với tiền tố API của môi trường, mặc định `/api/v1`. Đăng nhập bằng vai trò tương ứng trước khi gọi API. Ở nhánh backend này, dùng API cho phần báo cáo và tải phiếu kết quả nếu màn hình tương ứng chưa được tích hợp.
+Các đường dẫn dưới đây dùng với tiền tố API của môi trường, mặc định `/api/v1`. Đăng nhập bằng tài khoản có quyền tương ứng. Dùng màn hình hiện hành khi demo; gọi API trực tiếp để kiểm tra dữ liệu và đối chiếu phản hồi.
 
 | Cần chứng minh | API và cách kiểm tra |
 | --- | --- |
@@ -83,4 +83,4 @@ Các đường dẫn dưới đây dùng với tiền tố API của môi trư�
 | Buổi chưa điểm danh của B | M mở chi tiết B và đối chiếu với buổi đã điểm danh. | API trả `attendance: null` cho buổi chưa có bản ghi. Chưa có bản ghi là trạng thái khác với vắng mặt. |
 | C_BAD | Dùng HLV đối chứng thử công bố tổng kết thiếu kết quả hoặc mức tiến bộ. | Tổng kết C_BAD vẫn là `DRAFT`. Kết quả đã công bố của C vẫn hiển thị cho M. |
 
-[Bộ kiểm tra demo hội đồng cũ](../../scripts/council-demo-checks.mjs) vẫn gọi các route đổi khóa và ghi điểm danh. Dùng các bước trên khi diễn tập nhánh S3-10. Kiểm tra [router hiện hành](../../core/be/src/routes.js) trước khi bổ sung các bước của bộ demo đầy đủ.
+[Bộ kiểm tra demo hội đồng cũ](../../scripts/council-demo-checks.mjs) còn gọi các route đổi khóa và nhận xét từng buổi chưa được mount; vì vậy [script xác minh](../../scripts/verify-council-demo.mjs) không thể hoàn tất với router hiện hành và không phải bằng chứng kiểm thử hợp lệ. API ghi điểm danh đã được mount nhưng nhận xét từng buổi thì chưa. Cập nhật script và kiểm tra [router hiện hành](../../core/be/src/routes.js) trước khi dùng lại.

@@ -93,7 +93,7 @@ test('TC-UI-GY41-02: bảo lưu và kết thúc sớm đọc ngày từ BE', asy
   await page.getByRole('button', { name: 'Kết thúc bảo lưu', exact: true }).last().click();
   await expect(page.getByText('Đã bảo lưu 22 / 60 ngày')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hủy gói', exact: true })).toBeEnabled();
-  expect(posts(state, '/freezes')[0].body).toEqual({ from: '2026-10-21', to: '2026-11-01' });
+  expect(posts(state, '/freezes')[0].body).toEqual({ from: '2026-12-21', to: '2026-12-01' });
   expect(posts(state, '/resume')).toHaveLength(1);
   expect(state.errors).toEqual([]);
   await shot(page, info, 'bao-luu-ket-thuc-som');

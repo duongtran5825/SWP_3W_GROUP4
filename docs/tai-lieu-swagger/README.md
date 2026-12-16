@@ -6,7 +6,7 @@ Swagger UI đọc `swagger.json` khi backend khởi động. Khởi động lạ
 
 1. Chọn server `/api/v1` và đăng nhập bằng tài khoản thử có quyền phù hợp. Dùng **Authorize** cho các API yêu cầu JWT.
 2. Gọi `GET /subjects`, xác định ID bộ môn. Với bộ môn thử, đặt số buổi bằng `PUT /subjects/{id}` với body `{"sessionCount":4}`. Ví dụ trong `POST /classes` dùng bốn buổi thứ Hai. Thay ngày, phòng, HLV và bộ môn bằng dữ liệu phù hợp trước khi gửi.
-3. Kiểm tra `GET /notifications?readStatus=UNREAD`, `GET /users` và các trường `meta.unreadCount`, `meta.stats`. Thử nhóm Training và Support theo [phạm vi tài khoản](../huong-dan/cap-nhat-2026-12-16.md).
+3. Kiểm tra `GET /notifications?readStatus=UNREAD`, `GET /users` và các trường `meta.unreadCount`, `meta.stats`. Dùng tài khoản có quyền phù hợp; đối chiếu phạm vi route trong [danh mục API](../huong-dan/api-hien-hanh.md) và [ma trận RBAC](../huong-dan/rbac-dong.md).
 
 ## File OpenAPI Spec
 - File cấu hình JSON chính: `docs/tai-lieu-swagger/swagger.json`

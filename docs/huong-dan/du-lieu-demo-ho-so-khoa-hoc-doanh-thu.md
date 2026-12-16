@@ -14,11 +14,11 @@ Lệnh này bổ sung dữ liệu có tiền tố `S4 Demo`/tài khoản `s4.*@s
 
 | Nhóm | Nội dung demo | Mã nguồn |
 | --- | --- | --- |
-| Hồ sơ HLV | Giới thiệu, kinh nghiệm, chứng chỉ và thông tin liên hệ công khai | `core/be/prisma/seed/sprint4/catalog.demo.js` |
-| Hồ sơ hội viên | Mục tiêu, chỉ số cơ thể và ghi chú sức khỏe giả lập; hai hồ sơ đồng ý chia sẻ với HLV, một hồ sơ không chia sẻ | `core/be/prisma/seed/sprint4/catalog.demo.js` |
-| Tổng kết khóa | Một khóa đã công bố, một tổng kết đang chờ HLV và một tổng kết quá hạn | `core/be/prisma/seed/sprint4/courses.demo.js` |
-| Điểm danh, kết quả và đánh giá | Snapshot điểm danh, trạng thái đạt/chưa đạt, nhận xét tiến độ và đánh giá khóa/HLV | `core/be/prisma/seed/sprint4/courses.demo.js` |
-| Doanh thu theo kỳ | 12 tháng; hóa đơn khóa/gói, kênh online/quầy, khoản thu, một số hoàn tiền và mẫu CREDIT | `core/be/prisma/seed/sprint4/revenue.demo.js` |
+| Hồ sơ HLV | Giới thiệu, kinh nghiệm, chứng chỉ và thông tin liên hệ công khai | `core/be/prisma/seed/completion/catalog.demo.js` |
+| Hồ sơ hội viên | Mục tiêu, chỉ số cơ thể và ghi chú sức khỏe giả lập; hai hồ sơ đồng ý chia sẻ với HLV, một hồ sơ không chia sẻ | `core/be/prisma/seed/completion/catalog.demo.js` |
+| Tổng kết khóa | Một khóa đã công bố, một tổng kết đang chờ HLV và một tổng kết quá hạn | `core/be/prisma/seed/completion/courses.demo.js` |
+| Điểm danh, kết quả và đánh giá | Snapshot điểm danh, trạng thái đạt/chưa đạt, nhận xét tiến độ và đánh giá khóa/HLV | `core/be/prisma/seed/completion/courses.demo.js` |
+| Doanh thu theo kỳ | 12 tháng; hóa đơn khóa học và điều chỉnh, kênh online/quầy, khoản thu, một số hoàn tiền và mẫu CREDIT | `core/be/prisma/seed/completion/revenue.demo.js` |
 
 Các hồ sơ sức khỏe chỉ là dữ liệu minh họa, không đại diện cho người thật. Hãy dùng tài khoản có quyền tương ứng để kiểm tra quy tắc chia sẻ và phạm vi truy cập.
 

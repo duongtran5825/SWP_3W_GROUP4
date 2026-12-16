@@ -35,7 +35,7 @@ export default function InvoiceListPage() {
   const changePage = (page, pageSize) => setParams((current) => ({ ...current, page, pageSize }));
 
   return (
-    <div className="scms-invoice-page">
+    <div className={`scms-invoice-page${canReadAll ? '' : ' scms-invoice-page--member'}`}>
       <PageHeader
         title={canReadAll ? 'Hóa đơn' : 'Hóa đơn của tôi'}
         subtitle={
@@ -44,7 +44,7 @@ export default function InvoiceListPage() {
             : 'Xem hóa đơn và trạng thái thanh toán của bạn.'
         }
       />
-      <Card className="scms-workspace-card">
+      <Card className={`scms-workspace-card${canReadAll ? '' : ' scms-invoice-card--member'}`}>
         <div className="scms-invoice-toolbar">
           <div className="scms-invoice-toolbar__primary">
             <Button

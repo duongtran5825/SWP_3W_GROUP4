@@ -9,6 +9,7 @@ import {
   NotificationFilters,
   NotificationSelection,
 } from './NotificationActions';
+import './notifications.css';
 
 const isEmptyLaterPage = (page, items) => page > 1 && items.length === 0;
 
@@ -30,12 +31,12 @@ export default function NotificationsPage() {
     );
 
   return (
-    <>
+    <div className="scms-notification-page">
       <PageHeader
         title="Thông báo"
         subtitle="Nội dung, sự kiện và trạng thái đọc của tài khoản hiện tại"
       />
-      <Card variant="borderless" className="scms-workspace-card">
+      <Card variant="borderless" className="scms-workspace-card scms-notification-page__card">
         <NotificationFilters
           table={table}
           query={query}
@@ -86,6 +87,6 @@ export default function NotificationsPage() {
           </Space>
         )}
       </Card>
-    </>
+    </div>
   );
 }
