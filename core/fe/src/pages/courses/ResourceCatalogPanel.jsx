@@ -114,7 +114,10 @@ function DeactivateResourceModal({ item, onClose, mutation }) {
 
 /** Danh sách và thao tác quản lý dùng chung cho bộ môn và phòng tập. */
 export function ResourceCatalogPanel({ catalog }) {
-  const [filters, setFilters] = useState({ page: TABLE.DEFAULT_PAGE, pageSize: TABLE.DEFAULT_PAGE_SIZE });
+  const [filters, setFilters] = useState({
+    page: TABLE.DEFAULT_PAGE,
+    pageSize: TABLE.DEFAULT_PAGE_SIZE,
+  });
   const [editing, setEditing] = useState(null);
   const [retiring, setRetiring] = useState(null);
   const [maintenanceRoom, setMaintenanceRoom] = useState(null);
@@ -128,17 +131,62 @@ export function ResourceCatalogPanel({ catalog }) {
     onSave: () => setEditing(null),
     onDeactivate: () => setRetiring(null),
   });
-  const onEdit = (item) => { save.reset(); setEditing(item); };
-  const onDeactivate = (item) => item.isActive ? (deactivate.reset(), setRetiring(item)) : activate.mutate(item.id);
+  const onEdit = (item) => {
+    save.reset();
+    setEditing(item);
+  };
+  const onDeactivate = (item) =>
+    item.isActive ? (deactivate.reset(), setRetiring(item)) : activate.mutate(item.id);
 
   return (
     <Flex vertical gap="small">
-      <CatalogFilters catalog={catalog} filters={filters} onFilter={(v) => setFilters((c) => ({ ...c, ...v, page: TABLE.DEFAULT_PAGE }))} onCreate={() => onEdit({})} />
-      {query.isError && <Alert title={query.error.message} type="error" showIcon action={<Button icon={<ReloadOutlined aria-hidden />} onClick={() => query.refetch()}>Thử lại</Button>} />}
-      <ResourceCatalogCards catalog={catalog} data={query.data} loading={query.isFetching} filters={filters} onPage={(page, pageSize) => setFilters((c) => ({ ...c, page, pageSize }))} onEdit={onEdit} onDeactivate={onDeactivate} onMaintenance={setMaintenanceRoom} />
-      {editing && <ResourceCatalogForm item={editing} singular={singular} isRoom={resource === CATALOG_RESOURCES.ROOMS} mutation={save} onClose={() => setEditing(null)} />}
-      {retiring && <DeactivateResourceModal item={retiring} mutation={deactivate} onClose={() => setRetiring(null)} />}
-      {maintenanceRoom && <RoomMaintenanceModal room={maintenanceRoom} onClose={() => setMaintenanceRoom(null)} />}
+      <CatalogFilters
+        catalog={catalog}
+        filters={filters}
+        onFilter={(v) => setFilters((c) => ({ ...c, ...v, page: TABLE.DEFAULT_PAGE }))}
+        onCreate={() => onEdit({})}
+      />
+      {query.isError && (
+        <Alert
+          title={query.error.message}
+          type="error"
+          showIcon
+          action={
+            <Button icon={<ReloadOutlined aria-hidden />} onClick={() => query.refetch()}>
+              Thử lại
+            </Button>
+          }
+        />
+      )}
+      <ResourceCatalogCards
+        catalog={catalog}
+        data={query.data}
+        loading={query.isFetching}
+        filters={filters}
+        onPage={(page, pageSize) => setFilters((c) => ({ ...c, page, pageSize }))}
+        onEdit={onEdit}
+        onDeactivate={onDeactivate}
+        onMaintenance={setMaintenanceRoom}
+      />
+      {editing && (
+        <ResourceCatalogForm
+          item={editing}
+          singular={singular}
+          isRoom={resource === CATALOG_RESOURCES.ROOMS}
+          mutation={save}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {retiring && (
+        <DeactivateResourceModal
+          item={retiring}
+          mutation={deactivate}
+          onClose={() => setRetiring(null)}
+        />
+      )}
+      {maintenanceRoom && (
+        <RoomMaintenanceModal room={maintenanceRoom} onClose={() => setMaintenanceRoom(null)} />
+      )}
     </Flex>
   );
 }
