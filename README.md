@@ -35,15 +35,3 @@ npm run test:e2e
 ```
 
 Các lệnh kiểm thử ứng dụng có yêu cầu môi trường riêng, nhất là MySQL và browser Playwright. Kết quả kiểm tra tài liệu không thay thế kết quả chạy các lệnh này.
-
-## Dựng lại tài liệu
-
-Cài các thư viện trong `scripts/reporting/requirements.txt` vào môi trường Python riêng, LibreOffice có Writer/Impress, Java và Graphviz. Dùng PlantUML JAR chính thức để dựng UML/ERD từ nguồn `.puml`; chữ trong sơ đồ là tiếng Anh. Chạy:
-
-```bash
-PLANTUML_JAR=/path/to/plantuml.jar python3 scripts/reporting/build.py
-```
-
-Nếu LibreOffice nằm ngoài đường dẫn mặc định, đặt `SWP_LIBREOFFICE` tới executable tương ứng. Bộ sinh chỉ đọc nguồn/Git và ghi vào `docs`; không truy cập DB hoặc đọc `.env`. Thông tin phân công nguồn được ghim tại commit trong `new_plan.py`, còn timeline đọc lịch sử Git hiện tại.
-
-Dữ liệu gói tự tập cũ được giữ trong DB để bảo toàn tham chiếu; hệ thống không còn luồng bán/gia hạn/bảo lưu gói. Tài liệu bán hàng dùng khóa học. AI/kế hoạch tập luyện bằng AI không thuộc phạm vi hiện hành.
