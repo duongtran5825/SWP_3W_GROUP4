@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert, Button, Space, Table, Tag } from 'antd';
-import { RESULT_LABELS } from '@/constants/courses';
+import { Alert, Button, Space, Table } from 'antd';
+import { CourseResultTag } from '@/pages/course-history/CourseResultTag';
 import { SummaryItemModal } from './SummaryItemModal';
 
 /** Các cột chuyên cần chỉ đọc từ API; không tự tính lại hoặc suy đoán dữ liệu chưa điểm danh. */
@@ -15,11 +15,15 @@ export function SummaryStudents({ summary, canEdit }) {
       ['Chưa điểm danh', 'missing'],
     ].map(([title, field]) => ({ title, dataIndex: ['attendance', field] })),
     { title: 'Chuyên cần', dataIndex: ['attendance', 'percent'], render: (value) => `${value}%` },
-    { title: 'Gợi ý', dataIndex: 'suggestedResult', render: (v) => RESULT_LABELS[v] },
+    {
+      title: 'Gợi ý',
+      dataIndex: 'suggestedResult',
+      render: (value) => <CourseResultTag value={value} />,
+    },
     {
       title: 'Kết quả',
       dataIndex: 'result',
-      render: (v) => <Tag>{RESULT_LABELS[v] ?? 'Chưa nhập'}</Tag>,
+      render: (value) => <CourseResultTag value={value} />,
     },
     { title: 'Tiến bộ', dataIndex: 'progress', render: (v) => (v ? `${v}/5` : 'Chưa nhập') },
     { title: 'Nhận xét', dataIndex: 'comment' },

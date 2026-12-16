@@ -21,6 +21,7 @@ import { MemberBookingDrawer } from './MemberBookingDrawer';
 import { MemberForm } from './MemberForm';
 import { useMemberEditor } from './useMemberEditor';
 import './members.css';
+import './memberExperience.css';
 
 const OPTIONS = [
   { value: 'REGISTERED', label: 'Đã đăng ký khóa học' },
@@ -109,7 +110,7 @@ function MembersDirectoryCard({ query, params, columns, onFilter, onPage, onSele
           columns={columns}
           dataSource={query.data?.data ?? []}
           loading={query.isFetching}
-          scroll={{ x: 900 }}
+          scroll={{ x: 1050 }}
           className="scms-data-table scms-member-table"
           locale={{ emptyText: 'Không có hội viên phù hợp' }}
           pagination={{
@@ -153,7 +154,7 @@ export default function MemberListPage() {
   );
 
   return (
-    <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+    <div className="scms-member-list-page">
       <PageHeader
         title="Quản lý hội viên"
         subtitle="Hệ thống lưu trữ hồ sơ và quản lý trạng thái tập luyện của khách hàng."

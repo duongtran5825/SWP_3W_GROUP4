@@ -3,6 +3,20 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+  border-color: var(--scms-border);
+  border-radius: 18px;
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.scms-resource-catalog__card.ant-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--scms-blue-border);
+  box-shadow: 0 18px 38px -28px var(--scms-blue-border);
 }
 
 .scms-catalog-cover {
@@ -17,6 +31,11 @@
   height: auto;
   max-height: 218px;
   object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.scms-resource-catalog__card:hover .scms-catalog-cover img {
+  transform: scale(1.025);
 }
 
 .scms-catalog-cover .ant-tag {
@@ -47,14 +66,14 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 18px;
+  padding: 20px;
   overflow-wrap: anywhere;
 }
 
 .scms-resource-catalog__card h3 {
   margin: 0 0 8px;
   color: var(--scms-text);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 750;
   letter-spacing: -0.025em;
 }
@@ -86,12 +105,14 @@
 .scms-catalog-actions:not(:empty) {
   border-top: 1px solid var(--scms-border-soft);
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 16px;
 }
 
 .scms-catalog-actions .ant-btn {
   box-shadow: none;
   padding-inline: 10px;
+  border-radius: 10px;
+  font-weight: 600;
 }
 
 .scms-catalog-actions .ant-btn:not(.ant-btn-dangerous) {

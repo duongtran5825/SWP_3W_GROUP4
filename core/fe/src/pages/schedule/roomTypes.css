@@ -6,11 +6,12 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 16px;
+  gap: 14px;
+  padding: 18px;
   background: var(--scms-surface);
   border: 1px solid var(--scms-border);
-  border-radius: 16px;
+  border-radius: 18px;
+  box-shadow: var(--scms-panel-shadow);
 }
 .scms-type-toolbar .ant-input-affix-wrapper {
   flex: 1;
@@ -25,8 +26,9 @@
   margin-inline-start: auto;
 }
 .scms-type-count {
-  margin: 18px 0 14px;
-  font-size: 14px;
+  margin: 20px 2px 14px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--scms-muted);
 }
 .scms-type-list .scms-resource-catalog__grid {
@@ -52,7 +54,8 @@
 }
 .scms-type-title h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
 }
 .scms-type-title span:last-child {
   color: var(--scms-blue);
@@ -69,18 +72,19 @@
 .scms-type-subjects strong {
   display: block;
   margin-bottom: 8px;
-  font-weight: 500;
+  color: var(--scms-text);
+  font-weight: 600;
 }
 .scms-type-subjects .ant-tag {
   white-space: normal;
   margin: 0;
   padding: 3px 10px;
-  border: none;
+  border: 1px solid var(--scms-blue-border);
   border-radius: 8px;
   font-size: 13px;
 }
 .scms-type-footer {
-  border-top: 1px solid var(--scms-border-soft);
+  border-top: 1px solid var(--scms-border-soft, var(--scms-border));
   margin-top: auto;
   padding-top: 14px;
 }

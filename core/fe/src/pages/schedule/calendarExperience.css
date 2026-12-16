@@ -3,7 +3,7 @@
   min-width: 0;
   background: var(--scms-surface);
   border: 1px solid var(--scms-border);
-  border-radius: var(--scms-card-radius);
+  border-radius: 18px;
   box-shadow: var(--scms-panel-shadow);
   overflow: clip;
 }
@@ -21,7 +21,8 @@
 .scms-calendar-toolbar {
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 24px;
+  padding: 22px 24px;
+  background: linear-gradient(135deg, var(--scms-surface), var(--scms-surface-soft));
 }
 
 .scms-calendar-heading {
@@ -38,6 +39,7 @@
   background: var(--scms-soft-blue);
   color: var(--scms-blue);
   font-size: 22px;
+  box-shadow: inset 0 0 0 1px var(--scms-blue-border);
 }
 
 .scms-calendar-heading h3 {
@@ -96,6 +98,8 @@
   padding: 4px;
   background: var(--scms-canvas);
   color: var(--scms-muted);
+  border: 1px solid var(--scms-border);
+  border-radius: 11px;
 }
 
 .scms-calendar-options .ant-segmented-item-label {
@@ -112,6 +116,13 @@
 
 .scms-calendar-filters {
   padding: 0 24px 16px;
+}
+
+.scms-calendar-filters > .ant-flex {
+  padding: 14px;
+  border: 1px solid var(--scms-border-soft, var(--scms-border));
+  border-radius: 12px;
+  background: var(--scms-surface-soft);
 }
 
 .scms-schedule-calendar-view .scms-calendar-source {

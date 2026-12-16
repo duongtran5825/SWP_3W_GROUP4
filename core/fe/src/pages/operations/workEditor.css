@@ -1,0 +1,97 @@
+.scms-work-editor-modal .ant-modal-content {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--scms-border);
+  border-radius: 18px;
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-work-editor-modal .ant-modal-header {
+  margin: 0;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border));
+  background: var(--scms-surface);
+}
+
+.scms-work-editor-modal .ant-modal-title {
+  color: var(--scms-text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.scms-work-editor-modal .ant-modal-close {
+  top: 18px;
+  inset-inline-end: 18px;
+  color: var(--scms-muted);
+}
+
+.scms-work-editor-modal .ant-modal-close:hover {
+  color: var(--scms-text);
+  background: var(--scms-hover);
+}
+
+.scms-work-editor-modal .ant-modal-body {
+  background: var(--scms-surface);
+}
+
+.scms-work-editor-modal .ant-modal-footer {
+  margin: 0;
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--scms-border-soft, var(--scms-border));
+  background: var(--scms-surface);
+}
+
+.scms-work-editor-form .ant-form-item {
+  margin-bottom: 18px;
+}
+
+.scms-work-editor-form .ant-form-item-label > label {
+  color: var(--scms-text);
+  font-weight: 600;
+}
+
+.scms-work-editor-form .ant-form-item-extra,
+.scms-work-editor-form .ant-input-textarea-show-count::after {
+  color: var(--scms-muted);
+}
+
+.scms-work-editor-form .ant-input,
+.scms-work-editor-form .ant-input-affix-wrapper,
+.scms-work-editor-form .ant-select-selector,
+.scms-work-editor-form .ant-picker {
+  border-radius: 10px;
+}
+
+.scms-work-editor-form .ant-input-textarea textarea {
+  line-height: 1.65;
+}
+
+.scms-work-editor-form .scms-exercise-builder-trigger {
+  margin-bottom: 18px;
+  border-style: dashed;
+  border-color: var(--scms-blue-border);
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+}
+
+.scms-work-editor-form .scms-exercise-builder-trigger:hover {
+  border-color: var(--scms-blue);
+  color: var(--scms-blue);
+  background: var(--scms-hover);
+}
+
+@media (max-width: 575px) {
+  .scms-work-editor-modal .ant-modal-header {
+    padding: 18px 18px 14px;
+  }
+
+  .scms-work-editor-modal .ant-modal-footer {
+    padding: 12px 18px 16px;
+  }
+
+  .scms-work-editor-form .ant-form-item {
+    margin-bottom: 14px;
+  }
+}

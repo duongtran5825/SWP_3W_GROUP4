@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Card, Statistic } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
-import { BellOutlined, CalendarOutlined, ReadOutlined, AppstoreOutlined } from '@ant-design/icons';
+import {
+  AppstoreOutlined, AuditOutlined, BellOutlined, CalendarOutlined, ReadOutlined, TeamOutlined, WalletOutlined,
+} from '@ant-design/icons';
 import { ManagementTiles } from '@/components/common/ManagementTiles';
 import { INVOICE_CHANNEL, INVOICE_STATUS, QUERY_KEYS } from '@/constants';
 import { SCHEDULE_UI } from '@/constants/schedule';
@@ -18,18 +20,18 @@ import { getMissingApiEndpoint, shouldRetryApiQuery } from '@/utils/apiAvailabil
 import { formatCurrency } from '@/utils/format';
 import { vietnamInput } from '@/utils/schedule';
 
-function KpiCard({ title, query, value, currency }) {
+function KpiCard({ title, query, value, currency, Icon, tone }) {
   if (query.isError && getMissingApiEndpoint(query.error)) return null;
   return (
-    <Card size="small" loading={query.isPending}>
+    <Card size="small" className="scms-dashboard-kpi" data-tone={tone} loading={query.isPending}>
       {query.isError ? (
         <Alert type="error" title={query.error.message} />
       ) : (
-        <Statistic
-          title={title}
-          value={value(query.data)}
-          formatter={currency ? (v) => formatCurrency(v) : undefined}
-        />
+        <div className="scms-dashboard-kpi__content">
+          <Statistic title={title} value={value(query.data)}
+            formatter={currency ? (v) => formatCurrency(v) : undefined} />
+          <span className="scms-dashboard-kpi__icon"><Icon aria-hidden /></span>
+        </div>
       )}
     </Card>
   );
@@ -37,10 +39,8 @@ function KpiCard({ title, query, value, currency }) {
 
 const useDashboardKpiQueries = (can, userId) => {
   const today = vietnamInput(new Date());
-  const filters = {
-    from: today.startOf('month').format(SCHEDULE_UI.DATE_PATTERN),
-    to: today.format(SCHEDULE_UI.DATE_PATTERN),
-  };
+  const datePattern = SCHEDULE_UI.DATE_PATTERN;
+  const filters = { from: today.startOf('month').format(datePattern), to: today.format(datePattern) };
   const personal = can(P.SCHEDULE_VIEW_OWN) && !can(P.CLASS_READ_ALL);
   const teachingOnly = can(P.SCHEDULE_VIEW_TEACHING) && !can(P.CLASS_READ_ALL);
 
@@ -137,6 +137,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'teaching-classes',
       visible: state.teachingOnly,
       title: 'Lớp đang phụ trách',
+      Icon: AppstoreOutlined, tone: 'blue',
       query: state.managedClasses,
       value: (r) => r?.meta?.total ?? 0,
     },
@@ -144,6 +145,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'all-classes',
       visible: can(P.CLASS_READ_ALL),
       title: 'Tổng số lớp quản lý',
+      Icon: AppstoreOutlined, tone: 'blue',
       query: state.managedClasses,
       value: (r) => r?.meta?.total ?? 0,
     },
@@ -151,6 +153,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'counter-invoices',
       visible: can(P.INVOICE_READ_ALL),
       title: 'Hóa đơn chờ thu tại quầy',
+      Icon: WalletOutlined, tone: 'orange',
       query: state.invoices,
       value: (r) => r?.meta?.total ?? 0,
     },
@@ -158,6 +161,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'active-members',
       visible: can(P.MEMBER_READ),
       title: 'Hội viên hoạt động',
+      Icon: TeamOutlined, tone: 'green',
       query: state.members,
       value: (r) => r?.data?.active ?? 0,
     },
@@ -165,6 +169,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'enrolled-members',
       visible: can(P.MEMBER_READ),
       title: 'Hội viên đã đăng ký khóa',
+      Icon: ReadOutlined, tone: 'purple',
       query: state.members,
       value: (r) => r?.data?.enrolled ?? 0,
     },
@@ -172,6 +177,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'monthly-net',
       visible: can(P.REPORT_VIEW),
       title: 'Thực thu tháng này',
+      Icon: WalletOutlined, tone: 'green',
       query: state.report,
       value: (r) => r?.data?.net ?? 0,
       currency: true,
@@ -180,6 +186,7 @@ export function DashboardWidgets({ overview, userId }) {
       key: 'open-reconciliations',
       visible: can(P.PAYMENT_RECONCILE),
       title: 'Phiếu đối soát đang mở',
+      Icon: AuditOutlined, tone: 'blue',
       query: state.cases,
       value: (r) => r?.data?.open ?? 0,
     },

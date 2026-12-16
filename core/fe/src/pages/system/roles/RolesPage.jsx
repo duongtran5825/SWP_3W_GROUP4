@@ -10,6 +10,7 @@ import { usePermission } from '@/hooks/usePermission';
 import * as roleService from '@/services/role.service';
 import { RoleFormModal } from './RoleFormModal';
 import { getRoleColumns } from './RoleTableColumns';
+import './rolesPage.css';
 
 /** Trang quan ly vai tro & phan quyen (RBAC dynamic). Mau chuan cho trang CRUD. */
 export default function RolesPage() {
@@ -53,7 +54,7 @@ export default function RolesPage() {
   );
 
   return (
-    <>
+    <div className="scms-roles-page">
       <PageHeader
         title="Vai trò & phân quyền"
         subtitle="Tạo vai trò và gán quyền; thay đổi có hiệu lực ngay, không cần đăng nhập lại"
@@ -69,15 +70,15 @@ export default function RolesPage() {
           </PermissionGate>
         }
       />
-      <Card className="scms-data-card">
+      <Card className="scms-data-card scms-role-list-card">
         <Table
-          className="scms-data-table"
+          className="scms-data-table scms-role-table"
           rowKey="id"
           columns={columns}
           dataSource={rolesQuery.data?.data ?? []}
           loading={rolesQuery.isPending}
           pagination={false}
-          scroll={{ x: true }}
+          scroll={{ x: 1345 }}
         />
       </Card>
       <RoleFormModal
@@ -85,6 +86,6 @@ export default function RolesPage() {
         role={modal.role}
         onClose={() => setModal({ open: false, role: null })}
       />
-    </>
+    </div>
   );
 }

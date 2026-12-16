@@ -67,6 +67,7 @@ export function ClassDetailsDrawer({ selected, management, onClose }) {
   return (
     <Drawer
       open
+      className="scms-class-details-drawer"
       title={current?.name ?? selected.name}
       size="min(960px, 100vw)"
       onClose={onClose}

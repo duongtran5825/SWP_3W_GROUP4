@@ -2,11 +2,16 @@ import { DatePicker, Form, Input, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
 import { ExerciseBuilder } from './ExerciseBuilder';
 import { kinds, useSave } from './operations';
+import './workEditor.css';
 
 const required = [{ required: true }];
 const MODAL_WIDTH = 680;
 const MODAL_STYLES = {
-  body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto', paddingRight: 8 },
+  body: {
+    maxHeight: 'calc(100vh - 200px)',
+    overflowY: 'auto',
+    padding: '8px 24px 20px',
+  },
 };
 
 function Audience({ classes }) {
@@ -57,6 +62,7 @@ export function WorkEditor({ classes, item, close }) {
   }
   return (
     <Modal
+      className="scms-work-editor-modal"
       open
       centered
       width={MODAL_WIDTH}
@@ -69,6 +75,7 @@ export function WorkEditor({ classes, item, close }) {
       onOk={form.submit}
     >
       <Form
+        className="scms-work-editor-form"
         form={form}
         layout="vertical"
         onFinish={submit}

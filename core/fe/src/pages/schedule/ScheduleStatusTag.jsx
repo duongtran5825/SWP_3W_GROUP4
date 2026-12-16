@@ -9,7 +9,7 @@ const STATUS_META = Object.freeze({
   ...ATTENDANCE_STATUS_META,
   [ATTENDANCE_STATUS.EXCUSED]: { ...ATTENDANCE_STATUS_META.EXCUSED, color: 'gold' },
   [SESSION_STATUS.SCHEDULED]: { label: 'Theo lịch', color: 'blue' },
-  [SESSION_STATUS.COMPLETED]: { label: 'Đã hoàn thành', color: 'default' },
+  [SESSION_STATUS.COMPLETED]: { label: 'Đã hoàn thành', color: 'green' },
 });
 
 /** Thống nhất nhãn buổi học, đăng ký và điểm danh giữa thẻ lịch và chi tiết buổi. */

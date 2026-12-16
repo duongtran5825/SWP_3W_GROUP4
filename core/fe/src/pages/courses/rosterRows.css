@@ -13,7 +13,7 @@
   font-size: 13px;
   font-weight: 600;
   background: var(--scms-surface-soft);
-  border-top: 1px solid var(--scms-border-soft);
+  border-top: 0;
 }
 .scms-roster-head span:last-child {
   text-align: right;
@@ -29,6 +29,7 @@
   color: var(--scms-blue);
   background: var(--scms-soft-blue);
   font-weight: 650;
+  border: 1px solid var(--scms-blue-border);
 }
 .scms-roster-member .ant-btn-link {
   padding: 0;
@@ -37,6 +38,9 @@
   text-align: left;
   white-space: normal;
   font-weight: 650;
+}
+.scms-roster-member .ant-btn-link:hover {
+  color: var(--scms-blue);
 }
 .scms-roster-member div > span,
 .scms-roster-row small {
@@ -48,7 +52,7 @@
   display: none;
 }
 .scms-roster .ant-pagination {
-  padding: 16px;
+  padding: 18px;
   justify-content: center;
   flex-wrap: wrap;
   border-top: 1px solid var(--scms-border-soft);

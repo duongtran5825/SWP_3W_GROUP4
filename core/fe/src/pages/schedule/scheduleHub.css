@@ -13,7 +13,8 @@
   padding: 4px;
   background: var(--scms-surface);
   border: 1px solid var(--scms-border);
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: var(--scms-panel-shadow);
 }
 
 .scms-schedule-hub__nav .ant-segmented {

@@ -43,7 +43,11 @@ function useMemberOptions(search, open) {
 }
 
 /** Tìm và chọn hội viên ngay trong danh sách gợi ý của màn đăng ký hộ. */
-export function BookingMemberPicker({ memberId, onSelect }) {
+export function BookingMemberPicker({
+  memberId,
+  onSelect,
+  description = 'Gõ tên, email hoặc số điện thoại để tìm hội viên cần đăng ký hoặc hủy lớp.',
+}) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const { options, loadMore, loading, error } = useMemberOptions(search, open);
@@ -55,9 +59,7 @@ export function BookingMemberPicker({ memberId, onSelect }) {
   return (
     <Card title="Chọn hội viên để hỗ trợ">
       <Flex vertical gap="middle">
-        <Typography.Text type="secondary">
-          Gõ tên, email hoặc số điện thoại để tìm hội viên cần đăng ký hoặc hủy lớp.
-        </Typography.Text>
+        <Typography.Text type="secondary">{description}</Typography.Text>
         <Select
           aria-label="Chọn hội viên"
           placeholder="Tìm theo tên, email hoặc số điện thoại"

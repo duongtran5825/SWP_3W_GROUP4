@@ -12,6 +12,7 @@ import { AUDIT_ACTIONS, CENTER_MANAGER_ROLE_CODE, ENTITIES } from '../../src/con
 import { logger } from '../../src/config/logger.js';
 import { seedMockData } from './mock/index.js';
 import { SEED_ROLES } from './roles.seed.js';
+import { seedTrainingWorks } from './training-works.seed.js';
 
 /** Dong bo registry permission vao DB (them moi + cap nhat label). */
 async function seedPermissions() {
@@ -185,7 +186,10 @@ export async function seedBase({ mock = env.SEED_MOCK_DATA } = {}) {
   await seedRoles(permissions);
   await seedAdminUser();
   await seedSettings();
-  if (mock) await seedMockData();
+  if (mock) {
+    await seedMockData();
+    await seedTrainingWorks();
+  }
 }
 
 // Chỉ tự chạy khi gọi trực tiếp (npm run db:seed), không chạy khi được import.

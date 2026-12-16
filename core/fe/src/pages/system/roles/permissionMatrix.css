@@ -1,0 +1,219 @@
+.scms-permission-matrix-wrapper {
+  gap: 12px;
+}
+
+.scms-permission-toolbar {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--scms-border);
+  border-radius: 14px;
+  background: var(--scms-surface-soft);
+}
+
+.scms-permission-search {
+  flex: 0 1 320px;
+  max-width: 100%;
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--scms-surface);
+}
+
+.scms-permission-toolbar__actions {
+  min-width: 0;
+}
+
+.scms-permission-selection-count {
+  padding: 6px 10px;
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 999px;
+  background: var(--scms-surface);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.scms-permission-selection-count strong {
+  color: var(--scms-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.scms-permission-toolbar__actions .ant-btn-link {
+  font-weight: 600;
+}
+
+.scms-permission-collapse .ant-collapse-item {
+  margin-bottom: 10px;
+  border-radius: 12px !important;
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-permission-collapse .ant-collapse-header {
+  min-height: 48px;
+  padding: 11px 14px !important;
+  transition: background-color 0.18s ease;
+}
+
+.scms-permission-collapse .ant-collapse-header:hover {
+  background: var(--scms-hover) !important;
+}
+
+.scms-permission-category-header {
+  width: 100%;
+  padding-right: 4px;
+}
+
+.scms-permission-category-name {
+  color: var(--scms-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.scms-permission-category-count {
+  padding: 3px 9px;
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 999px;
+  background: var(--scms-surface);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scms-permission-table {
+  border-color: var(--scms-border) !important;
+  border-radius: 0 0 12px 12px;
+}
+
+.scms-permission-table .ant-table {
+  background: var(--scms-surface);
+}
+
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-thead > tr > th {
+  padding: 12px 14px !important;
+  color: var(--scms-text);
+  background: var(--scms-surface-soft) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  border-right: 1px solid var(--scms-border) !important;
+  border-bottom: 1px solid var(--scms-border) !important;
+}
+
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-tbody > tr > td {
+  padding: 12px 13px !important;
+  vertical-align: top;
+  border-right: 1px solid var(--scms-border) !important;
+  border-bottom: 1px solid var(--scms-border-soft) !important;
+  transition: background-color 0.16s ease;
+}
+
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-tbody > tr > td:first-child {
+  vertical-align: middle;
+  background: var(--scms-surface-soft);
+}
+
+.scms-permission-matrix-wrapper
+  .scms-permission-table
+  .ant-table-thead
+  > tr
+  > th:last-child,
+.scms-permission-matrix-wrapper
+  .scms-permission-table
+  .ant-table-tbody
+  > tr
+  > td:last-child {
+  border-right: 0 !important;
+}
+
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0 !important;
+}
+
+.scms-permission-matrix-wrapper .scms-permission-table .ant-table-tbody > tr:hover > td {
+  background: var(--scms-hover) !important;
+}
+
+.scms-permission-matrix-wrapper
+  .scms-permission-table
+  .ant-table-tbody
+  > tr:hover
+  > td:first-child {
+  background: var(--scms-hover) !important;
+}
+
+.scms-permission-module {
+  width: 100%;
+  min-width: 0;
+}
+
+.scms-permission-module__meta {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.scms-permission-module__name {
+  min-width: 0;
+  color: var(--scms-text);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.scms-permission-module__count {
+  color: var(--scms-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scms-permission-cell {
+  min-width: 0;
+}
+
+.scms-permission-table .ant-checkbox-wrapper {
+  padding: 4px 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transition: background-color 0.16s ease;
+}
+
+.scms-permission-table .ant-checkbox-wrapper:hover {
+  background: var(--scms-surface-soft);
+}
+
+.scms-permission-table .ant-checkbox {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.scms-permission-table .ant-checkbox + span {
+  min-width: 0;
+  padding-inline-end: 0;
+}
+
+@media (max-width: 760px) {
+  .scms-permission-toolbar {
+    align-items: stretch;
+  }
+
+  .scms-permission-search {
+    flex-basis: 100%;
+  }
+
+  .scms-permission-toolbar__actions {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scms-permission-collapse .ant-collapse-header,
+  .scms-permission-matrix-wrapper .scms-permission-table .ant-table-tbody > tr > td,
+  .scms-permission-table .ant-checkbox-wrapper {
+    transition: none;
+  }
+}

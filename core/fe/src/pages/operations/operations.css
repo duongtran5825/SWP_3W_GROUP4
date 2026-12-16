@@ -1,30 +1,178 @@
 .scms-op-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 20px;
 }
+
 .scms-op-grid .ant-card {
   border: 1px solid var(--scms-border);
   border-radius: 16px;
+  background: var(--scms-surface);
   box-shadow: var(--scms-panel-shadow);
   overflow-wrap: anywhere;
 }
+
+.scms-work-card.ant-card {
+  border: 1px solid var(--scms-border) !important;
+  border-radius: 16px !important;
+  background: var(--scms-surface) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.scms-work-card.ant-card:hover {
+  border-color: var(--scms-blue-border) !important;
+  box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.1) !important;
+  transform: translateY(-2px);
+}
+
+.scms-work-card .ant-card-body {
+  padding: 20px !important;
+  height: 100%;
+}
+
+.scms-work-title {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: var(--scms-text) !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+}
+
+.scms-work-kind-option--plan,
+.scms-work-kind--plan.ant-tag {
+  color: var(--scms-success);
+}
+.scms-work-kind--plan.ant-tag {
+  background: var(--scms-success-soft);
+  border-color: var(--scms-success);
+}
+.scms-work-kind-option--homework,
+.scms-work-kind--homework.ant-tag {
+  color: var(--scms-blue);
+}
+.scms-work-kind--homework.ant-tag {
+  background: var(--scms-soft-blue);
+  border-color: var(--scms-blue-border);
+}
+.scms-work-kind-option--notice,
+.scms-work-kind--notice.ant-tag {
+  color: var(--scms-warning);
+}
+.scms-work-kind--notice.ant-tag {
+  background: var(--scms-warning-soft);
+  border-color: var(--scms-warning);
+}
+
+.scms-work-instructions {
+  background-color: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft, var(--scms-border));
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--scms-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.scms-work-progress-block {
+  padding-top: 10px;
+  border-top: 1px solid var(--scms-border-soft, var(--scms-border));
+}
+
+.scms-work-details {
+  border: 1px solid var(--scms-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--scms-surface-soft);
+}
+
+.scms-work-recipients-list {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--scms-border);
+}
+
+/* Progress History Table Styling */
+.scms-progress-history-card.ant-card {
+  border: 1px solid var(--scms-border) !important;
+  border-radius: 16px !important;
+  background: var(--scms-surface) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.scms-progress-table {
+  border: 1px solid var(--scms-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--scms-surface);
+}
+
+.scms-progress-table .ant-table-thead > tr > th {
+  background-color: var(--scms-surface-soft) !important;
+  font-weight: 600;
+  color: var(--scms-muted);
+  font-size: 13px;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--scms-border) !important;
+  border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+}
+
+.scms-progress-table .ant-table-thead > tr > th:last-child {
+  border-right: none !important;
+}
+
+.scms-progress-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+  background-color: var(--scms-surface);
+  color: var(--scms-text);
+  padding: 10px 14px !important;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+  border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+}
+
+.scms-progress-table .ant-table-tbody > tr > td .ant-typography-secondary {
+  color: var(--scms-muted) !important;
+}
+
+.scms-progress-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  padding: 0 !important;
+  height: 0 !important;
+  border: 0 !important;
+  line-height: 0 !important;
+}
+
+.scms-progress-table .ant-table-tbody > tr > td:last-child {
+  border-right: none !important;
+}
+
+.scms-progress-table .ant-table-tbody > tr:hover > td {
+  background-color: var(--scms-surface-soft) !important;
+}
+
+.scms-progress-note-bubble {
+  background-color: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft, var(--scms-border));
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--scms-text);
+  word-break: break-word;
+}
+
 .scms-op-grid h3,
 .scms-op-grid p {
   margin: 0;
   white-space: pre-wrap;
 }
+
 .scms-op-grid summary {
   cursor: pointer;
   color: var(--scms-blue);
 }
-.scms-op-grid h3 {
-  font-size: 20px;
-  line-height: 1.4;
-}
-.scms-op-grid .ant-btn {
-  margin-top: 8px;
-}
+
 .scms-op-grid .scms-plan-price {
   font-size: 24px;
   color: var(--scms-blue);

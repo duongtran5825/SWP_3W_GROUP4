@@ -26,3 +26,38 @@
   outline: 2px solid var(--scms-focus-ring);
   outline-offset: 3px;
 }
+
+.scms-class-details-drawer .ant-drawer-content {
+  background: var(--scms-canvas);
+}
+
+.scms-class-details-drawer .ant-drawer-header {
+  padding: 18px 24px;
+  border-bottom-color: var(--scms-border);
+  background: var(--scms-surface);
+}
+
+.scms-class-details-drawer .ant-drawer-title {
+  color: var(--scms-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.scms-class-details-drawer .ant-drawer-body {
+  padding: 22px 24px;
+}
+
+.scms-class-details-drawer .ant-drawer-footer {
+  border-top-color: var(--scms-border);
+  background: var(--scms-surface);
+}
+
+@media (max-width: 600px) {
+  .scms-class-details-drawer .ant-drawer-header {
+    padding: 16px;
+  }
+
+  .scms-class-details-drawer .ant-drawer-body {
+    padding: 16px;
+  }
+}

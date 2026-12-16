@@ -87,7 +87,7 @@ function NotificationBody({ notification }) {
       >
         {formatMessage(notification.message)}
       </Typography.Paragraph>
-      <Typography.Text type="secondary" style={{ fontSize: 11, color: '#8c8c8c' }}>
+      <Typography.Text type="secondary" style={{ fontSize: 11, color: 'var(--scms-subtle)' }}>
         {formatDateTime(notification.createdAt)}
       </Typography.Text>
     </div>
@@ -114,7 +114,7 @@ export function NotificationItem({
         padding: '12px 14px',
         borderRadius: 8,
         marginBottom: 8,
-        border: '1px solid var(--scms-border-soft, #f0f0f0)',
+        border: '1px solid var(--scms-border-soft, var(--scms-border))',
         transition: 'all 0.2s ease',
       }}
     >

@@ -54,6 +54,63 @@
   break-inside: avoid;
 }
 
+/* Invoice Table Styling */
+.scms-invoice-table {
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.scms-invoice-table .ant-table-thead > tr > th {
+  background-color: var(--scms-surface-soft) !important;
+  font-weight: 600;
+  color: var(--scms-muted);
+  font-size: 13px;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--scms-border) !important;
+  border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+}
+
+.scms-invoice-table .ant-table-thead > tr > th:last-child {
+  border-right: none !important;
+}
+
+.scms-invoice-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+  padding: 12px 14px !important;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+  border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+}
+
+.scms-invoice-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  padding: 0 !important;
+  height: 0 !important;
+  border: 0 !important;
+  line-height: 0 !important;
+}
+
+.scms-invoice-table .ant-table-tbody > tr > td:last-child {
+  border-right: none !important;
+}
+
+.scms-invoice-table .ant-table-tbody > tr:hover > td {
+  background-color: var(--scms-hover) !important;
+}
+
+.scms-invoice-action-btn {
+  background-color: var(--scms-soft-blue) !important;
+  color: var(--scms-blue) !important;
+  border: 1px solid var(--scms-blue-border) !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.scms-invoice-action-btn:hover {
+  background-color: var(--scms-action) !important;
+  color: var(--scms-on-accent) !important;
+  border-color: var(--scms-action) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
+}
+
 @media (max-width: 767px) {
   .scms-invoice-filters {
     grid-template-columns: minmax(0, 1fr);

@@ -1,5 +1,5 @@
 import { PERMISSIONS as P } from '@scms/shared';
-import { PlusOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Card, Flex, Table, Tag, Typography } from 'antd';
 import { useState } from 'react';
@@ -113,7 +113,7 @@ function CreateCatalogItem({ config, onCreate }) {
   return (
     <Button
       type="primary"
-      icon={<PlusOutlined aria-hidden />}
+      icon={isFrames ? <ClockCircleOutlined aria-hidden /> : <PlusOutlined aria-hidden />}
       className={isFrames ? 'scms-operating-frames__create' : undefined}
       onClick={onCreate}
     >

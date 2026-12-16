@@ -8,6 +8,7 @@ import {
 } from './permissionCategorizer';
 import { PermissionMatrixTable } from './PermissionMatrixTable';
 import { CategoryHeader, PermissionMatrixToolbar } from './PermissionMatrixToolbar';
+import './permissionMatrix.css';
 
 export function PermissionMatrix({ groups, value = [], onChange, disabled = false }) {
   const [searchText, setSearchText] = useState('');

@@ -1,6 +1,7 @@
 import { Button, Descriptions, Popconfirm, Space, Tag } from 'antd';
 import { StatusTag } from '@/components/common/StatusTag';
 import { USER_STATUS_META } from '@/constants';
+import './memberDetail.css';
 
 const EmailVerificationStatus = ({ member, canVerify, onVerify, verifying }) => {
   if (!member.email) return '--';
@@ -40,7 +41,7 @@ const EmailVerificationStatus = ({ member, canVerify, onVerify, verifying }) => 
 
 /** Thông tin cơ bản của hội viên (chế độ xem), kèm trạng thái và thao tác xác minh email. */
 export const MemberInfoView = ({ member, canVerify, onVerify, verifying }) => (
-  <Descriptions column={1} bordered>
+  <Descriptions className="scms-member-info-view" column={1} bordered>
     <Descriptions.Item label="Mã hội viên">{member.id}</Descriptions.Item>
     <Descriptions.Item label="Họ và tên">{member.fullName}</Descriptions.Item>
     <Descriptions.Item label="Email">

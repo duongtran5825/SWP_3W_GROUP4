@@ -5,14 +5,13 @@ const { Text } = Typography;
 function renderCellPermissions(perms, disabled, selected, toggleOne) {
   if (!perms || perms.length === 0) return null;
   return (
-    <Flex vertical gap={6}>
+    <Flex vertical gap={6} className="scms-permission-cell">
       {perms.map((p) => (
         <Checkbox
           key={p.code}
           disabled={disabled}
           checked={selected.has(p.code)}
           onChange={(e) => toggleOne(p.code, e.target.checked)}
-          style={{ margin: 0, fontSize: 13 }}
         >
           {p.label}
         </Checkbox>
@@ -34,19 +33,21 @@ export function PermissionMatrixTable({ modules, disabled, selected, toggleModul
         const allChecked = codes.length > 0 && checkedCount === codes.length;
 
         return (
-          <Flex align="center" gap={8}>
+          <Flex align="center" gap={8} className="scms-permission-module">
             <Checkbox
               disabled={disabled}
               checked={allChecked}
               indeterminate={checkedCount > 0 && !allChecked}
               onChange={(e) => toggleModule(group, e.target.checked)}
             />
-            <Text strong style={{ fontSize: 13, color: '#1e293b' }}>
-              {group.moduleLabel}
-            </Text>
-            <Text type="secondary" style={{ fontSize: 12, marginInlineStart: 'auto' }}>
-              ({checkedCount}/{codes.length})
-            </Text>
+            <div className="scms-permission-module__meta">
+              <Text strong className="scms-permission-module__name">
+                {group.moduleLabel}
+              </Text>
+              <Text type="secondary" className="scms-permission-module__count">
+                {checkedCount}/{codes.length}
+              </Text>
+            </div>
           </Flex>
         );
       },
@@ -90,6 +91,7 @@ export function PermissionMatrixTable({ modules, disabled, selected, toggleModul
       pagination={false}
       bordered
       className="scms-permission-table"
+      tableLayout="fixed"
     />
   );
 }

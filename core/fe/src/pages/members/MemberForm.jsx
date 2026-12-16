@@ -1,6 +1,7 @@
 import { Alert, Form, Input, Modal } from 'antd';
 import { DuplicateMembers } from './DuplicateMembers';
 import { VALIDATION } from '@/constants';
+import './memberForm.css';
 
 function PasswordField() {
   return (
@@ -29,6 +30,7 @@ export function MemberForm({ member, mutation, onClose, onOpenDuplicate }) {
 
   return (
     <Modal
+      className="scms-member-form-modal"
       open
       title={editing ? 'Cập nhật hội viên' : 'Đăng ký hội viên tại quầy'}
       okText={editing ? 'Lưu thay đổi' : 'Tạo hội viên'}
@@ -41,6 +43,7 @@ export function MemberForm({ member, mutation, onClose, onOpenDuplicate }) {
     >
       <DuplicateMembers members={duplicates} onOpen={onOpenDuplicate} />
       <Form
+        className="scms-member-form"
         form={form}
         layout="vertical"
         initialValues={member}

@@ -23,6 +23,7 @@ export function MemberDetail({ id, onEdit, onClose }) {
 
   return (
     <Drawer
+      className="scms-member-detail-drawer"
       open
       title={member?.fullName || 'Chi tiết hội viên'}
       size="min(780px, 100vw)"

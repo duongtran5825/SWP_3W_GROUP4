@@ -26,7 +26,7 @@ export function ExerciseBuilder({ parent }) {
   }
   return (
     <>
-      <Button style={{ marginBottom: 16 }} onClick={() => setOpen(true)}>
+      <Button className="scms-exercise-builder-trigger" onClick={() => setOpen(true)}>
         + Thêm bài tập theo ngày
       </Button>
       {open && (

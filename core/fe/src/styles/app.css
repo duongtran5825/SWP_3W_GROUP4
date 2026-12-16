@@ -167,7 +167,7 @@ a {
   gap: 16px;
   padding: 18px clamp(18px, 3vw, 48px);
   color: var(--scms-muted);
-  background: white;
+  background: var(--scms-surface);
   border-top: 1px solid var(--scms-border);
   font-size: 13px;
 }
@@ -220,7 +220,7 @@ a {
   display: grid;
   grid-template-columns: minmax(360px, 0.9fr) minmax(460px, 1.1fr);
   min-height: 100vh;
-  background: white;
+  background: var(--scms-surface);
 }
 .scms-auth-brand {
   position: relative;
@@ -695,7 +695,7 @@ body {
 }
 .scms-page-header__eyebrow {
   margin-bottom: 9px;
-  color: #5272ad;
+  color: var(--scms-blue);
   font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.17em;
@@ -819,7 +819,7 @@ body {
 .scms-section-heading__count {
   padding: 7px 10px;
   color: var(--scms-muted);
-  background: white;
+  background: var(--scms-surface);
   border: 1px solid var(--scms-border);
   border-radius: 999px;
   font-size: 13px;
@@ -1039,7 +1039,7 @@ body {
   background: var(--scms-action);
   font-size: 30px;
   font-weight: 700;
-  box-shadow: 0 0 0 7px #edf3ff;
+  box-shadow: 0 0 0 7px var(--scms-soft-blue);
 }
 .scms-profile-card__identity h3.ant-typography {
   margin: 21px 0 9px;
@@ -1168,34 +1168,50 @@ body {
   width: 100%;
 }
 
-.scms-permission-table {
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 6px;
+.scms-permission-table,
+.scms-summaries-table {
+  border: 1px solid var(--scms-border) !important;
+  border-radius: 12px;
   overflow: hidden;
+  background: var(--scms-surface);
 }
 
-.scms-permission-table .ant-table-thead > tr > th {
-  background-color: #f8fafc !important;
+.scms-permission-table .ant-table-thead > tr > th,
+.scms-summaries-table .ant-table-thead > tr > th {
+  background-color: var(--scms-surface-soft) !important;
   font-weight: 600;
-  color: #334155;
+  color: var(--scms-muted);
   font-size: 13px;
-  padding: 8px 12px !important;
-  border-bottom: 1px solid #cbd5e1 !important;
-  border-right: 1px solid #e2e8f0 !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--scms-border) !important;
+  border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
 }
 
-.scms-permission-table .ant-table-thead > tr > th:last-child {
+.scms-permission-table .ant-table-thead > tr > th:last-child,
+.scms-summaries-table .ant-table-thead > tr > th:last-child {
   border-right: none !important;
 }
 
-.scms-permission-table .ant-table-tbody > tr > td {
-  padding: 8px 12px !important;
-  vertical-align: top;
-  border-bottom: 1px solid #e2e8f0 !important;
-  border-right: 1px solid #e2e8f0 !important;
+.scms-permission-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td,
+.scms-summaries-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+  background-color: var(--scms-surface);
+  color: var(--scms-text);
+  padding: 12px 14px !important;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
+  border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
 }
 
-.scms-permission-table .ant-table-tbody > tr > td:last-child {
+.scms-permission-table .ant-table-tbody > tr.ant-table-measure-row > td,
+.scms-summaries-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  padding: 0 !important;
+  height: 0 !important;
+  border: 0 !important;
+  line-height: 0 !important;
+}
+
+.scms-permission-table .ant-table-tbody > tr > td:last-child,
+.scms-summaries-table .ant-table-tbody > tr > td:last-child {
   border-right: none !important;
 }
 
@@ -1209,7 +1225,7 @@ body {
   gap: 6px;
   line-height: 1.4;
   margin-inline-end: 0;
-  color: #334155;
+  color: var(--scms-text);
 }
 
 .scms-permission-table .ant-checkbox {
@@ -1218,34 +1234,68 @@ body {
 
 .scms-permission-collapse .ant-collapse-item {
   border-radius: 6px !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid var(--scms-border) !important;
   margin-bottom: 8px;
   overflow: hidden;
+  background: var(--scms-surface);
 }
 
 .scms-permission-collapse .ant-collapse-content-box {
   padding: 0 !important;
+  background: var(--scms-surface);
 }
 
 .scms-permission-collapse .ant-collapse-header {
   align-items: center !important;
   padding: 10px 14px !important;
-  background-color: #f8fafc !important;
+  background-color: var(--scms-surface-soft) !important;
+  color: var(--scms-text) !important;
+}
+
+.scms-summary-action-btn {
+  background-color: var(--scms-soft-blue, #eff6ff) !important;
+  color: var(--scms-blue, #2563eb) !important;
+  border: 1px solid var(--scms-blue-border, #dbeafe) !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.scms-summary-action-btn:hover {
+  background-color: var(--scms-blue, #2563eb) !important;
+  color: var(--scms-on-accent, #ffffff) !important;
+  border-color: var(--scms-blue, #2563eb) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
+}
+
+.scms-permission-table .ant-table-tbody > tr:hover > td,
+.scms-summaries-table .ant-table-tbody > tr:hover > td {
+  background-color: var(--scms-surface-soft) !important;
+}
+
+.scms-summaries-table .ant-table-tbody > tr > td *,
+.scms-invoice-table .ant-table-tbody > tr > td *,
+.scms-permission-table .ant-table-tbody > tr > td * {
+  color: var(--scms-text) !important;
+}
+
+.scms-summaries-table .ant-table-tbody > tr > td .ant-typography-secondary,
+.scms-invoice-table .ant-table-tbody > tr > td .ant-typography-secondary,
+.scms-permission-table .ant-table-tbody > tr > td .ant-typography-secondary {
+  color: var(--scms-muted) !important;
 }
 
 .ant-alert-success {
-  background-color: #ecfdf5 !important;
-  border-color: #a7f3d0 !important;
-  color: #065f46 !important;
+  background-color: var(--scms-success-soft) !important;
+  border-color: var(--scms-success) !important;
+  color: var(--scms-success) !important;
   border-radius: 12px !important;
   box-shadow: 0 1px 3px rgba(16, 185, 129, 0.08) !important;
 }
 .ant-alert-success .ant-alert-icon {
-  color: #059669 !important;
+  color: var(--scms-success) !important;
   font-size: 16px !important;
 }
 .ant-alert-success .ant-alert-message,
 .ant-alert-success .ant-alert-description {
-  color: #065f46 !important;
+  color: var(--scms-success) !important;
   font-weight: 600 !important;
 }

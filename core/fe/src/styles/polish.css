@@ -581,11 +581,11 @@ a {
   background: transparent;
 }
 .scms-notification-panel::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: var(--scms-scrollbar);
   border-radius: 4px;
 }
 .scms-notification-panel::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  background: var(--scms-subtle);
 }
 .scms-notification-item {
   display: flex;

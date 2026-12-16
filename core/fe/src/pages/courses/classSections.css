@@ -16,16 +16,18 @@
   gap: 10px;
 }
 .scms-class-section > header {
-  padding: 16px 22px;
+  padding: 17px 22px;
   justify-content: space-between;
   flex-wrap: wrap;
   color: var(--scms-muted);
   font-size: 13px;
+  border-bottom: 1px solid var(--scms-border-soft);
 }
 .scms-class-section h3 {
   color: var(--scms-text);
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 700;
 }
 .scms-class-section h3 .anticon,
 .scms-lesson-time .anticon {
@@ -53,6 +55,15 @@
   padding: 14px 22px;
   align-items: center;
   border-top: 1px solid var(--scms-border-soft);
+  transition: background-color 0.18s ease;
+}
+.scms-class-section > ol > .scms-lesson:first-child,
+.scms-class-section > ul > .scms-roster-row:first-child {
+  border-top: 0;
+}
+.scms-lesson:hover,
+.scms-roster-row:hover {
+  background: var(--scms-surface-soft);
 }
 .scms-lesson {
   grid-template-columns: 0.7fr 1.8fr 1.5fr 1fr 1fr;
@@ -71,6 +82,7 @@
 .scms-lesson-time {
   font-weight: 600;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .scms-lesson[data-status='CANCELLED'] .scms-lesson-index {
   color: var(--scms-muted);

@@ -34,7 +34,9 @@ const historyOrder = { session: { startAt: 'desc' } };
 
 router.get('/assigned', teach, async (req, res) => {
   const authorId = req.user.id;
-  const scope = req.permissions.has(P.CLASS_READ_ALL) ? {} : teachingScope(authorId);
+  const isManager = req.permissions.has(P.CLASS_READ_ALL);
+  const scope = isManager ? {} : teachingScope(authorId);
+  const workWhere = isManager ? { gymClass: scope } : { authorId, gymClass: scope };
   const [classes, work, history] = await prisma.$transaction([
     prisma.gymClass.findMany({
       where: { ...scope, status: { in: [Enums.ClassStatus.OPEN, Enums.ClassStatus.CLOSED] } },
@@ -49,7 +51,7 @@ router.get('/assigned', teach, async (req, res) => {
       orderBy: { name: 'asc' },
     }),
     prisma.trainingWork.findMany({
-      where: { authorId, gymClass: scope },
+      where: workWhere,
       include: { ...workInclude, recipients: { include: { member: { select: person } } } },
       orderBy: { id: 'desc' },
     }),

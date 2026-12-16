@@ -7,6 +7,7 @@ import { TIME } from '../../../src/constants/index.js';
 import { enroll } from '../../../src/modules/class/class-enrollment.service.js';
 import * as classService from '../../../src/modules/class/class.service.js';
 import { SEED_MOCK_USERS } from './users.mock.js';
+import { seedMockTrainingWork } from './training-work.mock.js';
 
 const DEMO_CLASSES = [
   {
@@ -103,7 +104,6 @@ async function seedDemoClass(definition, actor) {
     update: {},
     create: { name: definition.subject, description: 'Dữ liệu mẫu Sprint 2' },
   });
-  // Góp ý GV: phòng phải thuộc loại phòng dạy được bộ môn, HLV phải có chuyên môn bộ môn.
   const roomType = await prisma.roomType.upsert({
     where: { name: MOCK_ROOM_TYPE },
     update: {},
@@ -192,5 +192,6 @@ export async function seedMockClasses() {
   for (const definition of DEMO_CLASSES) {
     await seedDemoClass(definition, actor);
   }
+  await seedMockTrainingWork();
   logger.info('Seed mock classes xong');
 }

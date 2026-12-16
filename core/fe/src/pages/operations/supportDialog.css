@@ -1,0 +1,195 @@
+.scms-support-modal .ant-modal-content {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--scms-border);
+  border-radius: 18px;
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-support-modal .ant-modal-header {
+  margin: 0;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border));
+  background: var(--scms-surface);
+}
+
+.scms-support-modal .ant-modal-title {
+  padding-right: 28px;
+  color: var(--scms-text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.scms-support-modal .ant-modal-close {
+  color: var(--scms-muted);
+}
+
+.scms-support-modal .ant-modal-close:hover {
+  color: var(--scms-text);
+  background: var(--scms-hover);
+}
+
+.scms-support-modal .ant-modal-body {
+  padding: 20px 24px 8px;
+  background: var(--scms-surface);
+}
+
+.scms-support-modal .ant-modal-footer {
+  margin: 0;
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--scms-border-soft, var(--scms-border));
+  background: var(--scms-surface);
+}
+
+.scms-support-modal .ant-modal-footer .ant-btn {
+  min-width: 76px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.scms-support-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  color: var(--scms-text);
+  background: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft, var(--scms-border));
+  border-radius: 12px;
+}
+
+.scms-support-summary strong {
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+}
+
+.scms-support-timeline {
+  margin: 0 0 20px 4px;
+}
+
+.scms-support-timeline .ant-timeline-item-content {
+  min-height: 0;
+  margin-inline-start: 26px;
+  color: var(--scms-text);
+  overflow-wrap: anywhere;
+}
+
+.scms-support-timeline .ant-timeline-item {
+  padding-bottom: 16px;
+}
+
+.scms-support-history-entry {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  color: var(--scms-text);
+  background: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft, var(--scms-border));
+  border-radius: 10px;
+}
+
+.scms-support-history-entry__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+  color: var(--scms-muted);
+  font-size: 13px;
+}
+
+.scms-support-history-entry__header strong {
+  color: var(--scms-text);
+}
+
+.scms-support-history-entry__header time {
+  margin-inline-end: auto;
+}
+
+.scms-support-history-entry__note {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  color: var(--scms-text);
+  line-height: 1.6;
+  border-top: 1px solid var(--scms-border-soft, var(--scms-border));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scms-support-form .ant-form-item {
+  margin-bottom: 18px;
+}
+
+.scms-support-form .ant-form-item-label > label {
+  color: var(--scms-text);
+  font-weight: 600;
+}
+
+.scms-support-form :is(.ant-input, .ant-select-selector) {
+  border-radius: 10px !important;
+}
+
+.scms-support-form .ant-input-textarea textarea {
+  min-height: 112px;
+  line-height: 1.65;
+}
+
+.scms-support-form .ant-input-textarea-show-count::after {
+  color: var(--scms-muted);
+}
+
+.scms-support-member-picker .ant-card {
+  margin-bottom: 20px;
+  border: 1px solid var(--scms-border);
+  border-radius: 14px;
+  background: var(--scms-surface);
+  box-shadow: none;
+}
+
+.scms-support-member-picker .ant-card-head {
+  min-height: 54px;
+  padding: 0 18px;
+  border-bottom-color: var(--scms-border-soft, var(--scms-border));
+  background: var(--scms-surface-soft);
+}
+
+.scms-support-member-picker .ant-card-head-title {
+  color: var(--scms-text);
+  font-weight: 700;
+  white-space: normal;
+}
+
+.scms-support-member-picker .ant-card-body {
+  padding: 18px;
+}
+
+.scms-support-member-picker .ant-typography-secondary {
+  color: var(--scms-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 575px) {
+  .scms-support-modal {
+    max-width: calc(100vw - 24px);
+  }
+
+  .scms-support-modal .ant-modal-header {
+    padding: 18px 18px 14px;
+  }
+
+  .scms-support-modal .ant-modal-body {
+    padding: 16px 18px 4px;
+  }
+
+  .scms-support-modal .ant-modal-footer {
+    padding: 12px 18px 16px;
+  }
+
+  .scms-support-member-picker .ant-card-body {
+    padding: 14px;
+  }
+}

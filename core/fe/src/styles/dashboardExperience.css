@@ -93,6 +93,13 @@
   border: 1px solid var(--scms-border);
   border-radius: var(--scms-card-radius, 16px);
 }
+.scms-dashboard-experience .scms-dashboard-overview-card {
+  box-shadow: var(--scms-panel-shadow);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.scms-dashboard-experience .scms-dashboard-overview-card:hover {
+  border-color: var(--scms-blue-border);
+}
 .scms-dashboard-overview-card .ant-card-body {
   display: flex;
   min-height: 184px;

@@ -1,4 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons';
+import { CalendarOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Space, Typography } from 'antd';
@@ -57,7 +57,7 @@ export function ClassList({ management = false }) {
             <PermissionGate permission={P.CLASS_CREATE}>
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<CalendarOutlined aria-hidden />}
                 onClick={() => navigate(ROUTES.MANAGE_CLASS_NEW)}
               >
                 Tạo lớp

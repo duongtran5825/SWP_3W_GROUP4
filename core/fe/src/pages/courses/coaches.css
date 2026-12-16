@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
 
 .scms-coach-filters .scms-search-input {
@@ -29,7 +29,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--scms-border);
+  border-radius: 999px;
+  background: var(--scms-surface);
+  font-size: 13px;
+  font-weight: 600;
   color: var(--scms-muted);
 }
 
@@ -38,11 +43,17 @@
   font-size: 18px;
 }
 
-/* Coach Grid */
+/* Coach Grid - Smart Responsive */
 .scms-coach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 22px;
+}
+
+@media (min-width: 1200px) {
+  .scms-coach-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Card Container */
@@ -51,61 +62,85 @@
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border);
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--scms-panel-shadow);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .scms-coach-card:hover {
-  border-color: #93c5fd;
-  box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
-  transform: translateY(-3px);
+  border-color: var(--scms-blue-border);
+  box-shadow: 0 18px 38px -28px var(--scms-blue-border);
+  transform: translateY(-2px);
 }
 
-/* Banner overlay inside card cover */
+/* Banner overlay inside card cover - Taller image area */
 .scms-coach-card .scms-coach-banner {
-  min-height: 135px;
-  max-height: 145px;
-  padding: 14px;
-  gap: 10px;
+  min-height: 168px;
+  max-height: 184px;
+  padding: 14px 18px 18px;
+  gap: 14px;
   border-radius: 0;
   justify-content: space-between;
 }
 
-.scms-coach-card .scms-coach-specialties {
-  justify-content: flex-end;
+.scms-coach-card .scms-coach-banner::before {
+  background: linear-gradient(
+    180deg,
+    rgb(8 18 34 / 18%) 0%,
+    rgb(8 18 34 / 34%) 42%,
+    rgb(8 18 34 / 88%) 100%
+  );
 }
 
+.scms-coach-card .scms-coach-specialties {
+  justify-content: flex-end;
+  max-width: 100%;
+  gap: 6px;
+}
+
+/* Smaller, tidier specialty tags */
 .scms-coach-card .scms-coach-specialties span {
-  font-size: 12px;
-  padding: 3px 10px;
-  font-weight: 600;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 20px;
-  backdrop-filter: blur(8px);
+  font-size: 11px;
+  max-width: 100%;
+  padding: 3px 9px;
+  font-weight: 500;
+  background: rgb(8 18 34 / 72%);
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
   color: #ffffff;
+  text-align: center;
+  white-space: normal;
 }
 
 .scms-coach-card .scms-coach-identity {
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
 }
 
 .scms-coach-card .scms-coach-identity .ant-avatar {
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  width: 64px !important;
+  height: 64px !important;
+  flex: 0 0 64px;
+  border: 3px solid var(--scms-on-accent);
+  box-shadow: 0 5px 16px rgb(0 0 0 / 24%);
 }
 
 .scms-coach-card .scms-coach-identity h3 {
-  font-size: 17px;
+  min-width: 0;
+  font-size: 16px;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.3;
+  line-height: 1.35;
   margin: 0;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  overflow-wrap: anywhere;
 }
 
 /* Card Body */
@@ -114,14 +149,14 @@
   flex-direction: column;
   justify-content: space-between;
   flex: 1;
-  padding: 20px;
-  gap: 16px;
+  padding: 18px;
+  gap: 18px;
 }
 
 .scms-coach-card-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 /* Pills row */
@@ -136,30 +171,30 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 20px;
   line-height: 1.3;
 }
 
 .scms-pill-gold {
-  background-color: #fef9c3;
-  color: #854d0e;
-  border: 1px solid #fef08a;
+  background-color: var(--scms-warning-soft);
+  color: var(--scms-warning);
+  border: 1px solid var(--scms-warning);
 }
 
 .scms-pill-blue {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #dbeafe;
+  background-color: var(--scms-soft-blue);
+  color: var(--scms-blue);
+  border: 1px solid var(--scms-blue-border);
 }
 
 /* Bio snippet */
 .scms-coach-card-bio {
   font-size: 14px;
-  line-height: 1.55;
-  color: #475569;
+  line-height: 1.65;
+  color: var(--scms-text);
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -171,15 +206,20 @@
 
 /* Action Button */
 .scms-coach-card-btn {
-  background-color: #eff6ff !important;
-  color: #2563eb !important;
-  border: 1px solid #dbeafe !important;
+  background-color: var(--scms-soft-blue, #eff6ff) !important;
+  color: var(--scms-blue, #2563eb) !important;
+  border: 1px solid var(--scms-blue-border, #dbeafe) !important;
   font-weight: 600 !important;
   font-size: 14px !important;
   padding: 10px 16px !important;
-  height: 42px !important;
-  border-radius: 12px !important;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  height: 44px !important;
+  border-radius: 11px !important;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -189,10 +229,16 @@
 }
 
 .scms-coach-card-btn:hover {
-  background-color: #2563eb !important;
-  color: #ffffff !important;
-  border-color: #2563eb !important;
+  background-color: var(--scms-action, #2563eb) !important;
+  color: var(--scms-on-accent, #ffffff) !important;
+  border-color: var(--scms-action, #2563eb) !important;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+  transform: translateY(-1px);
+}
+
+.scms-coach-card-btn:focus-visible {
+  outline: 3px solid var(--scms-focus-ring);
+  outline-offset: 3px;
 }
 
 @media (max-width: 680px) {

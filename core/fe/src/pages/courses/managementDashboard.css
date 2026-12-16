@@ -49,7 +49,7 @@
   --scms-action: var(--scms-warning);
 }
 [data-management='true'] .scms-class-card__capacity[data-full='true'] {
-  --scms-action: #df5353;
+  --scms-action: var(--scms-danger);
 }
 .scms-management-table {
   min-width: 0;

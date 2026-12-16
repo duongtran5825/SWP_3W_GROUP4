@@ -15,6 +15,7 @@ import {
 } from '@/utils/apiAvailability';
 import { getChangedSettingPayload, getSettingFormValues } from '@/utils/settings';
 import { SettingField } from './SettingField';
+import './settingsPage.css';
 
 const COL_SPAN = { xs: 24, lg: 12 };
 const GROUP_LABELS = Object.freeze({
@@ -28,7 +29,7 @@ const GROUP_LABELS = Object.freeze({
 function SettingsActions({ canUpdate, hasChanges, isPending, onReset }) {
   if (!canUpdate) return <Tag>Chỉ xem</Tag>;
   return (
-    <Space>
+    <Space className="scms-settings-actions">
       <Button disabled={!hasChanges} onClick={onReset}>
         Hủy thay đổi
       </Button>
@@ -43,6 +44,7 @@ function SettingsGroupsTabs({ groups }) {
   if (groups.length === 0) return <Empty description="API chưa trả về cấu hình nào." />;
   return (
     <Tabs
+      className="scms-settings-tabs"
       items={groups.map((group) => ({
         key: group.group,
         label: GROUP_LABELS[group.group] ?? group.group,
@@ -51,7 +53,7 @@ function SettingsGroupsTabs({ groups }) {
           <Row gutter={[SPACING.MD, SPACING.MD]}>
             {group.items.map((setting) => (
               <Col key={setting.key} {...COL_SPAN}>
-                <Card size="small">
+                <Card size="small" className="scms-setting-card">
                   <SettingField setting={setting} />
                 </Card>
               </Col>
@@ -136,6 +138,7 @@ export default function SettingsPage() {
 
   return (
     <Form
+      className="scms-settings-form"
       form={form}
       layout="vertical"
       onFinish={saveMutation.mutate}
@@ -147,6 +150,7 @@ export default function SettingsPage() {
       <PageHeader
         title="Cấu hình hệ thống"
         subtitle="Số ngày nhắc gia hạn, giờ hủy lớp, thời gian chờ thanh toán..."
+        eyebrow="QUẢN TRỊ · VẬN HÀNH"
         extra={
           <SettingsActions
             canUpdate={canUpdate}
@@ -164,13 +168,6 @@ export default function SettingsPage() {
         />
       )}
       <SettingsGroupsTabs groups={groups} />
-      {canUpdate && hasChanges && (
-        <div className="scms-settings-save">
-          <Button type="primary" htmlType="submit" loading={saveMutation.isPending}>
-            Lưu thay đổi
-          </Button>
-        </div>
-      )}
     </Form>
   );
 }

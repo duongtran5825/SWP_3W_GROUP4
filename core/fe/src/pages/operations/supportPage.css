@@ -1,0 +1,107 @@
+.scms-support-list-card.ant-card {
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius, 16px);
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-support-list-card .ant-card-body {
+  padding: clamp(16px, 2.2vw, 28px);
+}
+
+.scms-support-filters {
+  margin-bottom: 20px;
+}
+
+.scms-support-filters .ant-input-affix-wrapper {
+  flex: 1 1 300px;
+  max-width: 380px;
+}
+
+.scms-support-filters .ant-input-prefix {
+  color: var(--scms-muted);
+}
+
+.scms-support-filters .ant-select {
+  flex: 0 1 220px;
+}
+
+.scms-support-filters :is(.ant-input-affix-wrapper, .ant-select-selector) {
+  min-height: 42px;
+  border-radius: 10px !important;
+}
+
+.scms-support-table .ant-table {
+  color: var(--scms-text);
+  background: var(--scms-surface);
+}
+
+.scms-support-table .ant-table-thead > tr > th {
+  padding: 13px 15px;
+  color: var(--scms-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  background: var(--scms-surface-soft);
+  border-bottom: 1px solid var(--scms-border);
+}
+
+.scms-support-table .ant-table-tbody > tr > td {
+  padding: 15px;
+  color: var(--scms-text);
+  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border));
+}
+
+.scms-support-table .ant-table-tbody > tr:hover > td {
+  background: var(--scms-surface-soft) !important;
+}
+
+.scms-support-table .scms-support-ticket-id {
+  color: var(--scms-blue);
+}
+
+.scms-support-ticket-id {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scms-support-member-name,
+.scms-support-subject {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.scms-support-category.ant-tag {
+  margin: 0;
+  color: var(--scms-muted);
+  background: var(--scms-surface-soft);
+  border-color: var(--scms-border);
+  border-radius: 999px;
+}
+
+.scms-support-status.ant-tag {
+  margin: 0;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.scms-support-table .ant-btn {
+  border-color: var(--scms-border);
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.scms-support-table .ant-btn:hover {
+  color: var(--scms-blue);
+  border-color: var(--scms-blue-border);
+  background: var(--scms-surface-soft);
+}
+
+@media (max-width: 575px) {
+  .scms-support-filters .ant-input-affix-wrapper,
+  .scms-support-filters .ant-select {
+    flex-basis: 100%;
+    max-width: none;
+    width: 100%;
+  }
+}

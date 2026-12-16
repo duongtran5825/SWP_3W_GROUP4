@@ -22,6 +22,11 @@
 .scms-rating-metrics > div {
   padding: 16px 20px 16px 80px;
   position: relative;
+  transition: all 0.2s ease-in-out;
+}
+.scms-rating-metrics > div:hover {
+  border-color: var(--scms-blue-border);
+  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.1);
 }
 .scms-rating-metrics dt,
 .scms-rating-author time,
@@ -37,6 +42,7 @@
   transform: translateY(-50%);
   background: var(--scms-soft-blue);
   color: var(--scms-blue);
+  border: 1px solid var(--scms-blue-border);
   padding: 13px;
   font-size: 20px;
   border-radius: 14px;
@@ -46,6 +52,7 @@
   font-size: 26px;
   font-weight: 750;
   line-height: 1.25;
+  color: var(--scms-text);
 }
 .scms-rating-metrics small {
   margin-left: 6px;
@@ -53,7 +60,7 @@
 }
 .scms-rating-scores .anticon,
 .scms-rating-metrics small .anticon {
-  color: var(--scms-warning);
+  color: var(--scms-blue);
 }
 .scms-rating-list header,
 .scms-rating-author,
@@ -66,10 +73,12 @@
 .scms-rating-list header {
   justify-content: space-between;
   padding: 18px 22px;
+  border-bottom: 1px solid var(--scms-border);
 }
 .scms-rating-list h3 {
   font-size: 17px;
   margin: 0;
+  color: var(--scms-text);
 }
 .scms-rating-list ul:not(.ant-pagination) {
   margin: 0;
@@ -82,13 +91,18 @@
   align-items: start;
   gap: 20px;
   padding: 20px 22px;
-  border-top: 1px solid var(--scms-border-soft);
+  border-top: 1px solid var(--scms-border-soft, var(--scms-border));
   overflow-wrap: anywhere;
+  transition: background-color 0.2s ease;
+}
+.scms-rating-row:hover {
+  background-color: var(--scms-surface-soft);
 }
 .scms-rating-author .ant-avatar {
   flex: none;
   background: var(--scms-soft-blue);
   color: var(--scms-blue);
+  border: 1px solid var(--scms-blue-border);
   font-weight: 700;
 }
 .scms-rating-author time {
@@ -104,10 +118,17 @@
   color: var(--scms-text);
   margin-left: 3px;
 }
-.scms-rating-content p {
-  margin: 6px 0 0;
+.scms-rating-comment-bubble {
+  margin-top: 8px;
+  background-color: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft, var(--scms-border));
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--scms-text);
   white-space: pre-line;
-  line-height: 1.65;
+  word-break: break-word;
 }
 .scms-rating-controls {
   align-self: center;
@@ -119,7 +140,8 @@
   margin: 0;
 }
 .scms-rating-controls .ant-btn {
-  min-width: 145px;
+  min-width: 140px;
+  border-radius: 8px;
 }
 .scms-rating-list .ant-pagination {
   justify-content: center;

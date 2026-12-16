@@ -43,6 +43,7 @@ export function SettingField({ setting }) {
   const isBoolean = setting.type === SETTING_TYPES.BOOLEAN;
   return (
     <Form.Item
+      className="scms-setting-field"
       name={setting.key}
       label={setting.label}
       extra={<SettingDescription setting={setting} />}

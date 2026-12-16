@@ -11,18 +11,19 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+  gap: 14px;
+  padding: 18px;
   background: var(--scms-surface);
   border: 1px solid var(--scms-border);
-  border-radius: var(--scms-card-radius);
+  border-radius: 18px;
+  box-shadow: var(--scms-panel-shadow);
 }
 
 .scms-class-results {
   margin: 0;
   color: var(--scms-muted);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -30,7 +31,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 24px;
+  gap: 22px;
 }
 
 .scms-app-content .scms-class-grid .scms-class-card.ant-card {
@@ -41,11 +42,16 @@
   border-radius: var(--scms-card-radius);
   background: var(--scms-surface);
   box-shadow: var(--scms-panel-shadow);
-  transition: border-color 0.2s;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .scms-app-content .scms-class-grid .scms-class-card.ant-card:hover {
+  transform: translateY(-2px);
   border-color: var(--scms-blue-border);
+  box-shadow: 0 18px 38px -28px var(--scms-blue-border);
 }
 
 .scms-class-grid .scms-class-card > .ant-card-head {
@@ -219,8 +225,9 @@
   z-index: -1;
   background: linear-gradient(
     180deg,
-    transparent 25%,
-    color-mix(in srgb, var(--scms-brand-navy) 92%, transparent)
+    rgb(15 23 42 / 10%) 0%,
+    rgb(15 23 42 / 18%) 24%,
+    color-mix(in srgb, var(--scms-brand-navy) 94%, transparent) 100%
   );
 }
 
@@ -272,6 +279,8 @@
   padding: 10px 12px;
   gap: 4px;
   border: 0;
+  outline: 1px solid var(--scms-blue-border);
+  outline-offset: -1px;
   background: var(--scms-soft-blue);
   border-radius: var(--scms-control-radius);
 }
@@ -293,6 +302,26 @@
 .scms-class-card[data-open-class='true'] .scms-class-card__booking {
   gap: 12px;
   padding-top: 12px;
+}
+
+.scms-class-card[data-open-class='true'] .scms-class-card__detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border-color: var(--scms-blue-border);
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.scms-class-card[data-open-class='true'] .scms-class-card__detail:hover {
+  color: var(--scms-on-accent);
+  background: var(--scms-action);
+  border-color: var(--scms-action);
 }
 
 .scms-class-card__price {

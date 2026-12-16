@@ -15,13 +15,14 @@
   font-size: 13px;
   letter-spacing: 0.04em;
   padding: 14px 18px;
+  border-bottom: 1px solid var(--scms-border-soft);
 }
 .scms-member-table .ant-table-tbody > tr > td {
   padding: 18px;
-  border-bottom: 1px solid var(--scms-border);
+  border-bottom: 1px solid var(--scms-border-soft);
 }
 .scms-member-table .ant-table-tbody > tr:hover > td {
-  background: var(--scms-surface);
+  background: var(--scms-surface-soft) !important;
 }
 
 .scms-member-table td {
@@ -73,6 +74,13 @@
   padding-inline: 10px;
   font-size: 12px;
   box-shadow: none;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.scms-member-actions .ant-btn:last-child:not(:first-child) {
+  color: var(--scms-blue);
+  border-color: var(--scms-blue-border);
+  background: var(--scms-soft-blue);
 }
 .scms-members-directory .ant-pagination {
   padding: 4px 20px;
@@ -90,6 +98,32 @@
   .scms-members-directory__filters .scms-member-filter {
     flex: none;
     width: 100%;
+  }
+}
+
+.scms-member-list-page {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.scms-members-directory.ant-card {
+  overflow: hidden;
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius, 16px);
+  background: var(--scms-surface);
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-members-directory__heading h4.ant-typography .anticon {
+  color: var(--scms-blue);
+}
+
+.scms-member-overview__hint .ant-typography-secondary {
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scms-member-list-page {
+    animation: none;
   }
 }
 

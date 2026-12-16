@@ -1,0 +1,64 @@
+.scms-member-detail-drawer .ant-drawer-header {
+  padding: 18px 22px;
+  border-bottom-color: var(--scms-border-soft, var(--scms-border));
+  background: var(--scms-surface);
+}
+
+.scms-member-detail-drawer .ant-drawer-title {
+  color: var(--scms-text);
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.scms-member-detail-drawer .ant-drawer-body {
+  padding: 22px;
+  background: var(--scms-surface);
+}
+
+.scms-member-detail-drawer .ant-drawer-extra .ant-btn {
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.scms-member-detail-drawer .ant-tabs-nav {
+  margin-bottom: 20px;
+}
+
+.scms-member-info-view.ant-descriptions-bordered .ant-descriptions-view {
+  overflow: hidden;
+  border-color: var(--scms-border);
+  border-radius: 12px;
+}
+
+.scms-member-info-view.ant-descriptions-bordered .ant-descriptions-item-label {
+  width: 36%;
+  color: var(--scms-muted);
+  background: var(--scms-surface-soft);
+  font-weight: 600;
+}
+
+.scms-member-info-view.ant-descriptions-bordered .ant-descriptions-item-content {
+  color: var(--scms-text);
+  background: var(--scms-surface);
+  overflow-wrap: anywhere;
+}
+
+.scms-member-info-view .ant-space {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 575px) {
+  .scms-member-detail-drawer .ant-drawer-header {
+    padding: 16px;
+  }
+
+  .scms-member-detail-drawer .ant-drawer-body {
+    padding: 16px;
+  }
+
+  .scms-member-info-view .ant-descriptions-item-label,
+  .scms-member-info-view .ant-descriptions-item-content {
+    padding: 10px 12px !important;
+  }
+}

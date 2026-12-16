@@ -1,0 +1,52 @@
+.scms-member-list-page .scms-member-overview .ant-card {
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius, 16px);
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-member-list-page .scms-member-overview__metric {
+  border-inline-start: 3px solid var(--scms-blue);
+}
+
+.scms-member-list-page .scms-member-overview__hint-mark {
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+}
+
+.scms-member-list-page .scms-members-directory__filters .scms-search-input,
+.scms-member-list-page .scms-members-directory__filters .ant-select-selector {
+  min-height: var(--scms-control-height, 44px);
+  border-radius: var(--scms-control-radius, 10px) !important;
+}
+
+.scms-member-list-page .scms-members-directory__filters .scms-search-input {
+  border-color: var(--scms-border);
+  background: var(--scms-surface);
+}
+
+.scms-member-list-page .scms-member-avatar {
+  flex: 0 0 auto;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border: 1px solid var(--scms-blue-border);
+}
+
+.scms-member-list-page .scms-member-name {
+  color: var(--scms-text);
+}
+
+.scms-member-list-page .scms-members-directory__count {
+  border: 1px solid var(--scms-blue-border);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .scms-member-list-page .scms-member-overview {
+    row-gap: 12px;
+  }
+
+  .scms-member-list-page .scms-member-actions {
+    flex-wrap: wrap;
+  }
+}

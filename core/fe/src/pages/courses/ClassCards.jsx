@@ -197,7 +197,7 @@ function CardLinks({ onRoster, management, item, path, openDetails }) {
         </Button>
       )}
       <Link className="scms-class-card__detail" to={path} onClick={openDetails}>
-        Chi tiết {management && <ArrowRightOutlined />}
+        Chi tiết <ArrowRightOutlined aria-hidden />
       </Link>
     </>
   );

@@ -1,9 +1,15 @@
 .scms-operating-frames {
   min-width: 0;
+  border: 1px solid var(--scms-border);
+  border-radius: 18px;
+  box-shadow: var(--scms-panel-shadow);
 }
 
 .scms-operating-frames .scms-operating-frames__title {
   margin: 0 0 6px;
+  color: var(--scms-text);
+  font-size: 22px;
+  letter-spacing: -0.025em;
 }
 
 .scms-operating-frames .scms-operating-frames__create {
@@ -16,8 +22,33 @@
   padding: 4px 12px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.scms-operating-frames .ant-table {
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.scms-operating-frames .ant-table-thead > tr > th {
+  padding-block: 13px;
+  color: var(--scms-muted);
+  background: var(--scms-surface-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .scms-operating-frames .ant-table-tbody > tr > td {
-  padding-block: 16px;
+  padding-block: 17px;
+  border-bottom-color: var(--scms-border-soft, var(--scms-border));
+}
+
+.scms-operating-frames .ant-table-tbody > tr:hover > td {
+  background: var(--scms-surface-soft);
+}
+
+.scms-operating-frames .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
 }
