@@ -1,0 +1,47 @@
+.scms-course-duration-alert {
+  margin-bottom: 18px;
+  border-radius: 14px;
+}
+.scms-course-duration-alert--info.ant-alert {
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--scms-soft-blue) 66%, var(--scms-surface));
+  border-color: color-mix(in srgb, var(--scms-blue) 38%, var(--scms-border));
+}
+.scms-course-duration-alert--info .ant-alert-icon {
+  color: var(--scms-blue);
+}
+.scms-course-duration-alert--info .ant-alert-message {
+  margin-bottom: 3px;
+  color: var(--scms-text);
+  font-weight: 650;
+}
+.scms-course-duration-alert--info .ant-alert-description {
+  color: var(--scms-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.scms-course-duration-alert--missing.ant-alert {
+  align-items: center;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--scms-warning-soft) 68%, var(--scms-surface));
+  border-color: color-mix(in srgb, var(--scms-warning) 48%, var(--scms-border));
+}
+.scms-course-duration-alert--missing .ant-alert-icon {
+  color: var(--scms-warning);
+}
+.scms-course-duration-alert--missing .ant-alert-message {
+  margin-bottom: 0;
+  color: var(--scms-text);
+  font-weight: 650;
+}
+.scms-course-duration-alert--missing .ant-alert-action {
+  margin-inline-start: 16px;
+}
+@media (max-width: 600px) {
+  .scms-course-duration-alert--missing.ant-alert {
+    align-items: flex-start;
+  }
+  .scms-course-duration-alert--missing .ant-alert-action {
+    margin-inline-start: 0;
+  }
+}

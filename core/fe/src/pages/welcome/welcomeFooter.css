@@ -1,0 +1,90 @@
+/* ---------- CTA + footer ---------- */
+.scms-welcome-cta {
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+.scms-welcome-cta__inner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(32px, 5vw, 56px);
+  color: var(--scms-brand-text);
+  background: var(--scms-brand-navy);
+  border: 1px solid var(--scms-brand-border);
+  border-radius: 28px;
+  box-shadow: 0 28px 64px -52px color-mix(in srgb, var(--scms-brand-navy) 85%, transparent);
+}
+.scms-welcome-cta__inner::after {
+  position: absolute;
+  top: -110px;
+  right: 18%;
+  width: 300px;
+  height: 300px;
+  border: 1px solid color-mix(in srgb, var(--scms-brand-text) 10%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 28px color-mix(in srgb, var(--scms-brand-text) 4%, transparent),
+    0 0 0 58px color-mix(in srgb, var(--scms-brand-text) 3%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.scms-welcome-cta__inner > * {
+  position: relative;
+  z-index: 1;
+}
+.scms-welcome-cta h2 {
+  margin: 0 0 10px;
+  color: var(--scms-brand-text);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.scms-welcome-cta p {
+  margin: 0;
+  color: var(--scms-brand-muted);
+  font-size: 16px;
+}
+.scms-welcome-cta .scms-welcome-btn--outline {
+  color: var(--scms-brand-text);
+  background: transparent;
+  border-color: rgb(203 213 225 / 40%);
+}
+.scms-welcome-cta .scms-welcome-btn--outline:hover {
+  color: var(--scms-brand-text);
+  background: rgb(255 255 255 / 10%);
+  border-color: var(--scms-brand-muted);
+}
+.scms-welcome-cta .scms-welcome-btn:focus-visible {
+  outline-color: var(--scms-brand-text);
+}
+.scms-welcome-footer {
+  padding: 26px 0;
+  background: color-mix(in srgb, var(--scms-surface) 62%, var(--scms-canvas));
+  border-top: 1px solid var(--scms-border-soft);
+}
+.scms-welcome-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--scms-muted);
+  font-size: 13px;
+}
+.scms-welcome-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.scms-welcome-footer__credit {
+  margin: 0;
+}
+.scms-welcome-footer a {
+  color: var(--scms-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

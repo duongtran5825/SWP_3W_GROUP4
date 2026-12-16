@@ -1,0 +1,148 @@
+/* ---------- Sections ---------- */
+.scms-welcome-section {
+  padding: clamp(64px, 7.5vw, 108px) 0;
+}
+.scms-welcome-section--soft {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--scms-soft-blue) 48%, var(--scms-surface)),
+    var(--scms-surface) 54%
+  );
+  border-block: 1px solid var(--scms-border-soft);
+}
+.scms-welcome-heading {
+  max-width: 700px;
+  margin-bottom: 36px;
+}
+.scms-welcome-heading h2 {
+  margin: 0 0 14px;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.scms-welcome-heading p {
+  margin: 0;
+  color: var(--scms-muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.scms-welcome-cards,
+.scms-welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scms-welcome-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 12px;
+  min-height: 160px;
+  padding: 22px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px -28px color-mix(in srgb, var(--scms-brand-navy) 50%, transparent);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.scms-welcome-card:hover {
+  border-color: var(--scms-blue-border);
+  box-shadow: var(--scms-panel-shadow);
+  transform: translateY(-3px);
+}
+.scms-welcome-card p {
+  grid-column: 1 / -1;
+}
+.scms-welcome-card__icon {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border: 1px solid color-mix(in srgb, var(--scms-blue-border) 60%, transparent);
+  border-radius: 13px;
+  font-size: 18px;
+}
+.scms-welcome-step {
+  position: relative;
+  min-height: 214px;
+  padding: 28px 24px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 18px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.scms-welcome-step:hover {
+  border-color: var(--scms-blue-border);
+  box-shadow: var(--scms-panel-shadow);
+  transform: translateY(-3px);
+}
+.scms-welcome-card h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.scms-welcome-step h3 {
+  margin: 18px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.scms-welcome-card p,
+.scms-welcome-step p {
+  margin: 0;
+  color: var(--scms-muted);
+  line-height: 1.65;
+}
+.scms-welcome-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+.scms-welcome-checks {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scms-welcome-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  line-height: 1.65;
+}
+.scms-welcome-checks li > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+  border-radius: 10px;
+}
+.scms-welcome-step__number {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  color: color-mix(in srgb, var(--scms-blue) 58%, var(--scms-subtle));
+  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+.scms-welcome-steps .scms-welcome-step {
+  background: var(--scms-surface);
+}

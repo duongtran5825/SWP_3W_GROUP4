@@ -1,0 +1,105 @@
+.scms-profile-page {
+  min-width: 0;
+}
+.scms-profile-page__tabs .ant-tabs-nav {
+  margin-bottom: 24px;
+}
+.scms-profile-page__tabs .ant-tabs-nav-list {
+  gap: 4px;
+  padding: 5px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 14px;
+}
+.scms-profile-page__tabs .ant-tabs-tab {
+  margin: 0 !important;
+  padding: 9px 15px;
+  border-radius: 10px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.scms-profile-page__tabs .ant-tabs-tab-active {
+  background: var(--scms-soft-blue);
+}
+.scms-profile-page__tabs .ant-tabs-ink-bar {
+  display: none;
+}
+.scms-profile-layout {
+  align-items: stretch;
+}
+.scms-profile-layout > .ant-col {
+  display: flex;
+  min-width: 0;
+}
+.scms-profile-page .scms-profile-card.ant-card {
+  width: 100%;
+  align-self: flex-start;
+  background: linear-gradient(155deg, var(--scms-surface), var(--scms-surface-soft));
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 20px;
+  box-shadow: var(--scms-panel-shadow);
+}
+.scms-profile-page .scms-profile-card__details > div {
+  padding: 11px 12px;
+  background: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 12px;
+}
+.scms-profile-page .scms-profile-form,
+.scms-profile-page .scms-profile-membership,
+.scms-profile-page .scms-profile-professional,
+.scms-profile-page .scms-profile-training {
+  overflow: hidden;
+  border: 1px solid var(--scms-border);
+  border-radius: 18px;
+  box-shadow: var(--scms-panel-shadow);
+}
+.scms-profile-page .ant-card-head-title {
+  color: var(--scms-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.scms-profile-page .ant-form-item-label > label {
+  color: var(--scms-text);
+  font-weight: 600;
+}
+.scms-profile-page .scms-profile-professional .scms-coach-editor {
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  align-items: start;
+  gap: 20px;
+  max-width: none;
+  padding: 16px;
+  background: var(--scms-surface-soft);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 16px;
+}
+.scms-profile-page .scms-profile-professional .ant-input-number {
+  width: 100%;
+}
+.scms-profile-page .scms-profile-professional .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+.scms-profile-page .scms-profile-membership .ant-empty {
+  margin-block: 36px;
+}
+@media (max-width: 900px) {
+  .scms-profile-page .scms-profile-professional .scms-coach-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .scms-profile-page__tabs .ant-tabs-nav-list {
+    flex-wrap: wrap;
+    border-radius: 12px;
+  }
+  .scms-profile-page__tabs .ant-tabs-tab {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .scms-profile-page .scms-profile-card .ant-card-body {
+    padding: 20px;
+  }
+  .scms-profile-page .scms-profile-professional > .ant-card-body,
+  .scms-profile-page .scms-profile-training > .ant-card-body {
+    padding: 18px;
+  }
+}

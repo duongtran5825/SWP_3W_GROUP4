@@ -1,0 +1,167 @@
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 232px;
+  align-content: center;
+  padding: clamp(28px, 3.2vw, 42px);
+  border: 1px solid color-mix(in srgb, var(--scms-brand-text) 16%, transparent);
+  box-shadow: 0 26px 56px -40px color-mix(in srgb, var(--scms-brand-navy) 78%, transparent);
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-hero::after {
+  position: absolute;
+  z-index: -1;
+  top: -105px;
+  right: 12%;
+  width: 330px;
+  height: 330px;
+  border: 1px solid color-mix(in srgb, var(--scms-brand-text) 12%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 32px color-mix(in srgb, var(--scms-brand-text) 4%, transparent),
+    0 0 0 66px color-mix(in srgb, var(--scms-brand-text) 3%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-hero__copy {
+  max-width: 680px;
+}
+.scms-dashboard-hero__date {
+  width: fit-content;
+  padding: 7px 11px;
+  background: color-mix(in srgb, var(--scms-brand-text) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--scms-brand-text) 14%, transparent);
+  border-radius: 999px;
+}
+.scms-dashboard-hero__description.ant-typography {
+  max-width: 520px;
+  margin: -4px 0 18px;
+  color: var(--scms-brand-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-action {
+  min-height: 42px;
+  padding-inline: 18px;
+  border-radius: 11px;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-action:hover {
+  transform: translateY(-2px);
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-action--primary {
+  box-shadow: 0 10px 24px -14px var(--scms-action);
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-kpi {
+  border-radius: 18px;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-kpi .ant-card-body {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  padding: 20px 22px;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-kpi__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-kpi .ant-statistic-title {
+  min-height: 0;
+  margin-bottom: 8px;
+  padding-right: 0;
+  font-size: 13px;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-kpi .ant-statistic-content {
+  font-size: 30px;
+}
+.scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-kpi__icon {
+  position: static;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 14px;
+  font-size: 20px;
+}
+.scms-dashboard-experience .scms-dashboard-overview-card__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  background: var(--scms-soft-blue);
+  border: 1px solid var(--scms-blue-border);
+  border-radius: 12px;
+}
+.scms-dashboard-experience .scms-dashboard-overview-card__heading {
+  gap: 12px;
+  font-weight: 650;
+}
+.scms-dashboard-empty,
+.scms-dashboard-notification-preview {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 13px;
+  padding-block: 8px;
+}
+.scms-dashboard-empty__icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border-radius: 13px;
+  font-size: 17px;
+}
+.scms-dashboard-empty > div,
+.scms-dashboard-notification-preview > div {
+  display: grid;
+  gap: 4px;
+}
+.scms-dashboard-notification-preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--scms-text);
+}
+.scms-dashboard-notification-preview + .scms-dashboard-notification-preview {
+  border-top: 1px solid var(--scms-border-soft);
+}
+.scms-dashboard-experience .scms-dashboard-overview-card__link {
+  padding-top: 15px;
+}
+.scms-dashboard-experience .scms-shortcut-card {
+  overflow: hidden;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+.scms-dashboard-experience .scms-shortcut-card:hover {
+  border-color: var(--scms-blue-border);
+  box-shadow: var(--scms-panel-shadow);
+  transform: translateY(-2px);
+}
+.scms-dashboard-experience .scms-shortcut-card__link {
+  text-decoration: none;
+}
+@container dashboard (max-width: 640px) {
+  .scms-dashboard-experience[data-audience='teaching'] .scms-dashboard-hero {
+    min-height: 210px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scms-dashboard-experience .scms-dashboard-action,
+  .scms-dashboard-experience .scms-shortcut-card {
+    transition: none;
+  }
+  .scms-dashboard-experience .scms-dashboard-action:hover,
+  .scms-dashboard-experience .scms-shortcut-card:hover {
+    transform: none;
+  }
+}

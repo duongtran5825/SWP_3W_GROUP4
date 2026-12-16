@@ -1,0 +1,117 @@
+.scms-dashboard-experience .scms-dashboard-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: stretch;
+  gap: 10px;
+  padding: 16px;
+}
+
+.scms-dashboard-tasks__heading {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px 12px;
+  border-bottom: 1px solid var(--scms-border-soft);
+}
+
+.scms-dashboard-tasks__heading > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+  border-radius: 11px;
+}
+
+.scms-dashboard-experience .scms-dashboard-tasks a {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 16px;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px 14px;
+  color: var(--scms-text);
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 13px;
+  text-decoration: none;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.scms-dashboard-experience .scms-dashboard-tasks a:hover {
+  color: var(--scms-text);
+  background: var(--scms-surface-soft);
+  border-color: var(--scms-blue-border);
+  transform: translateY(-1px);
+}
+
+.scms-dashboard-tasks a > span {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scms-dashboard-tasks a > .anticon:first-child {
+  color: var(--scms-warning);
+}
+
+.scms-dashboard-tasks a[data-pending='false'] > .anticon:first-child {
+  color: var(--scms-success);
+}
+
+.scms-dashboard-tasks a > b {
+  min-width: 30px;
+  margin: 0;
+  padding: 4px 9px;
+  color: var(--scms-warning);
+  background: var(--scms-warning-soft);
+  border-radius: 999px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.scms-dashboard-tasks a[data-pending='false'] > b {
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+}
+
+.scms-dashboard-tasks a > .anticon-arrow-right {
+  color: var(--scms-muted);
+  transition: transform 0.18s ease;
+}
+
+.scms-dashboard-tasks a:hover > .anticon-arrow-right {
+  color: var(--scms-blue);
+  transform: translateX(2px);
+}
+
+@container dashboard (max-width: 640px) {
+  .scms-dashboard-experience .scms-dashboard-tasks {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scms-dashboard-experience .scms-dashboard-tasks a,
+  .scms-dashboard-experience .scms-dashboard-tasks a > .anticon-arrow-right {
+    transition: none;
+  }
+
+  .scms-dashboard-experience .scms-dashboard-tasks a:hover {
+    transform: none;
+  }
+
+  .scms-dashboard-experience .scms-dashboard-tasks a:hover > .anticon-arrow-right {
+    transform: none;
+  }
+}

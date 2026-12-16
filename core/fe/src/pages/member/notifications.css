@@ -1,0 +1,192 @@
+.scms-notification-page {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+.scms-notification-page .scms-page-header {
+  margin-bottom: 0;
+}
+
+.scms-notification-page__card.ant-card {
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 24px;
+  background: var(--scms-surface);
+}
+
+.scms-notification-page__card > .ant-card-body {
+  padding: 24px;
+}
+
+.scms-notification-page__summary {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 16px;
+  background: var(--scms-surface-soft);
+}
+
+.scms-notification-page__summary .ant-segmented {
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 12px;
+  background: var(--scms-surface);
+}
+
+.scms-notification-page__count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.scms-notification-page__actions {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 14px;
+  background: var(--scms-surface-soft);
+}
+
+.scms-notification-page__actions > .ant-btn {
+  min-height: 38px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.scms-notification-page .scms-notification-list .ant-list-items {
+  display: grid;
+  gap: 12px;
+}
+
+.scms-notification-page .scms-notification-list .ant-list-item {
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.scms-notification-page .scms-notification-list .scms-notification-item {
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 18px;
+  background: var(--scms-surface);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.scms-notification-page .scms-notification-list .scms-notification-item:hover {
+  border-color: var(--scms-blue-border);
+  background: var(--scms-surface-soft);
+}
+
+.scms-notification-page .scms-notification-list__item--unread {
+  border-color: var(--scms-blue-border) !important;
+  background: var(--scms-surface-soft) !important;
+  box-shadow: inset 3px 0 0 var(--scms-blue);
+}
+
+.scms-notification-item__icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  font-size: 18px;
+}
+
+.scms-notification-page .scms-notification-meta {
+  min-width: 0;
+}
+
+.scms-notification-page .scms-notification-header {
+  margin-bottom: 8px !important;
+}
+
+.scms-notification-page .scms-notification-tags {
+  margin-bottom: 8px !important;
+}
+
+.scms-notification-page .scms-notification-message {
+  margin-bottom: 6px !important;
+  color: var(--scms-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.scms-notification-page .scms-notification-timestamp {
+  color: var(--scms-subtle);
+  font-size: 12px;
+}
+
+.scms-notification-page .scms-notification-select {
+  margin-inline-start: 4px;
+}
+
+.scms-notification-page .scms-list-pagination {
+  margin-top: 20px;
+}
+
+.scms-notification-page .ant-alert {
+  margin-bottom: 16px;
+  border-radius: 14px;
+}
+
+@media (max-width: 767px) {
+  .scms-notification-page__card > .ant-card-body {
+    padding: 16px;
+  }
+
+  .scms-notification-page__summary {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .scms-notification-page__summary .ant-segmented {
+    width: max-content;
+  }
+
+  .scms-notification-page__count {
+    align-self: flex-start;
+  }
+
+  .scms-notification-page__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .scms-notification-page__actions > .ant-btn {
+    width: 100%;
+  }
+
+  .scms-notification-page .scms-notification-list .scms-notification-item {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 10px;
+    padding: 15px 13px;
+  }
+
+  .scms-notification-item__icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  .scms-notification-page .scms-notification-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scms-notification-page .scms-notification-item {
+    transition: none;
+  }
+}

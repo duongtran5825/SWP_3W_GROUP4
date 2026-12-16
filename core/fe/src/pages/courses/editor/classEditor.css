@@ -1,0 +1,156 @@
+.scms-class-editor {
+  min-width: 0;
+}
+
+.scms-class-editor__content {
+  min-width: 0;
+}
+
+.scms-class-editor__card.ant-card {
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--scms-border);
+  border-radius: var(--scms-card-radius, 16px);
+  box-shadow: var(--scms-panel-shadow, 0 12px 30px -28px rgb(15 23 42 / 45%));
+}
+
+.scms-class-editor__card .ant-card-head {
+  min-height: 58px;
+  padding-inline: 22px;
+  background: var(--scms-surface-soft);
+  border-bottom-color: var(--scms-border);
+}
+
+.scms-class-editor__card .ant-card-head-title {
+  font-weight: 750;
+}
+
+.scms-class-editor__card .ant-card-body {
+  padding: 22px;
+}
+
+.scms-class-editor .ant-form-item {
+  margin-bottom: 18px;
+}
+
+.scms-class-editor .ant-form-item-label > label {
+  font-weight: 650;
+}
+
+.scms-weekly-slot {
+  padding: 16px;
+  background: var(--scms-surface);
+  border: 1px solid var(--scms-border-soft);
+  border-radius: 14px;
+}
+
+.scms-weekly-slot__fields {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.15fr) repeat(2, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.scms-weekly-slot__fields .ant-form-item,
+.scms-weekly-hours .ant-form-item {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.scms-weekly-hours {
+  display: contents;
+}
+
+.scms-weekly-slot .ant-btn-dangerous {
+  font-weight: 600;
+}
+
+.scms-class-session-card .ant-card-body {
+  padding: 20px 22px;
+}
+
+.scms-class-session-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border: 1px solid var(--scms-blue-border);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.scms-class-session-table .ant-table-container {
+  overflow: hidden;
+  border: 1px solid var(--scms-border);
+  border-radius: 12px;
+}
+
+.scms-class-session-table .ant-table-thead > tr > th {
+  padding: 12px 14px;
+  color: var(--scms-muted);
+  background: var(--scms-surface-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scms-class-session-table .ant-table-tbody > tr > td {
+  padding: 11px 14px;
+  border-bottom-color: var(--scms-border);
+}
+
+.scms-class-session-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.scms-class-session-table .ant-table-tbody > tr:hover > td {
+  background: var(--scms-surface-soft) !important;
+}
+
+.scms-class-session-table .ant-table-tbody > tr > td:first-child {
+  color: var(--scms-blue);
+  font-weight: 650;
+}
+
+.scms-class-editor__actions {
+  padding-top: 2px;
+}
+
+@media (max-width: 1200px) {
+  .scms-weekly-slot__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scms-weekly-slot__fields > .ant-form-item:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 575px) {
+  .scms-class-editor__card .ant-card-head {
+    padding-inline: 16px;
+  }
+
+  .scms-class-editor__card .ant-card-body,
+  .scms-class-session-card .ant-card-body {
+    padding: 16px;
+  }
+
+  .scms-weekly-slot {
+    padding: 12px;
+  }
+
+  .scms-weekly-slot__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scms-weekly-slot__fields > .ant-form-item:first-child {
+    grid-column: auto;
+  }
+
+  .scms-class-session-table {
+    overflow-x: auto;
+  }
+}

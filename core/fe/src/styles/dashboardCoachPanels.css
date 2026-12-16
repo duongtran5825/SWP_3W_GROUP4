@@ -1,0 +1,54 @@
+.scms-dashboard-panels {
+  display: contents;
+}
+.scms-dashboard-panels--teaching {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+.scms-dashboard-panels--teaching .scms-kpi-grid,
+.scms-dashboard-panels--teaching .scms-management-stats,
+.scms-dashboard-panels--teaching .scms-dashboard-overview {
+  display: contents;
+}
+.scms-dashboard-panels--teaching .scms-dashboard-kpi-heading {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  min-width: 0;
+  padding: 0 2px;
+}
+.scms-dashboard-kpi-heading__title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.scms-dashboard-kpi-heading__title .ant-typography {
+  margin: 0;
+  color: var(--scms-text);
+  font-size: 20px;
+  font-weight: 650;
+}
+.scms-dashboard-kpi-heading__count {
+  padding: 4px 10px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  border: 1px solid var(--scms-blue-border);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.scms-dashboard-kpi-heading .ant-alert {
+  padding: 6px 10px;
+}
+@container dashboard (max-width: 980px) {
+  .scms-dashboard-panels--teaching {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

@@ -1,0 +1,102 @@
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .scms-welcome-cards,
+  .scms-welcome-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .scms-welcome-nav {
+    display: none;
+  }
+  .scms-welcome-header__inner {
+    display: flex;
+    justify-content: space-between;
+  }
+  .scms-welcome-hero__grid,
+  .scms-welcome-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scms-welcome-hero__copy {
+    max-width: 640px;
+  }
+  .scms-welcome-media--hero {
+    aspect-ratio: 16 / 10;
+  }
+  .scms-welcome-hero {
+    background:
+      radial-gradient(
+        ellipse at 80% 75%,
+        color-mix(in srgb, var(--scms-soft-blue) 82%, transparent),
+        transparent 48%
+      ),
+      var(--scms-canvas);
+  }
+}
+@media (max-width: 600px) {
+  .scms-welcome-container {
+    width: min(1180px, 100% - 32px);
+  }
+  .scms-welcome-header__inner {
+    gap: 12px;
+    min-height: 64px;
+  }
+  .scms-welcome-brand__name {
+    font-size: 17px;
+  }
+  .scms-welcome-btn--register {
+    display: none;
+  }
+  .scms-welcome-cards,
+  .scms-welcome-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scms-welcome-card {
+    min-height: 0;
+  }
+  .scms-welcome-step {
+    min-height: 0;
+  }
+  .scms-welcome-hero {
+    padding-block: 44px 56px;
+  }
+  .scms-welcome-hero__visual {
+    padding: 6px;
+    border-radius: 22px;
+  }
+  .scms-welcome-media {
+    border-radius: 17px;
+  }
+  .scms-welcome-heading {
+    margin-bottom: 28px;
+  }
+  .scms-welcome-cta__inner {
+    border-radius: 22px;
+  }
+  .scms-welcome-footer__inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .scms-welcome-actions--hero .scms-welcome-btn,
+  .scms-welcome-actions--cta .scms-welcome-btn {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 380px) {
+  .scms-welcome-brand__name {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scms-welcome-btn,
+  .scms-welcome-card,
+  .scms-welcome-step,
+  .scms-welcome-nav a {
+    transition: none;
+  }
+  .scms-welcome-btn:hover,
+  .scms-welcome-card:hover,
+  .scms-welcome-step:hover {
+    transform: none;
+  }
+}

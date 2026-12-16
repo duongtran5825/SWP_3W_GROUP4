@@ -1,0 +1,119 @@
+@media (min-width: 821px) {
+  .scms-auth-shell.scms-auth-experience {
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr);
+  }
+  .scms-auth-shell.scms-auth-experience--register .scms-auth-form-panel {
+    justify-content: flex-start;
+  }
+  .scms-auth-shell.scms-auth-experience .scms-auth-form-panel {
+    padding: clamp(32px, 3vw, 48px) clamp(24px, 2.5vw, 40px);
+  }
+}
+.scms-auth-shell.scms-auth-experience .scms-auth-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 82% 18%,
+      color-mix(in srgb, var(--scms-action) 22%, transparent),
+      transparent 36%
+    ),
+    linear-gradient(145deg, #102654, #0f172a 72%);
+}
+.scms-auth-shell.scms-auth-experience .scms-auth-brand::after {
+  position: absolute;
+  z-index: -1;
+  right: -150px;
+  bottom: 10%;
+  width: 360px;
+  height: 360px;
+  border: 1px solid rgb(203 213 225 / 14%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 30px rgb(203 213 225 / 5%),
+    0 0 0 62px rgb(203 213 225 / 3%);
+  content: '';
+  pointer-events: none;
+}
+.scms-auth-shell.scms-auth-experience .scms-auth-form-panel .scms-auth-form-wrap {
+  width: 100%;
+  max-width: 900px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.scms-auth-experience .scms-auth-title.ant-typography {
+  text-wrap: balance;
+  font-size: clamp(32px, 2.75vw, 40px);
+}
+.scms-auth-experience .scms-auth-subtitle {
+  font-size: clamp(15px, 1.15vw, 16px);
+}
+.scms-auth-experience .scms-auth-form-wrap .ant-form-item-label > label {
+  font-size: 15px;
+}
+.scms-auth-experience .scms-auth-form-wrap .ant-input-affix-wrapper,
+.scms-auth-experience .scms-auth-form-wrap .ant-input:not(.ant-input-affix-wrapper .ant-input) {
+  height: clamp(48px, 3.5vw, 56px);
+  min-height: clamp(48px, 3.5vw, 56px);
+}
+.scms-auth-experience .scms-auth-form-wrap .ant-btn-primary {
+  min-height: clamp(48px, 3.5vw, 56px);
+}
+.scms-auth-shell.scms-auth-experience--register .scms-auth-form-panel .scms-auth-form-wrap {
+  max-width: 800px;
+  transform: translateX(clamp(-4px, -0.2vw, 0px));
+}
+@media (min-width: 821px) {
+  .scms-auth-shell.scms-auth-experience--register .scms-auth-form-panel .scms-auth-form-wrap {
+    transform: translateX(calc(clamp(-4px, -0.2vw, 0px) + 15px));
+  }
+}
+.scms-auth-experience--register .scms-auth-title.ant-typography {
+  font-size: clamp(30px, 2.25vw, 34px);
+}
+.scms-auth-experience--register .scms-auth-form-wrap .ant-form-item {
+  margin-bottom: 14px;
+}
+.scms-auth-experience--register .scms-auth-form-wrap .ant-form-item-label > label {
+  font-size: 14px;
+}
+.scms-auth-experience--register .scms-auth-form-wrap .ant-input-affix-wrapper,
+.scms-auth-experience--register .scms-auth-form-wrap .ant-input:not(.ant-input-affix-wrapper .ant-input) {
+  height: clamp(48px, 2.9vw, 50px);
+  min-height: clamp(48px, 2.9vw, 50px);
+}
+.scms-auth-experience--register .scms-auth-form-wrap .ant-btn-primary {
+  min-height: clamp(48px, 2.9vw, 50px);
+}
+.scms-auth-experience .scms-auth-form-wrap .ant-btn-primary {
+  box-shadow: 0 12px 26px -18px var(--scms-action);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.scms-auth-experience .scms-auth-form-wrap .ant-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -16px var(--scms-action);
+}
+.scms-auth-experience .scms-login-forgot {
+  margin: -4px 0 16px;
+  text-align: right;
+}
+.scms-auth-experience .scms-login-register {
+  margin-top: 20px;
+}
+@media (max-width: 820px) {
+  .scms-auth-shell.scms-auth-experience .scms-auth-brand::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scms-auth-experience .scms-auth-form-wrap .ant-btn-primary {
+    transition: none;
+  }
+  .scms-auth-experience .scms-auth-form-wrap .ant-btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
+}
