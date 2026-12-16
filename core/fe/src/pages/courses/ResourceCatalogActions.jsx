@@ -1,7 +1,26 @@
-import { EditOutlined, PoweroffOutlined, ToolOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, EditOutlined, PoweroffOutlined, ToolOutlined } from '@ant-design/icons';
 import { Button, Flex, Tooltip } from 'antd';
 import { PERMISSIONS as P } from '@scms/shared';
 import { usePermission } from '@/hooks/usePermission';
+
+function CatalogStatusAction({ item, onDeactivate }) {
+  const isActive = item.isActive;
+  const action = isActive ? 'Ngừng hoạt động' : 'Kích hoạt lại';
+
+  return (
+    <Tooltip title={action}>
+      <Button
+        className={isActive ? undefined : 'scms-catalog-action--activate'}
+        danger={isActive}
+        icon={isActive ? <PoweroffOutlined /> : <CheckCircleOutlined />}
+        aria-label={`${action} ${item.name}`}
+        onClick={() => onDeactivate(item)}
+      >
+        {isActive ? '' : action}
+      </Button>
+    </Tooltip>
+  );
+}
 
 /** Hiện thao tác danh mục theo quyền độc lập của người dùng. */
 export function CatalogActions({ item, permissions, onEdit, onDeactivate, onMaintenance }) {
@@ -26,15 +45,8 @@ export function CatalogActions({ item, permissions, onEdit, onDeactivate, onMain
           Sửa
         </Button>
       )}
-      {item.isActive && can(permissions.deactivate) && (
-        <Tooltip title="Ngừng hoạt động">
-          <Button
-            danger
-            icon={<PoweroffOutlined />}
-            aria-label={`Ngừng hoạt động ${item.name}`}
-            onClick={() => onDeactivate(item)}
-          />
-        </Tooltip>
+      {can(permissions.deactivate) && (
+        <CatalogStatusAction item={item} onDeactivate={onDeactivate} />
       )}
     </Flex>
   );

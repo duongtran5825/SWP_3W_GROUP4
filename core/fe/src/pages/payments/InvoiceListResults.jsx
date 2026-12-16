@@ -1,4 +1,9 @@
-import { ClockCircleOutlined, DollarOutlined, EyeOutlined } from '@ant-design/icons';
+import {
+  ClockCircleOutlined,
+  DollarOutlined,
+  EyeOutlined,
+  FileSearchOutlined,
+} from '@ant-design/icons';
 import { Alert, Button, Empty, Flex, Table, Typography } from 'antd';
 import { generatePath, Link } from 'react-router';
 import { ROUTES, TABLE } from '@/constants';
@@ -71,6 +76,22 @@ const MEMBER_COLUMN = {
     </Typography.Text>
   ),
 };
+
+function InvoiceEmptyState({ canReadAll }) {
+  return (
+    <Empty
+      className="scms-invoice-empty"
+      image={<FileSearchOutlined />}
+      description={canReadAll ? 'Chưa có hóa đơn phù hợp' : 'Bạn chưa có hóa đơn nào'}
+    >
+      {!canReadAll && (
+        <Typography.Text type="secondary">
+          Hóa đơn sẽ xuất hiện tại đây sau khi bạn đăng ký dịch vụ.
+        </Typography.Text>
+      )}
+    </Empty>
+  );
+}
 
 const getActionColumn = ({ canRecordCash, onCollectCash }) => ({
   title: 'Thao tác',
@@ -147,13 +168,11 @@ export function InvoiceListResults({
           columns={columns}
           dataSource={items}
           loading={query.isFetching}
-          scroll={{ x: 'max-content' }}
+          scroll={items.length ? { x: 'max-content' } : undefined}
           bordered
           size="small"
           className="scms-invoice-table"
-          locale={{
-            emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có hóa đơn" />,
-          }}
+          locale={{ emptyText: <InvoiceEmptyState canReadAll={canReadAll} /> }}
           pagination={{
             current: params.page,
             pageSize: params.pageSize,

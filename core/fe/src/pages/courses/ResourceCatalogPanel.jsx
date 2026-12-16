@@ -81,7 +81,14 @@ function useCatalogMutations(resource, { onSave, onDeactivate }) {
       void message.success('Đã ngừng hoạt động');
     },
   });
-  return { save, deactivate };
+  const activate = useMutation({
+    mutationFn: (id) => saveCatalogItem(resource, id, { isActive: true }),
+    onSuccess: async () => {
+      await refreshCatalog();
+      void message.success('Đã kích hoạt lại thành công');
+    },
+  });
+  return { save, deactivate, activate };
 }
 
 function DeactivateResourceModal({ item, onClose, mutation }) {
@@ -120,7 +127,7 @@ export function ResourceCatalogPanel({ catalog }) {
     queryFn: () => listCatalogItems(resource, filters),
     placeholderData: keepPreviousData,
   });
-  const { save, deactivate } = useCatalogMutations(resource, {
+  const { save, deactivate, activate } = useCatalogMutations(resource, {
     onSave: () => setEditing(null),
     onDeactivate: () => setRetiring(null),
   });
@@ -129,8 +136,12 @@ export function ResourceCatalogPanel({ catalog }) {
     setEditing(item);
   };
   const onDeactivate = (item) => {
-    deactivate.reset();
-    setRetiring(item);
+    if (item.isActive) {
+      deactivate.reset();
+      setRetiring(item);
+    } else {
+      activate.mutate(item.id);
+    }
   };
 
   return (
