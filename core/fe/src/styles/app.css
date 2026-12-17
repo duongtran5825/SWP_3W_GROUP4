@@ -1339,3 +1339,70 @@ body {
   color: #f59e0b !important;
   font-size: 16px !important;
 }
+
+/* Ant Design Alert Styling - Light & Dark Theme Adaptive */
+.ant-alert-warning {
+  background-color: var(--scms-surface-soft) !important;
+  border: 1px solid #fde68a !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+}
+.ant-alert-warning .ant-alert-icon {
+  color: #d97706 !important;
+  font-size: 18px !important;
+}
+.ant-alert-warning .ant-alert-message {
+  color: var(--scms-text) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}
+.ant-alert-warning .ant-alert-description {
+  color: var(--scms-muted) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}
+
+.ant-alert-info {
+  background-color: var(--scms-surface-soft) !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+}
+.ant-alert-info .ant-alert-icon {
+  color: #2563eb !important;
+  font-size: 18px !important;
+}
+.ant-alert-info .ant-alert-message {
+  color: var(--scms-text) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}
+.ant-alert-info .ant-alert-description {
+  color: var(--scms-muted) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}
+
+.ant-alert-error {
+  background-color: var(--scms-surface-soft) !important;
+  border: 1px solid #fecaca !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+}
+.ant-alert-error .ant-alert-icon {
+  color: #ef4444 !important;
+  font-size: 18px !important;
+}
+.ant-alert-error .ant-alert-message {
+  color: var(--scms-text) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}
+.ant-alert-error .ant-alert-description {
+  color: var(--scms-muted) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}

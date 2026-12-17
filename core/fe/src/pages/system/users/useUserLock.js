@@ -31,6 +31,7 @@ export function useUserLock() {
   return async (user) => {
     if (user.status !== USER_STATUS.ACTIVE) {
       modal.confirm({
+        width: 480,
         title: 'Mở khóa tài khoản này?',
         content: `Tài khoản ${user.fullName} sẽ có thể đăng nhập lại vào hệ thống.`,
         okText: 'Mở khóa',
@@ -44,6 +45,7 @@ export function useUserLock() {
       const { data } = await getLockPreview(user.id);
       if (data?.classes?.length) {
         modal.info({
+          width: 580,
           title: 'Cần đổi HLV trước khi khóa',
           content: createElement(UserLockImpact, {
             impact: data,
@@ -57,6 +59,7 @@ export function useUserLock() {
       }
 
       modal.confirm({
+        width: 580,
         title: data?.bookings?.length
           ? 'Khóa tài khoản và hủy đăng ký tương lai?'
           : 'Khóa tài khoản này?',
