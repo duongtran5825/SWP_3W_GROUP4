@@ -1,11 +1,10 @@
 import { CheckCircleOutlined, InfoCircleOutlined } from '@ant-design/icons';
-import { Button, Flex, theme, Typography } from 'antd';
+import { Button, Flex, Typography } from 'antd';
 import { SearchInput } from '@/components/common/SearchInput';
 import { ENROLLMENT_STATUS } from '@/constants/classes';
 
 /** Hành động hoặc trạng thái của lớp trong ngăn đăng ký. */
 export function BookingDrawerAction({ row, onSelect }) {
-  const { token } = theme.useToken();
   if (row.canEnroll) {
     return (
       <Button block type="primary" onClick={() => onSelect({ row, paid: false, cancel: false })}>
@@ -16,12 +15,23 @@ export function BookingDrawerAction({ row, onSelect }) {
   const booked = row.enrollment?.status === ENROLLMENT_STATUS.BOOKED;
   return (
     <div
-      className="scms-booking-availability"
+      className={`scms-booking-availability ${booked ? 'scms-booking-availability--booked' : ''}`}
       style={
-        booked ? { color: token.colorSuccessText, background: token.colorSuccessBg } : undefined
+        booked
+          ? {
+              color: '#059669',
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              fontWeight: 600,
+            }
+          : undefined
       }
     >
-      {booked ? <CheckCircleOutlined aria-hidden /> : <InfoCircleOutlined aria-hidden />}
+      {booked ? (
+        <CheckCircleOutlined aria-hidden style={{ fontSize: 16, color: '#059669' }} />
+      ) : (
+        <InfoCircleOutlined aria-hidden />
+      )}
       <span>
         {booked ? 'Hội viên đã đăng ký lớp này' : row.enrollReason || 'Hiện chưa thể đăng ký'}
       </span>
