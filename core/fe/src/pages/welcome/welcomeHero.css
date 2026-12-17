@@ -11,16 +11,19 @@
     ),
     var(--scms-canvas);
 }
+
 .scms-welcome-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(32px, 4vw, 56px);
 }
+
 .scms-welcome-hero__copy {
   position: relative;
   z-index: 1;
 }
+
 .scms-welcome-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -31,6 +34,7 @@
   font-weight: 750;
   letter-spacing: 0.12em;
 }
+
 .scms-welcome-eyebrow::before {
   width: 24px;
   height: 2px;
@@ -38,12 +42,14 @@
   border-radius: 99px;
   content: '';
 }
+
 .scms-welcome h1,
 .scms-welcome h2,
 .scms-welcome h3 {
   color: var(--scms-text);
   font-family: 'Plus Jakarta Sans', Inter, sans-serif;
 }
+
 .scms-welcome-hero h1 {
   margin: 0 0 20px;
   font-size: clamp(34px, 4.6vw, 58px);
@@ -52,9 +58,11 @@
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
+
 .scms-welcome-hero h1 span {
   color: var(--scms-blue);
 }
+
 .scms-welcome-lead {
   max-width: 580px;
   margin: 0 0 32px;
@@ -62,6 +70,7 @@
   font-size: clamp(16px, 1.4vw, 18px);
   line-height: 1.7;
 }
+
 .scms-welcome-points {
   display: grid;
   gap: 10px;
@@ -70,17 +79,19 @@
   list-style: none;
   color: var(--scms-muted);
 }
+
 .scms-welcome-points .anticon {
   margin-inline-end: 8px;
   color: var(--scms-success);
 }
+
 .scms-welcome-hero__visual {
   position: relative;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--scms-border) 68%, transparent);
-  border-radius: 30px;
-  background: color-mix(in srgb, var(--scms-surface) 68%, transparent);
-  box-shadow: 0 32px 72px -48px color-mix(in srgb, var(--scms-brand-navy) 55%, transparent);
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ---------- Media + fallback ---------- */
@@ -90,8 +101,10 @@
   overflow: hidden;
   background: linear-gradient(135deg, var(--scms-brand-navy), var(--scms-action));
   border-radius: 24px;
-  box-shadow: 0 22px 48px -36px color-mix(in srgb, var(--scms-brand-navy) 64%, transparent);
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.22);
+  border: 1px solid color-mix(in srgb, var(--scms-border) 40%, transparent);
 }
+
 .scms-welcome-media img,
 .scms-welcome-media__fallback {
   display: block;
@@ -99,15 +112,19 @@
   height: 100%;
   object-fit: cover;
 }
+
 .scms-welcome-media--hero {
   aspect-ratio: 16 / 10.5;
 }
+
 .scms-welcome-media--hero img {
   object-position: 40% center;
 }
+
 .scms-welcome-media--split {
   aspect-ratio: 4 / 3;
 }
+
 .scms-welcome-media__fallback {
   display: grid;
   place-items: center;
