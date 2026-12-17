@@ -3,8 +3,27 @@ import { Enums, prisma } from '../../src/config/db.js';
 import { logger } from '../../src/config/logger.js';
 import { TIME } from '../../src/constants/index.js';
 
+export async function cleanDuplicateDemoSubjects() {
+  await prisma.subject.updateMany({
+    where: {
+      OR: [
+        { name: { startsWith: 'DEMO ·' } },
+        { name: { startsWith: 'S4 Demo ·' } },
+        { name: { startsWith: 'HD ·' } },
+        { name: { contains: 'Demo' } },
+        { name: { contains: 'DEMO' } },
+      ],
+      name: { notIn: ['Yoga', 'Boxing', 'Cầu lông', 'Fitness', 'Gym'] },
+    },
+    data: { isActive: false },
+  });
+  logger.info('Dọn dẹp các bộ môn demo bị trùng xong');
+}
+
 /** Create open demo classes when none with the same name exist. */
 export async function seedDemoOpenClasses() {
+  await cleanDuplicateDemoSubjects();
+
   const coach = await prisma.user.findFirst({
     where: {
       status: Enums.UserStatus.ACTIVE,

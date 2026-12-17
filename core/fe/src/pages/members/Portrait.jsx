@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { catalogPhoto } from '../courses/catalogPhoto';
 import './coach-banner.css';
 
-function usePhoto(kind, id, available, preview) {
+export function usePhoto(kind, id, available, preview) {
   const { user } = useAuth();
   const { data } = useQuery({
     queryKey: ['coach-photo', id ?? user.id, kind, id ? 'directory' : 'own'],

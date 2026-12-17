@@ -8,6 +8,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { ROUTES } from '@/constants';
+import { usePhoto } from '@/pages/members/Portrait';
 import './accountMenu.css';
 
 const ITEMS = [
@@ -32,6 +33,18 @@ export function AccountMenu({ user, onNavigate, onLogout }) {
   const [open, setOpen] = useState(false);
   const name = user?.fullName || 'Tài khoản';
   const role = user?.role?.name || 'Tài khoản cá nhân';
+  const avatarUrl = usePhoto(
+    'avatar',
+    undefined,
+    Boolean(
+      user?.avatarAvailable ??
+      user?.coachProfile?.avatarAvailable ??
+      user?.hasAvatar ??
+      user?.coachProfile?.avatarMime ??
+      true,
+    ),
+  );
+
   const handleClick = ({ key }) => {
     setOpen(false);
     if (key === 'logout') onLogout();
@@ -62,7 +75,7 @@ export function AccountMenu({ user, onNavigate, onLogout }) {
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Avatar className="scms-account__avatar">
+        <Avatar className="scms-account__avatar" src={avatarUrl}>
           {getInitials(user?.fullName) || <UserOutlined aria-hidden />}
         </Avatar>
         <span className="scms-account__copy">

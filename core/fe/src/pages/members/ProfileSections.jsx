@@ -12,20 +12,39 @@ import {
   Tag,
   Typography,
 } from 'antd';
+import { UserOutlined } from '@ant-design/icons';
 import { generatePath, Link } from 'react-router';
 import { StatusTag } from '@/components/common/StatusTag';
 import { ROUTES, USER_STATUS_META, VALIDATION } from '@/constants';
 import { SPACING } from '@/theme/theme';
 import { normalizeOwnProfilePayload } from '@/utils/account';
 import { getApiOperationErrorMessage } from '@/utils/apiAvailability';
+import { usePhoto } from './Portrait';
+
+const getInitials = (name) =>
+  name
+    ?.trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
 
 /** Thẻ tổng quan tài khoản và số khóa học đã đăng ký (S1-45). */
 export function ProfileSummary({ profile, courseSummary, showCourses }) {
+  const avatarUrl = usePhoto(
+    'avatar',
+    undefined,
+    Boolean(
+      profile.avatarAvailable ?? profile.hasAvatar ?? profile.coachProfile?.avatarMime ?? true,
+    ),
+  );
+
   return (
     <Card className="scms-profile-card" variant="borderless">
       <div className="scms-profile-card__identity">
-        <Avatar size={88} className="scms-profile-card__avatar">
-          {profile.fullName?.slice(0, 1)?.toUpperCase()}
+        <Avatar size={88} src={avatarUrl} className="scms-profile-card__avatar">
+          {getInitials(profile.fullName) || <UserOutlined aria-hidden />}
         </Avatar>
         <Typography.Title level={3}>{profile.fullName}</Typography.Title>
         <Space wrap>
