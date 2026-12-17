@@ -57,12 +57,12 @@ export default function RolesPage() {
     <div className="scms-roles-page">
       <PageHeader
         title="Vai trò & phân quyền"
-        subtitle="Tạo vai trò và gán quyền; thay đổi có hiệu lực ngay, không cần đăng nhập lại"
+        subtitle="Quản lý quyền truy cập và chọn vai trò mặc định cho tài khoản mới."
         extra={
           <PermissionGate permission={PERMISSIONS.ROLE_CREATE}>
             <Button
               type="primary"
-              icon={<PlusOutlined />}
+              icon={<PlusOutlined aria-hidden="true" />}
               onClick={() => setModal({ open: true, role: null })}
             >
               Thêm vai trò
@@ -70,15 +70,15 @@ export default function RolesPage() {
           </PermissionGate>
         }
       />
-      <Card className="scms-data-card scms-role-list-card">
+      <Card className="scms-role-list-card">
         <Table
-          className="scms-data-table scms-role-table"
+          className="scms-responsive-table scms-role-table"
           rowKey="id"
           columns={columns}
           dataSource={rolesQuery.data?.data ?? []}
           loading={rolesQuery.isPending}
           pagination={false}
-          scroll={{ x: 1345 }}
+          tableLayout="fixed"
         />
       </Card>
       <RoleFormModal

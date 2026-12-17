@@ -3,127 +3,119 @@
 }
 
 .scms-role-list-card.ant-card {
-  overflow: hidden;
-  border: 1px solid var(--scms-border);
-  border-radius: var(--scms-card-radius, 16px);
-  background: var(--scms-surface);
-  box-shadow: var(--scms-panel-shadow);
+  container-type: inline-size;
 }
 
-.scms-role-list-card .ant-card-body {
-  padding: 0;
+.scms-role-list-card > .ant-card-body {
+  padding: 20px;
 }
 
-.scms-role-table .ant-table {
-  color: var(--scms-text);
-  background: var(--scms-surface);
-}
-
-.scms-role-table .ant-table-thead > tr > th {
-  padding: 14px 16px;
-  color: var(--scms-muted);
-  background: var(--scms-surface-soft);
-  border-bottom: 1px solid var(--scms-border);
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-}
-
-.scms-role-table .ant-table-tbody > tr > td {
-  min-height: 58px;
-  padding: 14px 16px;
-  color: var(--scms-text);
-  vertical-align: middle;
-  border-bottom: 1px solid var(--scms-border-soft, var(--scms-border));
-}
-
-.scms-role-table .ant-table-tbody > tr:last-child > td {
+.scms-role-table .ant-table-tbody > tr.ant-table-row:last-child > td {
   border-bottom: 0;
 }
 
-.scms-role-table .ant-table-tbody > tr:hover > td {
-  background: var(--scms-surface-soft) !important;
+.scms-role-identity strong {
+  min-width: 0;
+  font-weight: 650;
 }
 
 .scms-role-code {
-  display: inline-block;
-  padding: 4px 7px;
-  color: var(--scms-blue);
-  background: var(--scms-surface-soft);
-  border: 1px solid var(--scms-border-soft, var(--scms-border));
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.scms-role-name {
-  min-width: 0;
-}
-
-.scms-role-name__label {
-  color: var(--scms-text);
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.scms-role-badge.ant-tag {
-  margin: 0;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.scms-role-badge--system.ant-tag {
-  color: var(--scms-muted);
-  background: var(--scms-surface-soft);
-  border-color: var(--scms-border);
-}
-
-.scms-role-badge--default.ant-tag {
-  color: var(--scms-blue);
-  background: var(--scms-soft-blue);
-  border-color: var(--scms-blue-border);
-}
-
-.scms-role-description {
   display: block;
-  color: var(--scms-muted);
-  line-height: 1.55;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--scms-subtle);
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.scms-role-count {
-  color: var(--scms-text);
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
+.scms-role-system.ant-tag {
+  margin: 0;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--scms-muted);
+  background: var(--scms-canvas);
 }
 
-.scms-role-actions {
-  justify-content: flex-end;
+.scms-role-table .scms-role-description {
+  color: var(--scms-muted);
+}
+
+.scms-role-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--scms-warning);
+  background: var(--scms-warning-soft);
+}
+
+.scms-role-registration .ant-btn {
+  color: var(--scms-muted);
+}
+
+.scms-role-registration .ant-btn:hover {
+  color: var(--scms-warning);
+  background: var(--scms-warning-soft);
 }
 
 .scms-role-actions .ant-btn {
-  min-height: 32px;
-  border-color: var(--scms-border);
-  border-radius: 8px;
+  padding-inline: 8px;
   font-weight: 600;
-  box-shadow: none;
 }
 
-.scms-role-actions .ant-btn:not(.ant-btn-dangerous):hover {
-  color: var(--scms-blue);
-  border-color: var(--scms-blue-border);
-  background: var(--scms-surface-soft);
+.scms-role-table .ant-table-thead > tr > th.scms-role-controls {
+  padding-inline-end: 20px;
 }
 
-@media (max-width: 760px) {
-  .scms-role-table .ant-table-thead > tr > th,
-  .scms-role-table .ant-table-tbody > tr > td {
-    padding: 12px;
+@container (max-width: 840px) {
+  .scms-role-list-card > .ant-card-body {
+    padding: 0 16px;
+  }
+
+  .scms-role-table .ant-table-row:first-child {
+    border-top: 0;
+  }
+
+  .scms-role-table .scms-role-identity,
+  .scms-role-table .scms-role-description {
+    grid-column: 1 / -1;
+  }
+
+  .scms-role-registration {
+    align-self: center;
+    justify-self: start;
+  }
+
+  .scms-role-registration .ant-btn {
+    padding-inline: 0;
+  }
+
+  .scms-role-table td.scms-role-registration:empty,
+  .scms-role-table td.scms-role-controls:has(.scms-role-actions:empty) {
+    display: none;
+  }
+
+  .scms-role-controls {
+    grid-column: 2;
+  }
+}
+
+@container (max-width: 360px) {
+  .scms-role-table .scms-role-controls:has(.ant-btn + .ant-btn) {
+    grid-column: 1 / -1;
   }
 
   .scms-role-actions {
     justify-content: flex-start;
+  }
+
+  .scms-role-actions .ant-btn {
+    padding-inline-start: 0;
   }
 }

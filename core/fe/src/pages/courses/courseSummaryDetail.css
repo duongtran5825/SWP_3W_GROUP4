@@ -1,0 +1,233 @@
+.scms-summary-meta,
+.scms-summary-meta > span {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scms-summary-meta {
+  column-gap: 24px;
+}
+
+.scms-summary-meta strong {
+  color: var(--scms-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.scms-summary-actions > .ant-card-body,
+.scms-students-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.scms-summary-actions > .ant-card-body {
+  padding: 16px 20px;
+}
+
+.scms-summary-state {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--scms-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  flex: 1 1 380px;
+}
+
+.scms-summary-state strong {
+  display: block;
+  color: var(--scms-text);
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.scms-summary-revision {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+
+.scms-summary-revision time {
+  font-variant-numeric: tabular-nums;
+}
+
+.scms-summary-state > .anticon {
+  padding: 12px;
+  font-size: 18px;
+  color: var(--scms-warning);
+  background: var(--scms-warning-soft);
+  border-radius: var(--scms-control-radius);
+}
+
+.scms-summary-state > .anticon-lock {
+  color: var(--scms-success);
+  background: var(--scms-success-soft);
+}
+
+.scms-students.ant-card {
+  container-type: inline-size;
+}
+
+.scms-students > .ant-card-body {
+  padding: 20px;
+}
+
+.scms-students-toolbar,
+.scms-students .ant-alert,
+.scms-students p {
+  margin-bottom: 16px;
+}
+
+.scms-students-toolbar h3 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.scms-students-toolbar h3 span {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 4px;
+  font-size: 13px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.scms-students-toolbar .ant-segmented-item-selected {
+  color: var(--scms-blue);
+  font-weight: 600;
+}
+
+.scms-student-table .ant-table-tbody > tr.ant-table-row:last-child > td {
+  border-bottom: 0;
+}
+
+.scms-student-label {
+  display: none;
+}
+
+.scms-student-percent .ant-progress {
+  display: block;
+  max-width: 84px;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.scms-student-table .ant-tag {
+  border: 0 !important;
+  padding: 3px 10px;
+}
+
+.scms-student-hint,
+.scms-next-course .scms-feedback-text,
+.scms-students p {
+  color: var(--scms-muted);
+  font-size: 13px;
+}
+
+.scms-student-hint,
+.scms-next-course {
+  margin-top: 4px;
+}
+
+.scms-student-edit .ant-btn {
+  padding-inline: 0;
+}
+
+@media (max-width: 600px) {
+  .scms-summary-actions > .ant-card-body {
+    padding: 16px;
+  }
+
+  .scms-summary-actions .ant-btn {
+    width: 100%;
+  }
+}
+
+@container (max-width: 840px) {
+  .scms-students > .ant-card-body {
+    padding: 16px;
+  }
+
+  .scms-student-table .ant-table-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 12px;
+  }
+
+  .scms-student-table .ant-table-row > td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .scms-student-table .ant-table-row:has(.scms-student-result) > td:first-child {
+    grid-column: 1;
+  }
+
+  .scms-student-result {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .scms-student-label {
+    display: inline;
+    color: var(--scms-muted);
+    font-size: 13px;
+  }
+
+  .scms-student-percent,
+  .scms-student-progress,
+  .scms-student-count,
+  .scms-student-suggestion {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .scms-student-percent .ant-progress {
+    display: none;
+  }
+
+  .scms-student-comment,
+  .scms-student-edit,
+  .scms-student-suggestion {
+    grid-column: 1 / -1;
+  }
+
+  .scms-student-table .ant-table-row:has(.scms-student-count) .scms-student-percent {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 460px) {
+  .scms-students-toolbar .ant-segmented,
+  .scms-students-toolbar .ant-segmented-item {
+    flex: 1 1 auto;
+  }
+
+  .scms-student-table .scms-feedback-score {
+    padding: 2px 6px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+
+@container (max-width: 360px) {
+  .scms-student-table .ant-table-row:has(.scms-student-result) {
+    grid-template-columns: minmax(0, 1fr) 100px;
+  }
+
+  .scms-student-table .scms-student-percent,
+  .scms-student-table .scms-student-progress {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,19 @@
+.scms-feedback-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--scms-blue);
+  background: var(--scms-soft-blue);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scms-responsive-table .scms-feedback-text.ant-typography {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}

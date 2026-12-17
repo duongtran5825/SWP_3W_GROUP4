@@ -1,0 +1,80 @@
+.scms-progress-history-card.ant-card {
+  container-type: inline-size;
+  box-shadow: var(--scms-panel-shadow);
+}
+
+.scms-progress-toolbar .ant-select {
+  width: min(100%, 280px);
+}
+
+.scms-progress-summary {
+  gap: 8px 24px;
+  font-size: 13px;
+  color: var(--scms-muted);
+}
+
+.scms-progress-summary strong {
+  color: var(--scms-text);
+  font-size: 14px;
+}
+
+.scms-progress-summary .anticon {
+  margin-inline-end: 8px;
+  color: var(--scms-blue);
+}
+
+.scms-progress-time {
+  color: var(--scms-muted);
+  font-size: 12px;
+}
+
+.scms-progress-note-label,
+.scms-progress-member .anticon {
+  display: none;
+}
+
+.scms-progress-result > .anticon {
+  align-self: flex-start;
+  margin-top: 4px;
+  color: var(--scms-success);
+}
+
+.scms-progress-table td:last-child .scms-feedback-text {
+  color: var(--scms-muted);
+}
+
+@container (max-width: 840px) {
+  .scms-progress-history-card > .ant-card-body {
+    padding: 16px;
+  }
+
+  .scms-progress-table td.scms-progress-rating {
+    grid-area: 1 / 2;
+    max-width: 80px;
+  }
+
+  .scms-progress-table td:not(:first-child, .scms-progress-rating) {
+    grid-column: 1 / -1;
+  }
+
+  .scms-progress-member .anticon {
+    display: inline-flex;
+    color: var(--scms-muted);
+  }
+
+  .scms-progress-note-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+@container (max-width: 700px) {
+  .scms-progress-toolbar .ant-select {
+    width: 100%;
+  }
+
+  .scms-progress-summary {
+    column-gap: 16px;
+  }
+}

@@ -1,0 +1,39 @@
+.scms-responsive-table.ant-table-wrapper .ant-table-thead > tr > th {
+  padding: 12px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scms-responsive-table .ant-table-tbody > tr.ant-table-row > td {
+  padding: 14px 10px;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+@container (max-width: 840px) {
+  .scms-responsive-table colgroup {
+    display: none;
+  }
+
+  .scms-responsive-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .scms-responsive-table .ant-table-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-block: 16px;
+    border-top: 1px solid var(--scms-border-soft);
+  }
+
+  .scms-responsive-table .ant-table-tbody > tr.ant-table-row > td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+}

@@ -4,12 +4,13 @@ import {
   EyeInvisibleOutlined,
   EyeOutlined,
   ReadOutlined,
-  StarFilled,
   TrophyOutlined,
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Avatar, Button, Empty, Pagination, Tag } from 'antd';
-import { COURSE_KEYS } from '@/constants/courses';
+import { Button, Empty, Table, Typography } from 'antd';
+import { FeedbackText, RatingScore } from '@/components/common/RatingFeedback';
+import { StatusTag } from '@/components/common/StatusTag';
+import { COURSE_KEYS, RATING_VISIBILITY } from '@/constants/courses';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/hooks/usePermission';
 import { useTableQuery } from '@/hooks/useTableQuery';
@@ -47,24 +48,20 @@ const scoreFormat = new Intl.NumberFormat('vi-VN', {
 function RatingSummary({ meta }) {
   const metrics = [
     ['Lượt đánh giá', meta.total, <CommentOutlined />],
-    ['Điểm khóa học', meta.averages?.courseStars, <ReadOutlined />],
-    ['Điểm HLV', meta.averages?.coachStars, <TrophyOutlined />],
+    ['Điểm khóa học', meta.averages?.courseStars, <ReadOutlined />, 'scms-rating-course'],
+    ['Điểm HLV', meta.averages?.coachStars, <TrophyOutlined />, 'scms-rating-coach'],
   ];
   return (
     <dl className="scms-rating-metrics">
-      {metrics.map(([label, value, icon], index) => (
-        <div key={label}>
+      {metrics.map(([label, value, icon, className], index) => (
+        <div key={label} className={className}>
           <dt>
             {icon}
             {label}
           </dt>
           <dd>
             {!Number.isFinite(value) ? '—' : index === 0 ? value : scoreFormat.format(value)}
-            {index > 0 && (
-              <small style={{ color: 'var(--scms-blue)' }}>
-                / 5 <StarFilled style={{ color: 'var(--scms-blue)' }} />
-              </small>
-            )}
+            {index > 0 && Number.isFinite(value) && <small>/ 5</small>}
           </dd>
         </div>
       ))}
@@ -74,90 +71,91 @@ function RatingSummary({ meta }) {
 
 const demoPrefix = '[DEMO] ';
 
-function commentText(comment) {
-  if (comment === null) return 'Nhận xét đã được ẩn';
-  const text = comment?.startsWith(demoPrefix) ? comment.slice(demoPrefix.length) : comment;
-  return text || 'Học viên chỉ chấm điểm.';
+function ReviewComment({ row }) {
+  if (row.hidden && row.comment === null) {
+    return <Typography.Text type="secondary">Nhận xét đã được ẩn</Typography.Text>;
+  }
+  const comment = row.comment?.startsWith(demoPrefix)
+    ? row.comment.slice(demoPrefix.length)
+    : row.comment;
+  return comment ? (
+    <FeedbackText rows={4}>{comment}</FeedbackText>
+  ) : (
+    <Typography.Text type="secondary">Học viên chỉ chấm điểm.</Typography.Text>
+  );
 }
 
-function ReviewRow({ row, onModerate }) {
-  const { memberName, hidden, comment, createdAt } = row;
-  const demo = comment?.startsWith(demoPrefix);
-  const action = hidden ? 'Hiện nhận xét' : 'Ẩn nhận xét';
-  return (
-    <li className="scms-rating-row">
-      <div className="scms-rating-author">
-        <Avatar
-          size={40}
-          style={{
-            backgroundColor: 'var(--scms-soft-blue)',
-            color: 'var(--scms-blue)',
-            fontWeight: 700,
-            border: '1px solid var(--scms-blue-border)',
-          }}
-        >
-          {memberName.trim().charAt(0)}
-        </Avatar>
-        <div>
-          <strong style={{ color: 'var(--scms-text)', fontSize: 14 }}>{memberName}</strong>
-          <time dateTime={createdAt} style={{ fontSize: 12, color: 'var(--scms-muted)' }}>
-            {formatDate(createdAt)}
-          </time>
+function scoreColumn(title, dataIndex, width, className) {
+  return {
+    title,
+    dataIndex,
+    width,
+    align: 'center',
+    className: `scms-rating-score ${className}`,
+    render: (rating) => (
+      <>
+        <span className="scms-rating-label">{title}</span>
+        <RatingScore rating={rating} />
+      </>
+    ),
+  };
+}
+
+function reviewColumns(onModerate) {
+  return [
+    {
+      title: 'Học viên',
+      dataIndex: 'memberName',
+      width: onModerate ? '19%' : '17%',
+      render: (name, row) => (
+        <div className="scms-rating-author">
+          <strong>{name}</strong>
+          <div>
+            <time dateTime={row.createdAt}>{formatDate(row.createdAt)}</time>
+            {row.comment?.startsWith(demoPrefix) && ' · Demo'}
+          </div>
         </div>
-      </div>
-      <div className="scms-rating-content">
-        <div className="scms-rating-scores">
-          <Tag
-            color="blue"
-            icon={<StarFilled style={{ color: 'var(--scms-blue)' }} />}
-            style={{ margin: 0, borderRadius: 12, fontWeight: 500 }}
-          >
-            Khóa học: {row.courseStars}/5
-          </Tag>
-          <Tag
-            color="blue"
-            icon={<StarFilled style={{ color: 'var(--scms-blue)' }} />}
-            style={{ margin: 0, borderRadius: 12, fontWeight: 500 }}
-          >
-            HLV: {row.coachStars}/5
-          </Tag>
-          {demo && (
-            <Tag
-              style={{
-                margin: 0,
-                borderRadius: 10,
-                background: 'var(--scms-surface-soft)',
-                border: '1px solid var(--scms-border)',
-                color: 'var(--scms-muted)',
-                fontSize: 11,
-              }}
-            >
-              Demo
-            </Tag>
-          )}
-        </div>
-        <div className="scms-rating-comment-bubble">{commentText(comment)}</div>
-      </div>
-      <div className="scms-rating-controls">
-        <Tag
-          color={hidden ? 'default' : 'blue'}
-          style={{ margin: 0, borderRadius: 12, fontWeight: 500, padding: '3px 10px' }}
-        >
-          {hidden ? 'Đã ẩn' : 'Công khai'}
-        </Tag>
-        {onModerate && (
+      ),
+    },
+    {
+      title: 'Nhận xét',
+      key: 'comment',
+      className: 'scms-rating-comment',
+      render: (_, row) => <ReviewComment row={row} />,
+    },
+    scoreColumn('Khóa học', 'courseStars', 94, 'scms-rating-course'),
+    scoreColumn('HLV', 'coachStars', 86, 'scms-rating-coach'),
+    {
+      title: 'Hiển thị',
+      dataIndex: 'hidden',
+      className: 'scms-rating-visibility',
+      width: 104,
+      align: 'center',
+      render: (hidden) => (
+        <StatusTag value={hidden ? 'HIDDEN' : 'PUBLIC'} meta={RATING_VISIBILITY} />
+      ),
+    },
+    {
+      title: 'Kiểm duyệt',
+      key: 'moderate',
+      className: 'scms-rating-action',
+      hidden: !onModerate,
+      width: 158,
+      align: 'center',
+      render: (_, row) => {
+        const action = row.hidden ? 'Hiện nhận xét' : 'Ẩn nhận xét';
+        return (
           <Button
-            icon={hidden ? <EyeOutlined /> : <EyeInvisibleOutlined />}
-            aria-label={action + ' của ' + memberName}
+            icon={row.hidden ? <EyeOutlined /> : <EyeInvisibleOutlined />}
+            aria-label={action + ' của ' + row.memberName}
             onClick={() => onModerate(row)}
-            style={{ borderRadius: 8, fontWeight: 500 }}
           >
             {action}
           </Button>
-        )}
-      </div>
-    </li>
-  );
+        );
+      },
+    },
+  ];
 }
 
 function RatingList({ result, table, moderation }) {
@@ -169,21 +167,17 @@ function RatingList({ result, table, moderation }) {
       <RatingSummary meta={meta} />
       <section className="scms-rating-list">
         <header>
-          <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--scms-text)' }}>
-            Phản hồi của học viên
-          </h3>
-          <span style={{ fontSize: 13, color: 'var(--scms-muted)' }}>Mới nhất trước</span>
+          <h3>Phản hồi của học viên</h3>
+          <span>Mới nhất trước</span>
         </header>
-        <ul>
-          {data.map((row) => (
-            <ReviewRow key={row.id} row={row} onModerate={moderation ? setItem : undefined} />
-          ))}
-        </ul>
-        <Pagination
-          {...table.paginationProps(meta)}
-          hideOnSinglePage
-          responsive
-          onChange={(current, pageSize) => table.onTableChange({ current, pageSize })}
+        <Table
+          className="scms-responsive-table scms-rating-table"
+          rowKey="id"
+          tableLayout="fixed"
+          columns={reviewColumns(moderation ? setItem : undefined)}
+          dataSource={data}
+          pagination={{ ...table.paginationProps(meta), hideOnSinglePage: true, responsive: true }}
+          onChange={table.onTableChange}
         />
       </section>
       {item && <RatingModerationModal item={item} onClose={() => setItem(null)} />}

@@ -1,34 +1,6 @@
 import { CalendarOutlined, StarFilled } from '@ant-design/icons';
-import { Flex, Select, Tag } from 'antd';
-
-function SummaryTags({ rowCount, hasRatings, average }) {
-  return (
-    <Flex align="center" gap={8} wrap>
-      <Tag
-        color="blue"
-        icon={<CalendarOutlined />}
-        style={{ fontSize: 13, padding: '4px 10px', borderRadius: 12, margin: 0, fontWeight: 500 }}
-      >
-        {rowCount} buổi có nhận xét
-      </Tag>
-      {hasRatings && (
-        <Tag
-          color="blue"
-          icon={<StarFilled />}
-          style={{
-            fontSize: 13,
-            padding: '4px 10px',
-            borderRadius: 12,
-            margin: 0,
-            fontWeight: 600,
-          }}
-        >
-          Điểm trung bình: {average.toFixed(1)}/5.0
-        </Tag>
-      )}
-    </Flex>
-  );
-}
+import { Flex, Select } from 'antd';
+import { SPACING } from '@/theme/theme';
 
 export function ProgressHistoryToolbar({
   teaching,
@@ -40,10 +12,16 @@ export function ProgressHistoryToolbar({
   average,
 }) {
   return (
-    <Flex align="center" justify="space-between" wrap gap={12}>
+    <Flex
+      align="center"
+      justify="space-between"
+      wrap
+      gap={SPACING.MD}
+      className="scms-progress-toolbar"
+    >
       {teaching && (
         <Select
-          style={{ width: 280 }}
+          aria-label="Lọc theo học viên"
           allowClear
           placeholder="Tất cả học viên"
           value={selected}
@@ -51,9 +29,18 @@ export function ProgressHistoryToolbar({
           options={people.map(([value, label]) => ({ value, label }))}
         />
       )}
-      <div style={{ marginInlineStart: teaching ? 'auto' : undefined }}>
-        <SummaryTags rowCount={rowCount} hasRatings={hasRatings} average={average} />
-      </div>
+      <Flex align="center" wrap className="scms-progress-summary">
+        <span>
+          <CalendarOutlined aria-hidden="true" />
+          <strong>{rowCount}</strong> buổi có nhận xét
+        </span>
+        {hasRatings && (
+          <span>
+            <StarFilled aria-hidden="true" />
+            Điểm trung bình <strong>{average.toFixed(1)}/5</strong>
+          </span>
+        )}
+      </Flex>
     </Flex>
   );
 }

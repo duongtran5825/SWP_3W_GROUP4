@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { PERMISSIONS } from '@scms/shared';
-import { Alert, App, Button, Checkbox, Form, Input, Modal, Space } from 'antd';
+import { EditOutlined, LockOutlined, UnlockOutlined } from '@ant-design/icons';
+import { Alert, App, Button, Card, Checkbox, Form, Input, Modal } from 'antd';
+import { formatDateTime } from '@/utils/format';
 import { usePermission } from '@/hooks/usePermission';
 import { QUERY_KEYS } from '@/constants';
 import { COURSE_KEYS, COURSE_LIMITS, SUMMARY_STATUS } from '@/constants/courses';
@@ -65,6 +67,39 @@ function ActionModal({ mode, summary, mutation, onClose }) {
   );
 }
 
+function SummaryState({ summary, complete }) {
+  const published = summary.status === SUMMARY_STATUS.PUBLISHED;
+  return (
+    <div className="scms-summary-state">
+      {published ? <LockOutlined aria-hidden="true" /> : <EditOutlined aria-hidden="true" />}
+      <div>
+        {published ? (
+          <>
+            <strong>Tổng kết đã công bố và khóa chỉnh sửa.</strong>
+            <div className="scms-summary-revision">
+              <span>Lần công bố {summary.revision}</span>
+              {summary.publishedAt && (
+                <time dateTime={summary.publishedAt}>{formatDateTime(summary.publishedAt)}</time>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <strong>Bản nháp</strong>
+            <div>
+              {complete
+                ? 'Đã nhập đủ kết quả và mức tiến bộ cho tất cả học viên.'
+                : 'Cần lưu kết quả và mức tiến bộ cho tất cả học viên trước khi công bố.'}
+            </div>
+            {summary.revision > 0 && <div>Đã công bố {summary.revision} lần</div>}
+          </>
+        )}
+        {summary.reopenedReason && <div>Lý do mở lại: {summary.reopenedReason}</div>}
+      </div>
+    </div>
+  );
+}
+
 /** S4-15: công bố và mở lại theo quyền; refetch khi xung đột để không ghi vào bản đã khóa. */
 export function SummaryActions({ summary, canEdit }) {
   const { can } = usePermission();
@@ -96,28 +131,17 @@ export function SummaryActions({ summary, canEdit }) {
   const complete =
     summary.items.length > 0 && summary.items.every((row) => row.result && row.progress);
   return (
-    <Space orientation="vertical" className="scms-full-width">
-      {summary.status === SUMMARY_STATUS.PUBLISHED && (
-        <Alert type="success" showIcon title="Tổng kết đã công bố và khóa chỉnh sửa." />
-      )}
-      {summary.reopenedReason && (
-        <Alert type="info" title={`Lý do mở lại: ${summary.reopenedReason}`} />
-      )}
+    <Card className="scms-summary-actions">
+      <SummaryState summary={summary} complete={complete} />
       {canEdit && (
-        <>
-          <Button type="primary" disabled={!complete} onClick={() => setMode('publish')}>
-            Công bố tổng kết
-          </Button>
-          {!complete && (
-            <Alert
-              type="info"
-              title="Cần lưu kết quả và mức tiến bộ cho tất cả hội viên trước khi công bố."
-            />
-          )}
-        </>
+        <Button type="primary" disabled={!complete} onClick={() => setMode('publish')}>
+          Công bố tổng kết
+        </Button>
       )}
       {summary.status === SUMMARY_STATUS.PUBLISHED && can(PERMISSIONS.COURSE_SUMMARY_REOPEN) && (
-        <Button onClick={() => setMode('reopen')}>Mở lại tổng kết</Button>
+        <Button icon={<UnlockOutlined aria-hidden="true" />} onClick={() => setMode('reopen')}>
+          Mở lại tổng kết
+        </Button>
       )}
       {mode && (
         <ActionModal
@@ -127,6 +151,6 @@ export function SummaryActions({ summary, canEdit }) {
           onClose={() => setMode(null)}
         />
       )}
-    </Space>
+    </Card>
   );
 }

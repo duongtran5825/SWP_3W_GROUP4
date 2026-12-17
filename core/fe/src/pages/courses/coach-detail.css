@@ -113,39 +113,6 @@
   background: var(--scms-surface);
 }
 
-.scms-coach-detail .scms-rating-metrics {
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.scms-coach-detail .scms-rating-metrics > div {
-  background: var(--scms-surface-soft);
-  padding: 8px 4px;
-  box-shadow: none;
-}
-
-.scms-coach-detail .scms-rating-metrics dd {
-  font-size: 20px;
-}
-
-.scms-coach-detail .scms-rating-list header {
-  padding: 12px 16px;
-}
-
-.scms-coach-detail .scms-rating-row {
-  padding: 14px 16px;
-  gap: 8px;
-}
-
-.scms-coach-detail .scms-rating-author time {
-  margin-top: 0;
-}
-
-.scms-coach-detail .scms-rating-content p {
-  margin-top: 5px;
-  line-height: 1.6;
-}
-
 @media (max-width: 560px) {
   .scms-coach-detail .scms-coach-banner {
     padding: 18px 12px;

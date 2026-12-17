@@ -1,6 +1,6 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Button } from 'antd';
+import { Card } from 'antd';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ROUTES } from '@/constants';
@@ -11,6 +11,7 @@ import { ClassQueryState } from '@/pages/courses/ClassQueryState';
 import { listSummaries } from '@/services/course.service';
 import { SummaryFilters } from './SummaryFilters';
 import { SummaryTable } from './SummaryTable';
+import './courseSummaries.css';
 
 /** Danh sách đầu vào của S37, bao gồm bản đã công bố để HLV xem lại. */
 export default function CourseSummariesPage() {
@@ -25,17 +26,19 @@ export default function CourseSummariesPage() {
     <>
       <PageHeader
         title="Tổng kết khóa học"
-        subtitle="Theo dõi và hoàn thành tổng kết các lớp trong phạm vi được cấp."
+        subtitle="Theo dõi hạn nộp và trạng thái công bố tổng kết của từng lớp."
         extra={
-          <Link to={ROUTES.SCHEDULE}>
-            <Button icon={<ArrowLeftOutlined />}>Quay lại lịch tập</Button>
+          <Link className="scms-summaries-back" to={ROUTES.SCHEDULE}>
+            <ArrowLeftOutlined aria-hidden="true" /> Quay lại lịch tập
           </Link>
         }
       />
-      <SummaryFilters table={table} />
-      <ClassQueryState query={query}>
-        <SummaryTable query={query} table={table} />
-      </ClassQueryState>
+      <Card className="scms-summaries">
+        <SummaryFilters table={table} total={query.data?.meta?.total} />
+        <ClassQueryState query={query}>
+          <SummaryTable query={query} table={table} />
+        </ClassQueryState>
+      </Card>
     </>
   );
 }

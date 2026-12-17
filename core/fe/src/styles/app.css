@@ -1,3 +1,5 @@
+@import './responsiveTable.css';
+
 :root {
   color-scheme: light;
   font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
@@ -1168,16 +1170,14 @@ body {
   width: 100%;
 }
 
-.scms-permission-table,
-.scms-summaries-table {
+.scms-permission-table {
   border: 1px solid var(--scms-border) !important;
   border-radius: 12px;
   overflow: hidden;
   background: var(--scms-surface);
 }
 
-.scms-permission-table .ant-table-thead > tr > th,
-.scms-summaries-table .ant-table-thead > tr > th {
+.scms-permission-table .ant-table-thead > tr > th {
   background-color: var(--scms-surface-soft) !important;
   font-weight: 600;
   color: var(--scms-muted);
@@ -1187,13 +1187,11 @@ body {
   border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
 }
 
-.scms-permission-table .ant-table-thead > tr > th:last-child,
-.scms-summaries-table .ant-table-thead > tr > th:last-child {
+.scms-permission-table .ant-table-thead > tr > th:last-child {
   border-right: none !important;
 }
 
-.scms-permission-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td,
-.scms-summaries-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+.scms-permission-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   background-color: var(--scms-surface);
   color: var(--scms-text);
   padding: 12px 14px !important;
@@ -1202,16 +1200,14 @@ body {
   border-right: 1px solid var(--scms-border-soft, var(--scms-border)) !important;
 }
 
-.scms-permission-table .ant-table-tbody > tr.ant-table-measure-row > td,
-.scms-summaries-table .ant-table-tbody > tr.ant-table-measure-row > td {
+.scms-permission-table .ant-table-tbody > tr.ant-table-measure-row > td {
   padding: 0 !important;
   height: 0 !important;
   border: 0 !important;
   line-height: 0 !important;
 }
 
-.scms-permission-table .ant-table-tbody > tr > td:last-child,
-.scms-summaries-table .ant-table-tbody > tr > td:last-child {
+.scms-permission-table .ant-table-tbody > tr > td:last-child {
   border-right: none !important;
 }
 
@@ -1252,32 +1248,15 @@ body {
   color: var(--scms-text) !important;
 }
 
-.scms-summary-action-btn {
-  background-color: var(--scms-soft-blue, #eff6ff) !important;
-  color: var(--scms-blue, #2563eb) !important;
-  border: 1px solid var(--scms-blue-border, #dbeafe) !important;
-  transition: all 0.2s ease-in-out !important;
-}
-
-.scms-summary-action-btn:hover {
-  background-color: var(--scms-blue, #2563eb) !important;
-  color: var(--scms-on-accent, #ffffff) !important;
-  border-color: var(--scms-blue, #2563eb) !important;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
-}
-
-.scms-permission-table .ant-table-tbody > tr:hover > td,
-.scms-summaries-table .ant-table-tbody > tr:hover > td {
+.scms-permission-table .ant-table-tbody > tr:hover > td {
   background-color: var(--scms-surface-soft) !important;
 }
 
-.scms-summaries-table .ant-table-tbody > tr > td *,
 .scms-invoice-table .ant-table-tbody > tr > td *,
 .scms-permission-table .ant-table-tbody > tr > td * {
   color: var(--scms-text) !important;
 }
 
-.scms-summaries-table .ant-table-tbody > tr > td .ant-typography-secondary,
 .scms-invoice-table .ant-table-tbody > tr > td .ant-typography-secondary,
 .scms-permission-table .ant-table-tbody > tr > td .ant-typography-secondary {
   color: var(--scms-muted) !important;

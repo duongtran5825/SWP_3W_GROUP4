@@ -1,8 +1,10 @@
 import { Card, Flex } from 'antd';
 import { useState } from 'react';
+import { SPACING } from '@/theme/theme';
 import { ProgressTrend } from './ProgressTrend';
 import { ProgressHistoryTable } from './ProgressHistoryTable';
 import { ProgressHistoryToolbar } from './ProgressHistoryToolbar';
+import './progressHistory.css';
 
 export function ProgressHistory({ data, teaching }) {
   const [selected, setSelected] = useState();
@@ -17,7 +19,7 @@ export function ProgressHistory({ data, teaching }) {
   const average = marks.length ? marks.reduce((sum, row) => sum + row.rating, 0) / marks.length : 0;
   return (
     <Card className="scms-progress-history-card">
-      <Flex vertical gap={16}>
+      <Flex vertical gap={SPACING.MD}>
         <ProgressHistoryToolbar
           teaching={teaching}
           people={[...people]}

@@ -29,7 +29,7 @@ test('TC-S4-KHAI-UI-01: assigned coach saves drafts, different result requires a
   await signIn(page, f.coachToken, '/course-summaries');
   await page.getByRole('searchbox', { name: 'Tìm tổng kết' }).fill(f.prefix);
   await page.getByRole('searchbox', { name: 'Tìm tổng kết' }).press('Enter');
-  await page.getByRole('button', { name: 'Mở tổng kết' }).click();
+  await page.getByRole('link', { name: 'Mở tổng kết' }).click();
   const row = page.locator('.ant-table-row').filter({ hasText: f.member.fullName });
   await expect(row).toContainText('100%');
   await expect(page.getByRole('button', { name: 'Công bố tổng kết', exact: true })).toBeDisabled();
