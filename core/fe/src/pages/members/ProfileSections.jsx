@@ -1,5 +1,6 @@
 import {
   Alert,
+  App,
   Avatar,
   Button,
   Card,
@@ -10,12 +11,17 @@ import {
   Row,
   Space,
   Tag,
+  Tooltip,
   Typography,
+  Upload,
 } from 'antd';
-import { UserOutlined } from '@ant-design/icons';
+import { CameraOutlined, UserOutlined } from '@ant-design/icons';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { generatePath, Link } from 'react-router';
 import { StatusTag } from '@/components/common/StatusTag';
-import { ROUTES, USER_STATUS_META, VALIDATION } from '@/constants';
+import { QUERY_KEYS, ROUTES, USER_STATUS_META, VALIDATION } from '@/constants';
+import { useAuth } from '@/hooks/useAuth';
+import { uploadCoachPhoto } from '@/services/training.service';
 import { SPACING } from '@/theme/theme';
 import { normalizeOwnProfilePayload } from '@/utils/account';
 import { getApiOperationErrorMessage } from '@/utils/apiAvailability';
@@ -32,6 +38,10 @@ const getInitials = (name) =>
 
 /** Thẻ tổng quan tài khoản và số khóa học đã đăng ký (S1-45). */
 export function ProfileSummary({ profile, courseSummary, showCourses }) {
+  const { user } = useAuth();
+  const { message } = App.useApp();
+  const client = useQueryClient();
+
   const avatarUrl = usePhoto(
     'avatar',
     undefined,
@@ -40,12 +50,70 @@ export function ProfileSummary({ profile, courseSummary, showCourses }) {
     ),
   );
 
+  const uploadAvatar = useMutation({
+    mutationFn: (file) => uploadCoachPhoto({ kind: 'avatar', file }),
+    onError: (e) => message.error(e.message),
+    onSuccess: async () => {
+      await Promise.all(
+        [
+          ['coach-photo', user.id, 'avatar'],
+          [...QUERY_KEYS.MEMBERS, 'me', user.id],
+          ['training', user.id],
+          ['coaches'],
+        ].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+      message.success('Đã cập nhật ảnh đại diện');
+    },
+  });
+
   return (
     <Card className="scms-profile-card" variant="borderless">
       <div className="scms-profile-card__identity">
-        <Avatar size={88} src={avatarUrl} className="scms-profile-card__avatar">
-          {getInitials(profile.fullName) || <UserOutlined aria-hidden />}
-        </Avatar>
+        <Upload
+          accept="image/png,image/jpeg,image/webp"
+          showUploadList={false}
+          disabled={uploadAvatar.isPending}
+          beforeUpload={(file) => {
+            if (
+              !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+              !file.size ||
+              file.size > 2 * 1024 * 1024
+            ) {
+              message.error('Chọn ảnh JPG, PNG hoặc WebP tối đa 2 MB');
+            } else {
+              uploadAvatar.mutate(file);
+            }
+            return false;
+          }}
+        >
+          <Tooltip title="Bấm để chọn ảnh đại diện từ máy tính">
+            <div
+              style={{
+                position: 'relative',
+                display: 'inline-block',
+                cursor: 'pointer',
+                marginBottom: 12,
+              }}
+            >
+              <Avatar size={88} src={avatarUrl} className="scms-profile-card__avatar">
+                {getInitials(profile.fullName) || <UserOutlined aria-hidden />}
+              </Avatar>
+              <Button
+                type="primary"
+                shape="circle"
+                icon={<CameraOutlined />}
+                size="small"
+                loading={uploadAvatar.isPending}
+                style={{
+                  position: 'absolute',
+                  bottom: 2,
+                  right: 2,
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
+                }}
+              />
+            </div>
+          </Tooltip>
+        </Upload>
         <Typography.Title level={3}>{profile.fullName}</Typography.Title>
         <Space wrap>
           {profile.role?.name && <Tag color="blue">{profile.role.name}</Tag>}

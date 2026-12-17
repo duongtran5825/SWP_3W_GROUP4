@@ -19,6 +19,12 @@ const parseImage = (req, res, next) =>
     error ? next(ApiError.badRequest('Chọn ảnh JPG, PNG hoặc WebP, tối đa 2 MB')) : next(),
   );
 
+// Endpoint tải và đọc avatar cá nhân dành cho tất cả người dùng đăng nhập (Member, Staff, Admin, Coach)
+const ownAvatar = router.route('/me/avatar');
+ownAvatar.all(authenticate);
+ownAvatar.get(controller.ownPhoto('avatar'));
+ownAvatar.put(parseImage, controller.uploadPhoto('avatar'));
+
 router.get(
   '/me/coach-profile',
   authenticate,
