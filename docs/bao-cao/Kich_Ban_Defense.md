@@ -220,7 +220,25 @@
 
 ---
 
-## CÂU HỎI 13: Nhóm thiết kế và hiện thực các thao tác CRUD cho Người dùng (User) thế nào? Code nằm ở đâu?
+## CÂU HỎI 13: Nhóm em thiết kế API này thế nào? Lưu nó ở đâu? Hoạt động ra sao? (Mẫu câu trả lời vạn năng cho MỌI API)
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật cho bất kỳ API nào):
+> *"Dạ thưa thầy/cô, mô hình thiết kế và vòng đời hoạt động của mọi API trong hệ thống SCMS đều tuân thủ một kiến trúc 4 tầng tiêu chuẩn (Modular Architecture):
+> 1. **Định nghĩa tuyến đường (Routes - Lưu ở đâu?):** Các API được lưu tại thư mục `core/be/src/modules/<tên_module>/`. Mỗi module có file `.routes.js` định nghĩa endpoint RESTful (GET, POST, PUT, DELETE) kèm middleware xác thực (`authenticate`) và phân quyền (`authorize`).
+> 2. **Kiểm tra dữ liệu đầu vào (Validation):** Ngay khi request đến, middleware `validate` chạy **Zod Schema** để kiểm tra và làm sạch dữ liệu body/query/params trước khi cho phép vào Controller.
+> 3. **Xử lý nghiệp vụ (Controller & Service):** Controller nhận request, gọi sang file `.service.js` nơi chứa toàn bộ logic nghiệp vụ (gọi Prisma ORM tương tác database, kiểm tra ràng buộc kinh doanh, giao dịch transaction).
+> 4. **Phản hồi chuẩn hóa (Response Envelopes & Audit):** Dữ liệu trả về được bọc qua hàm chuẩn hóa `sendSuccess()`, đồng thời các thay đổi dữ liệu quan trọng đều được ghi nhật ký tự động vào bảng `audit_logs` ạ."*
+
+### 🔍 Action (Mở code chỉ điểm chung cho mọi API khi thầy cô hỏi):
+> *"Thưa thầy/cô, bất kỳ API nào trong hệ thống (dù là API Lớp học, Hóa đơn, Đăng ký hay Điểm danh), nhóm em đều cấu trúc theo đúng 4 file chuẩn trong module tương ứng:*
+> - 📂 `core/be/src/modules/<module_name>/<module>.routes.js` (Định nghĩa endpoint & bảo mật middleware)
+> - 📂 `core/be/src/modules/<module_name>/<module>.validation.js` (Định nghĩa luật validate Zod)
+> - 📂 `core/be/src/modules/<module_name>/<module>.service.js` (Xử lý nghiệp vụ cốt lõi & Prisma ORM)
+> - 📂 `core/be/src/modules/<module_name>/<module>.controller.js` (Tiếp nhận HTTP request/response)"*
+
+---
+
+## CÂU HỎI 14: Nhóm thiết kế và hiện thực các thao tác CRUD cho Người dùng (User) thế nào? Code nằm ở đâu?
 
 ### 💬 Câu trả lời (Dễ hiểu):
 > *"Dạ thưa thầy/cô, chức năng quản lý người dùng (User CRUD) được thiết kế và hiện thực hoàn chỉnh qua các thao tác:
@@ -238,3 +256,166 @@
 3. **Mở file giao diện Quản lý User & Xem trước tác động khóa (Frontend):**
    - 📂 `core/fe/src/pages/system/users/` (`UsersPage.jsx`, `UserLockImpact.jsx`, `useUserLock.js`)
    - 👉 **Chỉ tay vào trang quản lý người dùng và modal cảnh báo khóa tài khoản**.
+
+---
+
+## CÂU HỎI 15: Giải thích cách nhóm em cấu hình một API và gọi nó từ phía Frontend xuống Backend? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu):
+> *"Dạ thưa thầy/cô, quy trình từ lúc định nghĩa, cấu hình cho đến khi gọi một API từ giao diện người dùng (Frontend) xuống máy chủ (Backend) diễn ra theo các bước sau:
+> 1. **Bước 1 - Cấu hình và Hiện thực hóa tại Backend:**
+>    - Định nghĩa endpoint trong file `.routes.js` (ví dụ: `router.get('/classes', ...)`).
+>    - Gắn các middleware bảo mật: `authenticate` (xác thực JWT) và `authorize` (kiểm tra quyền RBAC).
+>    - Viết logic xử lý trong Service (`class.service.js`) dùng Prisma ORM truy vấn MySQL.
+> 2. **Bước 2 - Đóng gói dịch vụ gọi API tại Frontend (Service Layer):**
+>    - Tại thư mục `core/fe/src/services/`, khai báo hàm gọi API sử dụng Axios instance đã được cấu hình sẵn base URL và tự động đính kèm Bearer token (ví dụ: `export const listClasses = (params) => http.get('/classes', { params });`).
+> 3. **Bước 3 - Gọi API và hiển thị trên giao diện (TanStack Query / UI Component):**
+>    - Sử dụng thư viện **TanStack Query (React Query)** trong các trang React (ví dụ `useQuery({ queryKey: [...], queryFn: () => listClasses() })`). TanStack Query giúp quản lý trạng thái gọi API, caching, loading state và tự động đồng bộ dữ liệu cực kỳ mượt mà ạ."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service gọi API ở Frontend:**
+   - 📂 `core/fe/src/services/class.service.js` (hoặc `catalog.service.js`)
+   - 👉 **Chỉ tay vào hàm gọi `http.get / http.post`**.
+2. **Mở file Component sử dụng React Query (Frontend):**
+   - 📂 `core/fe/src/pages/courses/` hoặc `DashboardPage.jsx`
+   - 👉 **Chỉ tay vào hook `useQuery` hoặc `useMutation`**.
+3. **Mở file định nghĩa tuyến đường ở Backend:**
+   - 📂 `core/be/src/modules/class/class.routes.js`
+   - 👉 **Chỉ tay vào cấu hình `router.get('/', ...)`**.
+
+---
+
+## CÂU HỎI 16: Nhóm em xử lý các ràng buộc khi tạo lớp như thế nào? Ví dụ lớp trùng lịch hoặc ngày bắt đầu trước ngày đăng ký thì sao?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, hệ thống SCMS áp dụng các tầng ràng buộc nghiệp vụ cực kỳ chặt chẽ tại Backend khi tạo lớp học mới (`Class Creation Validation`) để ngăn chặn hoàn toàn dữ liệu không hợp lệ:
+> 1. **Kiểm tra trùng lịch tài nguyên (Room & Coach Overlap):** Backend (`validateResources`) kiểm tra toàn bộ các buổi học dự kiến của lớp. Nếu phòng tập đã bị chiếm chỗ bởi một lớp khác, hoặc Huấn luyện viên đã bận lịch dạy vào khung giờ đó, hệ thống ngay lập tức ném lỗi xung đột và từ chối tạo.
+> 2. **Ràng buộc thời gian & Ngày đăng ký (Date & Window Validation):** Zod validation và service kiểm tra tính logic của các mốc thời gian (như ngày bắt đầu khóa `startsOn`, thời gian mở/đóng đăng ký). Nếu chọn ngày bắt đầu trước ngày mở đăng ký hoặc ngày kết thúc không hợp lệ, hệ thống lập tức báo lỗi 400 Bad Request.
+> 3. **Ràng buộc số buổi chính xác 100% (Session Count Matching):** Mỗi bộ môn được cấu hình sẵn số buổi cố định. Backend tự động sinh danh sách buổi học từ lịch tuần (`buildSessions`) và bắt buộc tổng số buổi sinh ra phải khớp chính xác tuyệt đối với quy định của bộ môn.
+> 4. **Ràng buộc chuyên môn & Sức chứa:** HLV được phân công bắt buộc phải có chuyên môn dạy bộ môn đó, và sức chứa lớp không được vượt quá sức chứa tối đa của phòng tập."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service kiểm tra lịch trình và tài nguyên lớp học:**
+   - 📂 `core/be/src/modules/class/class-schedule.service.js`
+   - 👉 **Chỉ tay vào hàm `validateResources`, `buildSessions` và kiểm tra `overlaps`**.
+2. **Mở file Service xử lý tạo/sửa lớp:**
+   - 📂 `core/be/src/modules/class/class.service.js`
+   - 👉 **Chỉ tay vào Transaction tạo lớp và gọi kiểm tra ràng buộc**.
+
+---
+
+## CÂU HỎI 17: Giả sử học viên đã đăng ký lớp và lớp đang trong quá trình vận hành, Admin có hủy lớp được không? Nếu hủy, hệ thống xử lý hoàn tiền và thông báo cho học viên thế nào?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, hệ thống hoàn toàn cho phép Quản lý (Admin) hủy lớp học ngay cả khi đang trong quá trình vận hành thông qua quyền `CLASS_DELETE` (`DELETE /classes/:id`). Khi Admin thực hiện hủy lớp, Backend tự động thực hiện một chuỗi giao dịch (`Transaction`) toàn diện:
+> 1. **Cập nhật trạng thái:** Chuyển trạng thái lớp học sang `CANCELLED`, đồng thời hủy toàn bộ các buổi học (`ClassSession`) tương lai còn lại.
+> 2. **Hủy đăng ký & Hoàn tiền / Bồi hoàn tài chính (`compensateClassCancelled` & Settlement):** Tự động hủy các lượt đăng ký (`Enrollment`), tính toán và thực hiện cơ chế hoàn tiền hoặc bồi hoàn số buổi chưa học cho các hội viên đã thanh toán.
+> 3. **Tự động thông báo & Gửi Email (`queueClassEvent` & `deliverCourseEmail`):** Hệ thống tự động tạo sự kiện thông báo `CLASS_CANCELLED`, đẩy notif vào hệ thống và kích hoạt dịch vụ `Nodemailer` **gửi email tự động thông báo hủy lớp** trực tiếp đến hộp thư của từng hội viên đã đăng ký để học viên nắm bắt thông tin kịp thời ạ."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service xử lý hủy lớp và bồi hoàn:**
+   - 📂 `core/be/src/modules/class/class.service.js`
+   - 👉 **Chỉ tay vào hàm `cancel`**: Thấy việc gọi `compensateClassCancelled` và `queueClassEvent(db, item, Enums.NotificationKind.CLASS_CANCELLED, ...)`.
+2. **Mở file Service xử lý sự kiện thông báo và gửi email:**
+   - 📂 `core/be/src/modules/class/class-event.service.js`
+   - 👉 **Chỉ tay vào phần xử lý `isCancelled` và gọi `deliverCourseEmail`**.
+
+---
+
+## CÂU HỎI 18: Chức năng bảo trì phòng tập hoạt động ra sao? Nếu bảo trì phòng tập đang có hội viên tập luyện thì có ảnh hưởng gì đến hội viên không?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, chức năng bảo trì phòng tập (`Room Maintenance`) được thiết kế cực kỳ an toàn nhằm bảo vệ quyền lợi của hội viên:
+> 1. **Cơ chế hoạt động & Xem trước xung đột (Preview Conflicts):** Khi Admin lên lịch bảo trì phòng (chọn khoảng thời gian từ ngày A đến ngày B và lý do), hệ thống chạy hàm kiểm tra (`preview`) quét toàn bộ các buổi học (`ClassSession`) đang được xếp lịch trong phòng đó.
+> 2. **Chặn tuyệt đối nếu trùng lịch (Zero Disruption Policy):** Hệ thống đặt ra quy định nghiêm ngặt:
+>    - Bảo trì bắt buộc phải bắt đầu ở tương lai (không được bảo trì đột xuất khi lớp đang diễn ra).
+>    - Nếu trong khoảng thời gian bảo trì có bất kỳ lớp học nào đang được lên lịch, hệ thống sẽ **từ chối lưu lịch bảo trì (ném lỗi Conflict)** và liệt kê danh sách các buổi học bị ảnh hưởng để Admin biết.
+> 3. **Ảnh hưởng đến hội viên:** Do cơ chế chặn xung đột tự động này, hội viên **hoàn toàn không bị ảnh hưởng đột xuất** hay mất buổi tập. Admin phải dời lịch hoặc xử lý các lớp học đó trước khi có thể áp dụng kế hoạch bảo trì phòng ạ."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service xử lý bảo trì phòng tập:**
+   - 📂 `core/be/src/modules/room/room-maintenance.service.js`
+   - 👉 **Chỉ tay vào hàm `findConflicts` và `create`**: Thấy việc kiểm tra `range.startAt <= new Date()` và kiểm tra `sessions.length` để ném lỗi `ApiError.conflict` khi trùng lịch học.
+2. **Mở giao diện Bảo trì phòng (Frontend):**
+   - 📂 `core/fe/src/pages/courses/RoomMaintenanceModal.jsx`
+   - 👉 **Chỉ tay vào nút 'Xem buổi bị ảnh hưởng' và form đặt lịch bảo trì**.
+
+---
+
+## CÂU HỎI 19: Giải thích về luồng thanh toán SePay / Chuyển khoản trực tuyến trong hệ thống? Kèm code xử lý chính nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, luồng thanh toán trực tuyến tích hợp SePay / VietQR trong hệ thống SCMS được thiết kế tự động hóa an toàn qua các bước:
+> 1. **Khởi tạo & Sinh QR (Invoice & VietQR):** Khi hội viên đăng ký khóa học có phí, hệ thống tự động sinh hóa đơn (`Invoice`) trạng thái `PENDING` kèm mã QR SePay chứa đúng số tiền, số tài khoản và cú pháp nội dung chuyển khoản chuẩn.
+> 2. **Xử lý giao dịch (Webhook / Manual Claim):** Khi có giao dịch chuyển khoản (qua SePay Webhook hoặc hội viên bấm 'Tôi đã chuyển khoản'), backend gọi hàm **`applyTransfer`** trong một transaction có khóa bảo vệ (`FOR UPDATE`).
+> 3. **Khớp tiền & Kích hoạt quyền lợi (`settleInvoice`):**
+>    - Hàm `sumReceived` tổng hợp số tiền thực nhận.
+>    - Nếu nhận **đủ tiền** (`received === invoice.amount`), hệ thống gọi **`settleInvoice`**: cập nhật hóa đơn sang `PAID`, tự động kích hoạt quyền lợi ghi danh lớp học (`confirmCourseInvoice`), đóng các phiếu chờ và ghi nhận `AuditLog`.
+>    - Nếu nhận **thiếu**, hệ thống duy trì trạng thái `PENDING` và gia hạn thời gian giữ chỗ (`extendHolds`)."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service xử lý khớp tiền và áp dụng chuyển khoản:**
+   - 📂 `core/be/src/modules/payment/payment-apply.service.js`
+   - 👉 **Chỉ tay vào hàm `applyTransfer` và `settleInvoice`**: Thấy việc dùng khóa `FOR UPDATE` (`lockInvoice`), tính tổng tiền thực nhận (`sumReceived`), và gọi `settleInvoice` khi đủ tiền.
+2. **Mở file Service chốt hóa đơn và cấp quyền lợi khóa học:**
+   - 📂 `core/be/src/modules/course-order/course-hold.service.js` (hoặc `payment.service.js`)
+   - 👉 **Chỉ tay vào hàm `confirmCourseInvoice`**.
+
+---
+
+## CÂU HỎI 20: Giải thích về luồng gửi email tự động (Email Sending Flow) trong hệ thống? Kèm code xử lý chính nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, luồng gửi email tự động trong hệ thống SCMS được thiết kế thông minh và an toàn qua các điểm cốt lõi:
+> 1. **Thư viện & Cấu hình:** Sử dụng thư viện **Nodemailer** kết hợp giao thức **SMTP**, cấu hình tập trung qua các biến môi trường (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`) tại file `.env`.
+> 2. **Cơ chế Fallback thông minh (Dev-friendly):** Hàm `sendMail()` kiểm tra nếu môi trường chưa cấu hình `MAIL_HOST` (thường gặp khi chạy local dev), hệ thống **không gây lỗi**, mà tự động **ghi log nội dung email ra console** (`logger.warn`) để lập trình viên dễ dàng lấy link xác thực/reset pass. Ngược lại, nếu đã có cấu hình SMTP, Nodemailer sẽ kết nối và gửi email thật tới hộp thư người dùng.
+> 3. **Mẫu email đa dạng (Templates & Triggers):** Các mẫu HTML/Text được chuẩn hóa tại `mail-templates.js` (dùng cho xác thực tài khoản, quên mật khẩu, thông báo kết quả khóa học, thông báo hủy lớp), được kích hoạt tự động từ các service nghiệp vụ tương ứng."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service cấu hình và gửi email (Mailer):**
+   - 📂 `core/be/src/common/mail/mailer.js`
+   - 👉 **Chỉ tay vào hàm `sendMail` và `getTransporter`**: Thấy cách dùng Nodemailer cấu hình `createTransport` và cơ chế fallback ghi log khi chưa có `MAIL_HOST`.
+2. **Mở file định nghĩa các mẫu giao diện email (Templates):**
+   - 📂 `core/be/src/common/mail/mail-templates.js`
+   - 👉 **Chỉ tay vào các hàm tạo nội dung email HTML**.
+
+---
+
+## CÂU HỎI 21: Giải thích chi tiết về luồng cấu hình và xác thực JWT Authentication trong hệ thống? Kèm code xử lý chính nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, hệ thống xác thực JWT (JSON Web Token) trong SCMS được thiết kế bảo mật đa tầng qua các bước:
+> 1. **Cấp phát Token (Issuance):** Khi đăng nhập thành công, Backend ký một Access Token chứa `sub` (userId) và `version` (tokenVersion) bằng `jsonwebtoken` sử dụng khóa bí mật `JWT_SECRET`.
+> 2. **Truyền Token (Client Header):** Phía Frontend tự động đính kèm token vào header của mọi request dưới dạng `Authorization: Bearer <token>`.
+> 3. **Xác thực tại Middleware (`authenticate`):**
+>    - **Trích xuất & Giải mã:** Lấy token từ header, gọi `verifyAccessToken()` để kiểm tra chữ ký và hạn sử dụng (nếu hết hạn trả về mã lỗi `TOKEN_EXPIRED`).
+>    - **Kiểm tra phiên bản token (Token Version Check - Chống đổi mật khẩu lộ session):** So sánh `payload.version` với `user.tokenVersion` trong database. Nếu user đổi mật khẩu, `tokenVersion` tăng lên, token cũ lập tức bị vô hiệu hóa.
+>    - **Kiểm tra trạng thái tài khoản:** Đảm bảo `user.status` phải là `ACTIVE` (chặn user bị khóa).
+>    - Gán dữ liệu vào `req.user` cho các tầng sau sử dụng."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Middleware xác thực JWT (`authenticate`):**
+   - 📂 `core/be/src/common/middlewares/auth.middleware.js`
+   - 👉 **Chỉ tay vào hàm `authenticate`**: Giải thích việc trích xuất token, `verifyAccessToken`, kiểm tra `tokenVersion` và `user.status`.
+2. **Mở file tiện ích ký và giải mã JWT:**
+   - 📂 `core/be/src/common/utils/jwt.js`
+   - 👉 **Chỉ tay vào hàm `signAccessToken` và `verifyAccessToken`**.
+
+---
+
+## CÂU HỎI 23: Giải thích chi tiết về luồng đăng ký tài khoản mới cho người dùng trong hệ thống? Kèm code xử lý chính nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, luồng đăng ký tài khoản mới (`New User Registration Flow`) trong hệ thống SCMS được bảo mật và thực hiện qua các bước chuẩn hóa:
+> 1. **Rate Limiting & Validation:** Request gửi lên `POST /auth/register` trước tiên được bảo vệ bởi `authLimiter` (chống spam đăng ký), sau đó được kiểm tra định dạng qua Zod schema (`registerSchema`) kiểm tra email hợp lệ, mật khẩu mạnh và họ tên.
+> 2. **Kiểm tra trùng lặp & Băm mật khẩu (Hashing):** Backend kiểm tra xem email đã tồn tại trong CSDL chưa. Nếu chưa, mật khẩu thô được băm an toàn bằng **Bcrypt** (`hashPassword`).
+> 3. **Gán vai trò mặc định (Default Role Assignment):** Hệ thống tự động gán vai trò mặc định cho tài khoản mới đăng ký (thường là vai trò `MEMBER` / Hội viên) dựa trên cấu hình vai trò hệ thống (`defaultRole.id`).
+> 4. **Ghi nhận CSDL & Gửi email xác thực:** Tạo bản ghi user trong cơ sở dữ liệu qua Prisma, ghi nhận nhật ký `AuditLog` với action `REGISTER`, đồng thời tạo token xác thực email và gửi email kích hoạt qua **Nodemailer**."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service xử lý đăng ký:**
+   - 📂 `core/be/src/modules/auth/auth.service.js`
+   - 👉 **Chỉ tay vào hàm `register`**: Thấy việc băm mật khẩu (`hashPassword`), lấy role mặc định (`defaultRole.id`) và tạo user trong CSDL.
+2. **Mở file định nghĩa luật validate đăng ký (Zod):**
+   - 📂 `core/be/src/modules/auth/auth.validation.js`
+   - 👉 **Chỉ tay vào `registerSchema`**.
