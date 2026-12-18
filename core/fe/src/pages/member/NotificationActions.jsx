@@ -1,5 +1,5 @@
 import { CheckOutlined } from '@ant-design/icons';
-import { Alert, Button, Checkbox, Segmented, Typography } from 'antd';
+import { Alert, Button, Checkbox, Segmented } from 'antd';
 import { NOTIFICATION_READ_STATUS } from '@/constants';
 import { getApiOperationErrorMessage, shouldRetryApiQuery } from '@/utils/apiAvailability';
 
@@ -9,21 +9,15 @@ const READ_FILTERS = [
   { label: 'Đã đọc', value: NOTIFICATION_READ_STATUS.READ },
 ];
 
-/** Bộ lọc server và bộ đếm tổng từ API, không đếm riêng trang đang mở. */
-export function NotificationFilters({ table, query, onFilter }) {
+/** Lọc theo trạng thái trên máy chủ. */
+export function NotificationFilters({ table, onFilter }) {
   return (
-    <div className="scms-notification-page__summary">
-      <Segmented
-        options={READ_FILTERS}
-        value={table.filters.readStatus ?? ''}
-        onChange={onFilter}
-      />
-      {query.isSuccess && (
-        <Typography.Text className="scms-notification-page__count">
-          Chưa đọc: {query.data?.meta?.unreadCount ?? 0}
-        </Typography.Text>
-      )}
-    </div>
+    <Segmented
+      aria-label="Lọc thông báo"
+      options={READ_FILTERS}
+      value={table.filters.readStatus ?? ''}
+      onChange={onFilter}
+    />
   );
 }
 
@@ -88,17 +82,19 @@ export function NotificationSelection({
         indeterminate={selectedIds.length > 0 && selectedIds.length < unreadIds.length}
         onChange={(event) => onSelection(event.target.checked ? unreadIds : [])}
       >
-        Chọn mục chưa đọc trên trang
+        Chọn tin chưa đọc trên trang
       </Checkbox>
-      <Button
-        type="primary"
-        disabled={selectedIds.length === 0 || isBusy}
-        loading={bulkMutation.isPending}
-        icon={<CheckOutlined />}
-        onClick={() => bulkMutation.mutate(selectedIds)}
-      >
-        Đánh dấu đã đọc ({selectedIds.length})
-      </Button>
+      {selectedIds.length > 0 && (
+        <Button
+          type="primary"
+          disabled={isBusy}
+          loading={bulkMutation.isPending}
+          icon={<CheckOutlined aria-hidden="true" />}
+          onClick={() => bulkMutation.mutate(selectedIds)}
+        >
+          Đánh dấu đã đọc ({selectedIds.length})
+        </Button>
+      )}
     </div>
   );
 }

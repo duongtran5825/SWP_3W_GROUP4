@@ -587,58 +587,55 @@ a {
 .scms-notification-panel::-webkit-scrollbar-thumb:hover {
   background: var(--scms-subtle);
 }
-.scms-notification-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 .scms-notification-meta {
-  flex: 1;
-}
-.scms-notification-actions {
-  flex-shrink: 0;
-}
-.scms-notification-panel .scms-notification-item {
-  align-items: flex-start;
-  gap: 8px;
-  padding: 13px 4px;
-}
-.scms-notification-panel .scms-notification-meta {
   min-width: 0;
-}
-.scms-notification-list .scms-notification-item {
-  gap: 16px;
-  padding: 18px 12px;
-  border-bottom: 1px solid var(--scms-border-soft);
-}
-.scms-notification-list .scms-notification-meta {
-  min-width: 0;
-}
-.scms-notification-list .scms-notification-title {
-  margin-bottom: 6px;
-  color: var(--scms-text);
-}
-.scms-notification-list .scms-notification-description {
   overflow-wrap: anywhere;
 }
-.scms-notification-list .scms-notification-description .ant-typography {
-  margin-bottom: 5px;
+.scms-notification-title {
+  color: var(--scms-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
 }
-.scms-notification-list__item--unread {
-  background: var(--scms-surface-soft) !important;
-  border-color: var(--scms-border-soft) !important;
-}
-.scms-notification-list--compact .scms-notification-item {
-  padding: 11px 4px;
-}
-.scms-notification-list--compact .scms-notification-actions {
-  margin-inline-start: 8px;
+.scms-notification-item[data-unread='true'] .scms-notification-title {
+  font-weight: 700;
 }
 .scms-notification-message {
-  margin: 0 !important;
+  margin: 4px 0 0;
   color: var(--scms-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
+}
+.scms-notification-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--scms-subtle);
+}
+.scms-notification-details span + time {
+  padding-left: 10px;
+  border-left: 1px solid var(--scms-border);
+}
+.scms-notification-read.ant-btn {
+  padding-inline: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.scms-notification-panel .scms-notification-item {
+  padding: 12px;
+  border-bottom: 1px solid var(--scms-border-soft);
+}
+.scms-notification-panel .scms-notification-item[data-unread='true'] {
+  background: var(--scms-surface-soft);
+}
+.scms-notification-panel .scms-notification-message {
+  font-size: 13px;
+}
+.scms-notification-panel .scms-notification-read {
+  margin-top: 4px;
 }
 .scms-notification-panel__footer {
   display: flex;
@@ -648,36 +645,6 @@ a {
   border-top: 1px solid var(--scms-border);
   font-size: 13px;
   font-weight: 700;
-}
-.scms-notification-page__summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 15px;
-  color: var(--scms-text);
-  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
-  font-size: 16px;
-  font-weight: 750;
-}
-.scms-notification-page__count {
-  padding: 6px 11px;
-  color: var(--scms-blue);
-  background: var(--scms-surface-soft);
-  border: 1px solid var(--scms-border-soft);
-  border-radius: 999px;
-  font-family: Inter, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-}
-.scms-notification-page__actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--scms-border);
 }
 .scms-password-page {
   max-width: 700px;
@@ -848,28 +815,6 @@ a {
   .scms-calendar-day {
     min-height: 235px;
     padding: 9px;
-  }
-  .scms-notification-list .scms-notification-item {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 14px 8px;
-  }
-  .scms-notification-list .scms-notification-meta {
-    align-self: stretch;
-    width: 100%;
-  }
-  .scms-notification-list .scms-notification-actions {
-    align-self: flex-end;
-    margin: 0;
-  }
-  .scms-notification-page__summary {
-    align-items: flex-start;
-    flex-direction: column;
-    font-size: 15px;
-  }
-  .scms-notification-page__actions {
-    align-items: flex-start;
-    flex-direction: column;
   }
 }
 @media (prefers-reduced-motion: reduce) {

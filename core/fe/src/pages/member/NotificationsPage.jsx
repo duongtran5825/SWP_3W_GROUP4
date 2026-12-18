@@ -1,7 +1,8 @@
-import { Button, Card, Pagination, Space } from 'antd';
+import { Button, Card, Pagination } from 'antd';
 import { useState } from 'react';
 import { NotificationList } from '@/components/common/NotificationList';
 import { PageHeader } from '@/components/common/PageHeader';
+import { TABLE } from '@/constants';
 import { useNotificationReadActions, useNotifications } from '@/hooks/useNotifications';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import {
@@ -11,7 +12,34 @@ import {
 } from './NotificationActions';
 import './notifications.css';
 
-const isEmptyLaterPage = (page, items) => page > 1 && items.length === 0;
+function NotificationPagination({ table, query, clearSelection }) {
+  if (!query.isSuccess) return null;
+  if (table.params.page > 1 && query.data.data.length === 0) {
+    return (
+      <Button
+        onClick={() => {
+          table.setFilters({});
+          clearSelection();
+        }}
+      >
+        Về trang đầu
+      </Button>
+    );
+  }
+  if ((query.data.meta?.total ?? 0) <= TABLE.DEFAULT_PAGE_SIZE) return null;
+  return (
+    <div className="scms-notification-page__pagination">
+      <Pagination
+        responsive
+        {...table.paginationProps(query.data.meta)}
+        onChange={(page, pageSize) => {
+          table.onTableChange({ current: page, pageSize });
+          clearSelection();
+        }}
+      />
+    </div>
+  );
+}
 
 /** S21: lọc/phân trang, đọc từng mục hoặc nhóm; các mục lỗi vẫn giữ để retry. */
 export default function NotificationsPage() {
@@ -34,27 +62,34 @@ export default function NotificationsPage() {
     <div className="scms-notification-page">
       <PageHeader
         title="Thông báo"
-        subtitle="Nội dung, sự kiện và trạng thái đọc của tài khoản hiện tại"
+        extra={
+          query.isSuccess && (
+            <span className="scms-notification-page__count" role="status">
+              Chưa đọc: {query.data.meta?.unreadCount ?? 0}
+            </span>
+          )
+        }
       />
-      <Card variant="borderless" className="scms-workspace-card scms-notification-page__card">
-        <NotificationFilters
-          table={table}
-          query={query}
-          onFilter={(value) => {
-            table.setFilters({ readStatus: value || undefined });
-            setSelectedIds([]);
-          }}
-        />
-        <NotificationFeedback actions={actions} isBusy={isBusy} />
-        {!query.isError && (
-          <NotificationSelection
-            unreadIds={unreadIds}
-            selectedIds={selectedUnreadIds}
-            isBusy={isBusy}
-            bulkMutation={bulkMutation}
-            onSelection={setSelectedIds}
+      <Card className="scms-notification-page__card">
+        <div className="scms-notification-page__toolbar">
+          {!query.isError && (
+            <NotificationSelection
+              unreadIds={unreadIds}
+              selectedIds={selectedUnreadIds}
+              isBusy={isBusy}
+              bulkMutation={bulkMutation}
+              onSelection={setSelectedIds}
+            />
+          )}
+          <NotificationFilters
+            table={table}
+            onFilter={(value) => {
+              table.setFilters({ readStatus: value || undefined });
+              setSelectedIds([]);
+            }}
           />
-        )}
+        </div>
+        <NotificationFeedback actions={actions} isBusy={isBusy} />
         <NotificationList
           query={query}
           notifications={notifications}
@@ -65,27 +100,11 @@ export default function NotificationsPage() {
           isBusy={isBusy}
           failedIds={failedIds}
         />
-        {query.isSuccess && isEmptyLaterPage(table.params.page, notifications) && (
-          <Button
-            onClick={() => {
-              table.setFilters({});
-              setSelectedIds([]);
-            }}
-          >
-            Về trang đầu
-          </Button>
-        )}
-        {!query.isError && notifications.length > 0 && (
-          <Space className="scms-list-pagination">
-            <Pagination
-              {...table.paginationProps(query.data?.meta)}
-              onChange={(page, pageSize) => {
-                table.onTableChange({ current: page, pageSize });
-                setSelectedIds([]);
-              }}
-            />
-          </Space>
-        )}
+        <NotificationPagination
+          table={table}
+          query={query}
+          clearSelection={() => setSelectedIds([])}
+        />
       </Card>
     </div>
   );
