@@ -200,7 +200,7 @@
      * Chọn nhanh mốc thời gian (VD: bấm nút **"30 ngày"** hoặc **"Tháng này"**).
      * Tùy chỉnh `Từ ngày` – `Đến ngày`, chọn cách nhóm dữ liệu `Theo ngày`, `Theo tuần` hoặc `Theo tháng`.
      * Lọc theo `Gói tập`, `Tìm lớp học` hoặc `Tìm hội viên` cụ thể.
-     * Bật/tắt checkbox **"So với kỳ trước"** để hệ thống tự động so sánh tỷ lệ tăng trưởng so với khoảng thời gian liền trước.
+     * B bật/tắt checkbox **"So với kỳ trước"** để hệ thống tự động so sánh tỷ lệ tăng trưởng so với khoảng thời gian liền trước.
   5. **Quan sát Biểu đồ & Phân bổ nguồn thu:**
      * Chỉ vào **Biểu đồ thực thu** (Bar/Line chart) thể hiện dòng tiền theo thời gian thực.
      * Chỉ vào biểu đồ **Phân bổ nguồn thu** (Donut chart) theo kênh thanh toán.
@@ -399,9 +399,9 @@
   1. Trên thanh sidebar bên trái, mở rộng nhóm menu **"Lịch tập"** -> Bấm chọn **"Lớp học và lịch tập"** -> Chuyển sang tab **"Đăng ký / hủy hộ"** (hoặc truy cập giao diện hỗ trợ tại quầy).
   2. **Bước 1 - Tìm và chọn hội viên cần hỗ trợ:**
      * Tại ô tìm kiếm *"Gõ tên, email hoặc số điện thoại để tìm hội viên cần đăng ký hoặc hủy lớp"*, gõ và chọn hội viên cần hỗ trợ (VD: **Trần Hà Linh (Demo S4)**).
-     * Sau khi chọn hội viên, giao diện hiển thị 2 tab con: **Đã đăng ký** (danh sách các lớp hội viên đang tham gia để thực hiện hủy hộ nếu cần) và **Đăng ký mới** (danch sách các lớp đang mở để đăng ký hộ).
+     * Sau khi chọn hội viên, giao diện hiển thị 2 tab con: **Đã đăng ký** (danh sách các lớp hội viên đang tham gia để thực hiện hủy hộ nếu cần) và **Đăng ký mới** (danh sách các lớp đang mở để đăng ký hộ).
   3. **Bước 2 - Thực hiện Đăng ký hộ & Hủy hộ:**
-     * Chọn tab **"Đăng ký mới"**, tìm khóa học phù hợp và bấm nút **"Đăng ký hộ"** để tạo đơn và xác nhận.
+     * Chọn tab **"Đăng ký mới"**, tìm khóa học phù hợp (VD: *Lớp Fitness của HLV Dương* hoặc *Lớp Yoga*) và bấm nút **"Đăng ký hộ"** trên thẻ lớp học để tạo đơn và xác nhận.
      * Chuyển sang tab **"Đã đăng ký"**, chọn lớp đã tham gia và bấm nút **"Hủy đăng ký" (Hủy hộ)** để thực hiện hủy đăng ký lớp hộ hội viên.
 
 * **Lời thoại (Nói) - Dương trình bày (Có làm rõ phân quyền HLV):**
@@ -634,8 +634,6 @@
 
 ---
 
----
-
 ## 👤 Người 3 - Coach & Training Flow (Khôi)
 
 ### 20. Demo Huấn luyện viên xem Dashboard cá nhân (Coach Dashboard Overview)
@@ -799,7 +797,7 @@
      * Màn hình chia làm 2 tab ngang chính: **Tài khoản** và **Hồ sơ huấn luyện viên**.
   2. **Bước 2 - Xem và Sửa thông tin tài khoản cá nhân (Tab "Tài khoản"):**
      * **Khối thông tin bên trái:** Hiển thị ảnh đại diện (Avatar), tên (*Nguyễn Văn Yoga*), huy hiệu vai trò (*Huấn luyện viên*), trạng thái (*Hoạt động*), email, số điện thoại và số khóa học đã đăng ký.
-     * **Khối chỉnh sửa bên phải ("Thông tin cá nhân"):** Cho phép chỉnh sửa trực tiếp các trường *Họ và tên*, *Số điện thoại*, *Email*.
+     * **Khối chỉnh sửa bên bên phải ("Thông tin cá nhân"):** Cho phép chỉnh sửa trực tiếp các trường *Họ và tên*, *Số điện thoại*, *Email*.
      * Bấm nút **"Lưu thay đổi"** -> Hệ thống cập nhật thông tin tài khoản cá nhân thành công.
      * Ngoài ra, có nút **"Đổi mật khẩu"** ở góc trên bên phải để thực hiện đổi mật khẩu bảo mật khi cần.
   3. **Bước 3 - Xem và Sửa Hồ sơ huấn luyện viên (Tab "Hồ sơ huấn luyện viên"):**
@@ -928,21 +926,28 @@
 
 ---
 
-### 30. Giải thích Hội đồng về Phân hệ "Gói thành viên" (Membership Plans - Out-of-Scope Explanation)
+### 30. Demo Quản lý & Đăng ký Gói thành viên / Gói tập (Membership Plans Management & Purchase)
 * **Người nói:** Kiệt
-* **Địa chỉ Localhost:** `http://localhost:5173/` (phân hệ **Gói thành viên** trong nhóm Tài chính của hội viên)
+* **Địa chỉ Localhost:** `http://localhost:5173/membership-plans` (phân hệ **Gói thành viên** trong nhóm Tài chính)
 * **Thao tác trên màn hình:**
-  1. Khi lướt qua mục **"Tài chính"** -> **"Gói thành viên"** trên thanh sidebar, màn hình hiển thị trạng thái *"Chưa có gói tập"*.
-  2. Kiệt chủ động dừng lại vài giây để giải thích định hướng phạm vi của đồ án trước hội đồng.
+  1. **Bước 1 - Truy cập phân hệ Gói thành viên:**
+     * Đăng nhập với tài khoản Quản lý hoặc Hội viên.
+     * Trên thanh sidebar bên trái, chọn nhóm **"Tài chính"** -> Bấm chọn **"Gói thành viên"** (đường dẫn `http://localhost:5173/membership-plans`).
+  2. **Bước 2 - Xem danh sách gói tập & Quyền lợi:**
+     * Màn hình **Gói thành viên** hiển thị danh sách các gói tập gym định kỳ (bán theo tháng, thời hạn, quyền lợi và giá tiền của từng gói).
+  3. **Bước 3 - Tạo mới hoặc Sửa gói tập (Dành cho Admin / Quản lý):**
+     * Với tài khoản Quản lý, bấm nút **"+ Tạo gói tập"** (hoặc Sửa gói) để thiết lập tên gói, thời hạn (số tháng/ngày), giá tiền và các đặc quyền sử dụng phòng tập gym, sau đó bấm lưu.
 
-* **Lời thoại (Nói) - Kiệt trình bày:**
-  > "Dạ thưa thầy cô, tại phân hệ **'Gói thành viên'** trong nhóm Tài chính của hội viên, nhóm em xin phép được giải thích rõ định hướng phạm vi (Scope) của đồ án:
-  > - **Lý do không triển khai (Out-of-Scope):** Trong mô hình vận hành của hệ thống SCMS (Sports Center Management System), nhóm em tập trung giải quyết bài toán cốt lõi là **Quản lý đào tạo theo khóa học chuyên đề (Course-based Enrollment)** và **Thanh toán từng khóa qua hóa đơn tích hợp SePay**. 
-  > - Do giới hạn thời gian và quy mô đồ án tốt nghiệp, tính năng quản lý gói hội viên định kỳ (Membership Subscriptions) được nhóm em xác định là tính năng mở rộng (Out-of-Scope) và tạm thời được gác lại (Deferred) để dồn toàn lực hoàn thiện các nghiệp vụ trọng tâm về xếp lịch, điểm danh, quản lý phòng tập, bài tập HLV và đối soát tài chính khóa học. Em xin cảm ơn thầy cô đã lắng nghe ạ."
+* **Lời thoại (Nói):**
+  > "Dạ tiếp theo là mục 30 — **Quản lý và Đăng ký Gói thành viên / Gói tập (Membership Plans)** tại đường dẫn `/membership-plans`.
+  >
+  > Bên cạnh việc đăng ký các khóa học chuyên đề theo buổi, hệ thống SCMS còn hỗ trợ phân hệ **Gói thành viên** dành cho các dịch vụ tập gym định kỳ bán theo tháng:
+  > - **Danh sách gói tập & Quyền lợi:** Hội viên và quản lý có thể theo dõi danh sách các gói thành viên hiện hành (như gói tháng, gói năm), nắm bắt rõ thời hạn, quyền lợi tập luyện và mức phí tương ứng.
+  > - **Quản lý & Tạo gói tập:** Với tài khoản Quản lý trung tâm, hệ thống cung cấp giao diện quản trị cho phép tạo mới, cấu hình thời gian và giá cước cho từng gói tập một cách linh hoạt, đáp ứng toàn diện mô hình vận hành của một trung tâm thể thao đa dịch vụ."
 
 * **Vị trí code:**
-  * **Frontend (FE):** `core/fe/src/pages/` (phân hệ membership/subscription sơ khai)
-  * **Backend (BE):** Không triển khai (Out-of-scope theo CR-02)
+  * **Frontend (FE):** `core/fe/src/pages/operations/PlansPage.jsx` & `PlanEditor.jsx`
+  * **Backend (BE):** `core/be/src/modules/membership-plan/`
 
 ---
 
@@ -1120,21 +1125,3 @@
   > 3. **Khả năng đáp ứng thực tế cao:** Giải quyết trọn vẹn mọi bài toán vận hành từ quản lý hạ tầng, tài chính, đào tạo cho đến chăm sóc hội viên tại trung tâm.
   > 
   > Phần trình bày của nhóm em đến đây là kết thúc. Chúng em xin chân thành cảm ơn quý thầy cô trong hội đồng đã lắng nghe, và chúng em rất mong nhận được những ý kiến đóng góp, nhận xét quý báu từ quý thầy cô để đề tài của nhóm ngày càng hoàn thiện hơn. Chúng em xin trân trọng cảm ơn!"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
