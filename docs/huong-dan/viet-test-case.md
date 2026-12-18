@@ -1,7 +1,4 @@
 # Ghi nhận kiểm thử và nghiệm thu
-
-Trong checkout hiện tại không có thư mục `docs/kiem-thu`, workbook `SWP391_TestCase.xlsx` hoặc các log/kết quả chạy từng được lưu ở đó. Vì vậy không dùng các trạng thái hay kết quả cũ làm bằng chứng nghiệm thu. Test thực thi hiện nằm trong `core/be/src`, `core/be/tests`, `core/fe/src` và `tests/e2e`.
-
 Các lệnh có trong dự án:
 
 ```bash

@@ -82,5 +82,3 @@ Các đường dẫn dưới đây dùng với tiền tố API của môi trư�
 | I | Phát lại chính giao dịch của I theo [hướng dẫn demo hội đồng](demo-hoi-dong.md). | Callback cùng ID cho kết quả `DUPLICATE` và số bản ghi thanh toán của I giữ nguyên. |
 | Buổi chưa điểm danh của B | M mở chi tiết B và đối chiếu với buổi đã điểm danh. | API trả `attendance: null` cho buổi chưa có bản ghi. Chưa có bản ghi là trạng thái khác với vắng mặt. |
 | C_BAD | Dùng HLV đối chứng thử công bố tổng kết thiếu kết quả hoặc mức tiến bộ. | Tổng kết C_BAD vẫn là `DRAFT`. Kết quả đã công bố của C vẫn hiển thị cho M. |
-
-[Bộ kiểm tra demo hội đồng cũ](../../scripts/council-demo-checks.mjs) còn gọi các route đổi khóa và nhận xét từng buổi chưa được mount; vì vậy [script xác minh](../../scripts/verify-council-demo.mjs) không thể hoàn tất với router hiện hành và không phải bằng chứng kiểm thử hợp lệ. API ghi điểm danh đã được mount nhưng nhận xét từng buổi thì chưa. Cập nhật script và kiểm tra [router hiện hành](../../core/be/src/routes.js) trước khi dùng lại.

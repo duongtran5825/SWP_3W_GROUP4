@@ -2,7 +2,7 @@
 
 [Đặc tả S3-13](s3-13-dac-ta-ho-so-tong-ket-va-bao-cao.md) mô tả quyền, phạm vi dữ liệu, cách tính báo cáo và ERD cho các luồng hồ sơ, tổng kết, đánh giá và báo cáo.
 
-Đã đối chiếu với router Express và các router module tại HEAD `d5f7fa6` (16/12/2026). Backend API không đổi so với `f053b89`. Bảng liệt kê 194 cặp phương thức và đường dẫn, gồm các bí danh hóa đơn dưới `/payments/invoices`. Thêm tiền tố lấy từ `API_PREFIX` (mặc định `/api/v1`). Các quyền phân cách bằng dấu phẩy là lựa chọn thay thế theo `authorize`; service có thể kiểm tra thêm quyền sở hữu, lớp phụ trách hoặc trạng thái dữ liệu.
+Đã đối chiếu với router Express và các router module tại HEAD `d5f7fa6` (16/12/2026). Backend API không đổi so với `f053b89`. Bảng liệt kê 196 cặp phương thức và đường dẫn, gồm các bí danh hóa đơn dưới `/payments/invoices`. Thêm tiền tố lấy từ `API_PREFIX` (mặc định `/api/v1`). Các quyền phân cách bằng dấu phẩy là lựa chọn thay thế theo `authorize`; service có thể kiểm tra thêm quyền sở hữu, lớp phụ trách hoặc trạng thái dữ liệu.
 
 Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-khoa-hoc-va-demo.md) và [hướng dẫn Swagger](../tai-lieu-swagger/README.md). Các dòng liên quan đến gói tập phản ánh route đã đăng ký ở backend. Quyền và tính khả dụng trên giao diện phụ thuộc cấu hình từng tài khoản.
 
@@ -19,7 +19,7 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | GET | `/attendance/courses` | SCHEDULE_VIEW_OWN | `core/be/src/modules/course-history/course-history.routes.js` |
 | GET | `/attendance/courses/:classId` | SCHEDULE_VIEW_OWN | `core/be/src/modules/course-history/course-history.routes.js` |
 | GET | `/attendance/history/me` | SCHEDULE_VIEW_OWN | `core/be/src/modules/attendance/attendance-history.routes.js` |
-| GET | `/audit-logs` | Xem middleware chung/service | `core/be/src/modules/audit/audit.routes.js` |
+| GET | `/audit-logs` | AUDIT_READ | `core/be/src/modules/audit/audit.routes.js` |
 | GET | `/auth/me` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | GET | `/auth/support-contacts` | Xem middleware chung/service | `core/be/src/modules/auth/auth.routes.js` |
 | GET | `/classes` | CLASS_READ, CLASS_READ_ALL | `core/be/src/modules/class/class.routes.js` |
@@ -52,6 +52,7 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | GET | `/invoices/:id/receipt` | INVOICE_READ_OWN, INVOICE_EXPORT_OWN, INVOICE_EXPORT | `core/be/src/modules/payment/invoice.routes.js` |
 | GET | `/invoices/:id/receipt.pdf` | INVOICE_EXPORT, INVOICE_EXPORT_OWN, INVOICE_READ_OWN | `core/be/src/modules/payment/invoice.routes.js` |
 | GET | `/invoices/me` | INVOICE_READ_OWN, INVOICE_READ_ALL | `core/be/src/modules/payment/invoice.routes.js` |
+| GET | `/me/avatar` | Đăng nhập | `core/be/src/modules/profile/profile.routes.js` |
 | GET | `/me/coach-profile` | COACH_PROFILE_UPDATE_OWN | `core/be/src/modules/profile/profile.routes.js` |
 | GET | `/me/coach-profile/avatar` | COACH_PROFILE_UPDATE_OWN | `core/be/src/modules/profile/profile.routes.js` |
 | GET | `/me/coach-profile/cover` | COACH_PROFILE_UPDATE_OWN | `core/be/src/modules/profile/profile.routes.js` |
@@ -64,7 +65,7 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | GET | `/members/:id/profile` | MEMBER_READ | `core/be/src/modules/profile/profile.routes.js` |
 | GET | `/members/:memberId/course-history` | ATTENDANCE_MANAGE | `core/be/src/modules/course-history/course-history.routes.js` |
 | GET | `/members/:memberId/course-history/:classId` | ATTENDANCE_MANAGE | `core/be/src/modules/course-history/course-history.routes.js` |
-| GET | `/members/me` | Xem middleware chung/service | `core/be/src/modules/member/member.routes.js` |
+| GET | `/members/me` | Đăng nhập | `core/be/src/modules/member/member.routes.js` |
 | GET | `/members/summary` | MEMBER_READ | `core/be/src/modules/member/member.routes.js` |
 | GET | `/membership-plans` | MEMBERSHIP_PLAN_READ | `core/be/src/modules/membership-plan/membership-plan.routes.js` |
 | GET | `/memberships/:id` | MEMBERSHIP_READ_OWN, MEMBERSHIP_READ_ALL | `core/be/src/modules/membership/membership.routes.js` |
@@ -82,18 +83,18 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | GET | `/payments/invoices/me` | INVOICE_READ_OWN, INVOICE_READ_ALL | `core/be/src/modules/payment/invoice.routes.js` |
 | GET | `/payments/me` | PAYMENT_READ_OWN, PAYMENT_READ_ALL | `core/be/src/modules/payment/payment.routes.js` |
 | GET | `/permissions` | ROLE_READ | `core/be/src/modules/permission/permission.routes.js` |
-| GET | `/reconciliations` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| GET | `/reconciliations/:id` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| GET | `/reconciliations/summary` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| GET | `/reconciliations` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| GET | `/reconciliations/:id` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| GET | `/reconciliations/summary` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | GET | `/refunds` | PAYMENT_REFUND | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | GET | `/refunds/me` | INVOICE_READ_OWN, SCHEDULE_VIEW_OWN | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | GET | `/reports/course-summaries` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/reports/course-summaries/export` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | GET | `/reports/course-summaries/filters` | COURSE_SUMMARY_VIEW_ALL | `core/be/src/modules/course-summary/course-summary.routes.js` |
-| GET | `/reports/dashboard` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
+| GET | `/reports/dashboard` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/export` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
-| GET | `/reports/members` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
-| GET | `/reports/members/export` | Xem middleware chung/service | `core/be/src/modules/report/report.routes.js` |
+| GET | `/reports/members` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
+| GET | `/reports/members/export` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/reports/revenue` | REPORT_VIEW | `core/be/src/modules/report/report.routes.js` |
 | GET | `/roles` | ROLE_READ | `core/be/src/modules/role/role.routes.js` |
 | GET | `/roles/:id` | ROLE_READ | `core/be/src/modules/role/role.routes.js` |
@@ -115,7 +116,7 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | PATCH | `/classes/:id/coach` | CLASS_UPDATE | `core/be/src/modules/membership-freeze/membership-freeze.routes.js` |
 | PATCH | `/classes/sessions/:id` | CLASS_UPDATE | `core/be/src/modules/membership-freeze/membership-freeze.routes.js` |
 | PATCH | `/course-ratings/:id/moderation` | COURSE_RATING_MODERATE | `core/be/src/modules/course-summary/course-summary.routes.js` |
-| PATCH | `/members/me` | Xem middleware chung/service | `core/be/src/modules/member/member.routes.js` |
+| PATCH | `/members/me` | Đăng nhập | `core/be/src/modules/member/member.routes.js` |
 | PATCH | `/notifications/:id/read` | Đăng nhập, chỉ tài khoản hiện tại | `core/be/src/modules/notification/notification.routes.js` |
 | PATCH | `/notifications/read` | Đăng nhập, chỉ tài khoản hiện tại | `core/be/src/modules/notification/notification.routes.js` |
 | PATCH | `/roles/:id/default` | ROLE_UPDATE | `core/be/src/modules/role/role.routes.js` |
@@ -163,15 +164,15 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | POST | `/payments/invoices/:invoiceId/cash` | PAYMENT_RECORD_CASH | `core/be/src/modules/payment/payment.routes.js` |
 | POST | `/payments/invoices/expiry` | Đăng nhập | `core/be/src/modules/payment/payment.routes.js` |
 | POST | `/payments/sepay/webhook` | Public route, header `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` | `core/be/src/modules/payment/sepay.routes.js` |
-| POST | `/reconciliations/:id/accept` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/confirm` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/contacts` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/ignore` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/map` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/refund` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/reject` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/:id/renew` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
-| POST | `/reconciliations/sync` | Xem middleware chung/service | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/accept` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/confirm` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/contacts` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/ignore` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/map` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/refund` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/reject` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/:id/renew` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
+| POST | `/reconciliations/sync` | PAYMENT_RECONCILE | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | POST | `/refunds/:id/complete` | PAYMENT_REFUND | `core/be/src/modules/reconciliation/reconciliation.routes.js` |
 | POST | `/roles` | ROLE_CREATE | `core/be/src/modules/role/role.routes.js` |
 | POST | `/room-types` | ROOM_CREATE | `core/be/src/modules/room-type/room-type.routes.js` |
@@ -186,6 +187,7 @@ Xem [quy ước API](api-convention.md), [mô hình khóa học](s3-10-mo-hinh-k
 | PUT | `/classes/:id/ratings` | COURSE_RATING_WRITE_OWN | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | PUT | `/classes/:id/summary/items/:itemId` | COURSE_SUMMARY_MANAGE_ASSIGNED | `core/be/src/modules/course-summary/course-summary.routes.js` |
 | PUT | `/classes/sessions/:id/attendance` | ATTENDANCE_RECORD, ATTENDANCE_MANAGE | `core/be/src/modules/membership-freeze/membership-freeze.routes.js` |
+| PUT | `/me/avatar` | Đăng nhập | `core/be/src/modules/profile/profile.routes.js` |
 | PUT | `/me/coach-profile` | COACH_PROFILE_UPDATE_OWN | `core/be/src/modules/profile/profile.routes.js` |
 | PUT | `/me/coach-profile/avatar` | COACH_PROFILE_UPDATE_OWN | `core/be/src/modules/profile/profile.routes.js` |
 | PUT | `/me/coach-profile/cover` | COACH_PROFILE_UPDATE_OWN | `core/be/src/modules/profile/profile.routes.js` |
