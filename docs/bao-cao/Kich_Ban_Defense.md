@@ -419,3 +419,195 @@
 2. **Mở file định nghĩa luật validate đăng ký (Zod):**
    - 📂 `core/be/src/modules/auth/auth.validation.js`
    - 👉 **Chỉ tay vào `registerSchema`**.
+
+---
+
+## CÂU HỎI 24: Nhóm em xử lý các ràng buộc về số buổi khi tạo lớp (khớp chính xác 100% với số buổi quy định của bộ môn) như thế nào? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, ràng buộc số buổi của khóa học (`Session Count Constraint`) được hệ thống xử lý cực kỳ chặt chẽ tại Backend khi tạo lớp mới qua hàm **`assertSessionCount`**:
+> 1. **Lấy số buổi quy định của bộ môn:** Mỗi bộ môn (`Subject`) trong cơ sở dữ liệu được cấu hình sẵn một số buổi cố định (trường `sessionCount`, ví dụ: bộ môn Fitness là 40 buổi, Yoga là 8 buổi).
+> 2. **Tự động sinh danh sách buổi học (`buildSessions`):** Dựa trên khoảng thời gian `startsOn`, `endsOn` và lịch tuần (`weeklySchedule`), Backend tự động tính toán và sinh ra toàn bộ các mốc thời gian diễn ra buổi học (`ClassSession`).
+> 3. **Kiểm tra khớp tuyệt đối 100% (`assertSessionCount`):** Hàm kiểm tra đối chiếu: `if (sessions.length !== required) throw ApiError.businessRule(...)`. Nếu số buổi sinh ra nhiều hơn hoặc ít hơn số buổi quy định của bộ môn, hệ thống ngay lập tức từ chối tạo và trả về thông báo lỗi chi tiết cho người dùng ạ."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service xử lý sinh lịch và kiểm tra số buổi:**
+   - 📂 `core/be/src/modules/class/class-schedule.service.js`
+   - 👉 **Chỉ tay vào hàm `assertSessionCount` và `validateResources`**: Thấy cách lấy `subject.sessionCount`, sinh `sessions` từ `buildSessions` và đối chiếu điều kiện `sessions.length !== required`.
+
+---
+
+## CÂU HỎI 25: Nhóm em xử lý ràng buộc Kiểm tra trùng lịch tài nguyên (Room & Coach Overlap) như thế nào? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, ràng buộc kiểm tra trùng lịch phòng tập và huấn luyện viên (`Room & Coach Overlap Validation`) được thực hiện vô cùng tối ưu và chính xác qua hàm **`assertSessionResources`**:
+> 1. **Truy vấn phạm vi thời gian (Bounding Window Query):** Khi tạo hoặc sửa lớp, hệ thống quét mốc thời gian sớm nhất và muộn nhất của tất cả các buổi học dự kiến để lọc nhanh các buổi học đã có trong CSDL (giúp tối ưu hiệu năng truy vấn).
+> 2. **Lọc theo tài nguyên (`OR` condition):** Hệ thống kiểm tra các buổi học đang ở trạng thái `SCHEDULED` thuộc các lớp không bị hủy (`CANCELLED`), có chung `roomId` hoặc `coachId` với lịch sắp xếp.
+> 3. **Kiểm tra giao nhau thời gian chính xác (`overlaps`):** Sử dụng thuật toán toán học kiểm tra khoảng thời gian giao nhau (`a.startAt < b.endAt && b.startAt < a.endAt`). Nếu có bất kỳ sự trùng lặp nào về phòng hoặc HLV (hoặc phòng đang trong thời gian bảo trì), hệ thống lập tức **ném lỗi xung đột `ApiError.conflict('Phòng hoặc HLV bị trùng lịch')`** và chặn giao dịch lại ạ."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service kiểm tra tài nguyên buổi học & Trùng lịch:**
+   - 📂 `core/be/src/modules/class/session-resource.service.js`
+   - 👉 **Chỉ tay vào hàm `assertSessionResources`**: Giải thích cách dùng bounding window (`min/max`), điều kiện `OR` cho `coachId`/`roomId`, và hàm `overlaps`.
+
+---
+
+## CÂU HỎI 26: Nhóm em xử lý ràng buộc Chuyên môn & Sức chứa (Sức chứa không quá phòng, Phòng đúng loại bộ môn, HLV đúng chuyên môn) như thế nào? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, các ràng buộc về sức chứa và chuyên môn tài nguyên (`Capacity & Specialty Validation`) được hệ thống kiểm tra nghiêm ngặt ngay tại hàm `validateResources` khi tạo hoặc sửa lớp:
+> 1. **Kiểm tra Sức chứa (`Capacity Check`):** Hệ thống so sánh `data.capacity > room.capacity`. Nếu sĩ số lớp đặt ra vượt quá sức chứa tối đa của phòng tập được chọn, Backend lập tức ném lỗi nghiệp vụ từ chối tạo.
+> 2. **Kiểm tra Phòng phục vụ Bộ môn (`assertRoomServesSubject`):** Kiểm tra xem loại phòng (`RoomType`) của phòng đó có nằm trong danh sách các bộ môn được phép giảng dạy hay không (`room.roomType?.subjects`). Nếu phòng không phù hợp chức năng (ví dụ phòng Yoga đem đi dạy Boxing), hệ thống chặn lại.
+> 3. **Kiểm tra Chuyên môn HLV (`assertCoachTeachesSubject`):** Kiểm tra xem Huấn luyện viên được phân công có sở hữu chứng chỉ/chuyên môn dạy bộ môn đó hay không (`coach.coachSubjects`). Nếu HLV chưa được cấp phép dạy bộ môn tương ứng, hệ thống sẽ từ chối phân công."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service kiểm tra tài nguyên và ràng buộc chuyên môn/sức chứa:**
+   - 📂 `core/be/src/modules/class/class-schedule.service.js`
+   - 👉 **Chỉ tay vào các hàm `assertRoomServesSubject`, `assertCoachTeachesSubject` và `validateResources`**: Thấy cách kiểm tra sĩ số, loại phòng và chuyên môn HLV trước khi cho phép tạo lớp.
+
+---
+
+## CÂU HỎI 27: Nhóm em phân biệt các mốc thời gian: Ngày mở/đóng đăng ký, Ngày bắt đầu/kết thúc khóa học (`startsOn`/`endsOn`), và Buổi học thực tế (`ClassSession`) như thế nào? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, trong hệ thống SCMS, nhóm em phân định rõ ràng 3 nhóm mốc thời gian với các mục đích nghiệp vụ khác nhau:
+> 1. **Thời gian mở / đóng đăng ký (`registrationOpensAt` & `registrationClosesAt`):** Khoảng thời gian cho phép hội viên thực hiện thao tác đăng ký giữ chỗ khóa học. Quá thời gian đóng đăng ký, hệ thống sẽ khóa cổng ghi danh.
+> 2. **Ngày bắt đầu & kết thúc khóa học (`startsOn` & `endsOn`):** Khoảng thời gian tổng thể định hình khung hiệu lực của toàn bộ khóa học (ví dụ khóa học diễn ra từ 20/12/2026 đến 22/03/2027).
+> 3. **Buổi học thực tế (`ClassSession` - `startAt` & `endAt`):** Dựa trên `startsOn`, `endsOn` và lịch tuần (`weeklySchedule`), Backend tự động tính toán và sinh ra chi tiết từng buổi học cụ thể (ví dụ Buổi 1, Buổi 2 vào thứ 2, thứ 4 lúc 09:00). Đây là các mốc thời gian thực tế để điểm danh, dạy học và quản lý tài nguyên (phòng, HLV)."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Schema định nghĩa các mốc thời gian của lớp học:**
+   - 📂 `core/be/prisma/schema.prisma`
+   - 👉 **Chỉ tay vào model `GymClass`** (các trường `registrationOpensAt`, `registrationClosesAt`, `startsOn`, `endsOn`) và **model `ClassSession`** (các trường `startAt`, `endAt`).
+2. **Mở file Service tính toán sinh buổi học từ lịch tuần:**
+   - 📂 `core/be/src/modules/class/class-schedule.service.js`
+   - 👉 **Chỉ tay vào hàm `buildSessions`**: Thấy cách dùng `startsOn`, `endsOn` và `weeklySchedule` để sinh ra các `ClassSession` cụ thể.
+
+---
+
+## CÂU HỎI 28: Các API thêm, sửa, ngừng hoạt động của Bộ môn (`Subject`) được lưu ở đâu và hoạt động ra sao?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, các API quản lý danh mục Bộ môn (`/subjects`) được thiết kế theo mô hình **Service Factory (Mô hình nhà máy dịch vụ)** nhằm tối ưu hóa code chung cho các danh mục hạ tầng. Dưới đây là vị trí lưu trữ và các thành phần cấu thành chi tiết:
+> 1. **Đường dẫn API & Phân quyền (Routes):** 
+>    - 📂 `core/be/src/modules/subject/subject.routes.js` (Định nghĩa endpoint và gán middleware phân quyền `SUBJECT_READ`, `SUBJECT_CREATE`, `SUBJECT_UPDATE`, `SUBJECT_DELETE`).
+> 2. **Khai báo Service kết nối:** 
+>    - 📂 `core/be/src/modules/subject/subject.service.js` (Khởi tạo qua factory `createCatalogService('subject')`).
+> 3. **Logic nghiệp vụ CRUD & Xóa mềm (Catalog Service Factory):** 
+>    - 📂 `core/be/src/modules/catalog/catalog.service.js` (Chứa toàn bộ logic `list`, `create`, `update` và hàm `ensureResourceAvailable` kiểm tra xem có lớp đang chạy trước khi cho phép ngưng hoạt động `isActive = false`).
+> 4. **Kiểm tra dữ liệu đầu vào (Zod Validation):** 
+>    - 📂 `core/be/src/modules/catalog/catalog.validation.js` (Định nghĩa `subjectBody` kiểm tra `name`, `description`, `sessionCount`, `isActive`).
+> 5. **Cấu trúc bảng Cơ sở dữ liệu (Prisma Schema):** 
+>    - 📂 `core/be/prisma/schema.prisma` (Khai báo `model Subject`)."*
+
+### 🔍 Action (Mở code chỉ điểm chi tiết):
+1. **Mở file Route của Subject:**
+   - 📂 `core/be/src/modules/subject/subject.routes.js` (Dòng 1–15)
+   - 👉 **Chỉ tay vào `createCatalogRouter`**.
+2. **Mở file Service CRUD & Kiểm tra xóa mềm (Catalog Service):**
+   - 📂 `core/be/src/modules/catalog/catalog.service.js` (Dòng 40–60)
+   - 👉 **Chỉ tay vào hàm `ensureResourceAvailable`** (Kiểm tra `isActive === false` và chặn nếu còn lớp đang hoạt động).
+3. **Mở file Validation Zod:**
+   - 📂 `core/be/src/modules/catalog/catalog.validation.js` (Dòng 15–20)
+   - 👉 **Chỉ tay vào `subjectBody`**.
+
+---
+
+## CÂU HỎI 29: Các API quản lý Phòng tập (`Room`) được xử lý thế nào và lưu ở đâu? Nếu phòng tập đang bảo trì thì có tính là ngừng hoạt động (`isActive = false`) không?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, về phân hệ Phòng tập (`Room`), nhóm em xin giải đáp hai ý:
+> 1. **Vị trí lưu trữ API (Where is it stored?):**
+>    - Tuyến đường API lưu tại: `core/be/src/modules/room/room.routes.js`.
+>    - Các thao tác CRUD (thêm, sửa, ngừng hoạt động) được kế thừa từ Catalog Service Factory: `core/be/src/modules/catalog/catalog.service.js`.
+>    - Riêng chức năng quản lý lịch bảo trì lưu tại: `core/be/src/modules/room/room-maintenance.service.js`.
+> 2. **Bảo trì có tính là ngừng hoạt động không?**
+>    - **Không hề.** Bảo trì (`RoomMaintenance`) và Ngừng hoạt động (`isActive = false`) là hai trạng thái hoàn toàn khác nhau:
+>      - **Ngừng hoạt động (`isActive = false`):** Vô hiệu hóa dài hạn/vĩnh viễn phòng, không cho phép xếp lịch mới.
+>      - **Bảo trì (`RoomMaintenance`):** Tạm khóa phòng trong **một khoảng thời gian xác định có thời điểm bắt đầu và kết thúc** do sự cố kỹ thuật. Phòng vẫn giữ trạng thái `isActive = true`, nhưng hệ thống tự động kiểm tra xung đột thời gian (`preview`) để chặn không cho xếp lớp vào khoảng thời gian bảo trì đó. Sau khi hết thời gian, phòng tự động hoạt động trở lại ạ."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Route của Room:**
+   - 📂 `core/be/src/modules/room/room.routes.js`
+   - 👉 **Chỉ tay vào các endpoint phòng tập**.
+2. **Mở file Service bảo trì phòng:**
+   - 📂 `core/be/src/modules/room/room-maintenance.service.js`
+   - 👉 **Chỉ tay vào hàm `findConflicts` và `create`**.
+
+---
+
+## CÂU HỎI 30: Nhóm em thực hiện Soft Delete (Ngừng hoạt động) thay vì xóa cứng (Hard Delete) thế nào? Có dùng API DELETE không hay dùng API khác và xử lý ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, trong hệ thống SCMS, nhóm em **tuyệt đối không sử dụng HTTP DELETE** đối với các danh mục hạ tầng (như Phòng tập, Bộ môn, Loại phòng) vì sẽ gây vi phạm khóa ngoại (Foreign Key Violation) và làm mất lịch sử các lớp học cũ đã từng sử dụng tài nguyên đó.
+> - **Dùng API nào?** Nhóm em sử dụng **API Update (HTTP PUT / PATCH)** gửi lên trường `isActive: false` (gọi là cơ chế Ngừng hoạt động / Soft Delete).
+> - **Xử lý ở đâu?** Được xử lý trực tiếp bên trong hàm `update` thông qua service factory chung tại `core/be/src/modules/catalog/catalog.service.js`.
+> - **Kiểm tra an toàn (`ensureResourceAvailable`):** Trước khi cho phép chuyển `isActive = false`, hệ thống tự động kiểm tra xem phòng tập hoặc bộ môn đó có đang được sử dụng bởi bất kỳ lớp học nào sắp diễn ra hay không. Nếu còn lớp đang chạy, hệ thống sẽ chặn lại và báo lỗi, buộc người dùng phải chuyển lớp trước khi ngưng hoạt động."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service xử lý Catalog chung (Soft Delete & Ensure Available):**
+   - 📂 `core/be/src/modules/catalog/catalog.service.js`
+   - 👉 **Chỉ tay vào hàm `ensureResourceAvailable`**: Giải thích cách kiểm tra xem có lớp đang sử dụng trước khi cập nhật `isActive = false`.
+
+---
+
+## CÂU HỎI 31: Nhóm em cấu hình Loại phòng (`RoomType`) như thế nào? Thiết kế và lưu trữ các API loại phòng ra sao? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, phân hệ Loại phòng (`RoomType`) được nhóm thiết kế và hiện thực nhằm phân loại chức năng và ràng buộc chuyên môn cho cơ sở vật chất:
+> 1. **Cấu hình & Thiết kế (Configuration & Design):**
+>    - Mỗi loại phòng có tên, mô tả trang bị, cờ định danh **Khu tự tập** (`isSelfTrainingArea`), trạng thái hoạt động (`isActive`), và đặc biệt là **quan hệ nhiều-nhiều với Bộ môn (`subjects`)** — xác định rõ loại phòng này được phép dạy những môn thể thao nào.
+> 2. **Thiết kế & Lưu trữ API (API Design & Storage):**
+>    - **Routes (Đường dẫn):** Lưu tại `core/be/src/modules/room-type/room-type.routes.js` (cung cấp API `GET /room-types`, `POST /room-types`, `PUT /room-types/:id` được bảo vệ bởi middleware phân quyền).
+>    - **Service (Nghiệp vụ):** Lưu tại `core/be/src/modules/room-type/room-type.service.js` (chứa logic quản lý quan hệ bảng trung gian `RoomTypeSubject` và các hàm kiểm tra kinh doanh như `assertNotInUse` - không cho ngừng hoạt động loại phòng khi vẫn còn phòng hoạt động bên trong).
+>    - **Validation (Zod):** Lưu tại `core/be/src/modules/room-type/room-type.validation.js`."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Route của RoomType:**
+   - 📂 `core/be/src/modules/room-type/room-type.routes.js`
+   - 👉 **Chỉ tay vào các endpoint `/room-types`**.
+2. **Mở file Service xử lý nghiệp vụ RoomType:**
+   - 📂 `core/be/src/modules/room-type/room-type.service.js`
+   - 👉 **Chỉ tay vào các hàm `list`, `write`, `assertNotInUse`**.
+3. **Mở file Schema định nghĩa model RoomType:**
+   - 📂 `core/be/prisma/schema.prisma`
+   - 👉 **Chỉ tay vào model `RoomType` và `RoomTypeSubject`**.
+
+---
+
+## CÂU HỎI 32: Nhóm em thiết kế Khung giờ hoạt động (`OperatingFrame`) như thế nào? Thiết kế và lưu trữ các API khung giờ ra sao? Code nằm ở đâu?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, phân hệ Khung giờ hoạt động (`OperatingFrame`) được thiết kế để chuẩn hóa các mốc thời gian diễn ra lớp học trong trung tâm:
+> 1. **Cấu hình & Thiết kế (Configuration & Design):**
+>    - Mỗi khung giờ gồm: Tên khung (`name`), Giờ bắt đầu (`startTime` định dạng `"HH:mm"`), Giờ kết thúc (`endTime`), và trạng thái kích hoạt (`isActive`).
+>    - **Ràng buộc nghiệp vụ (`assertWithinFrames`):** Mọi buổi học (`ClassSession`) được tạo trong hệ thống **bắt buộc phải nằm trọn trong một khung giờ hoạt động đang bật**, và các khung giờ không được phép chồng lấn lên nhau (`assertNoOverlap`).
+> 2. **Thiết kế & Lưu trữ API (API Design & Storage):**
+>    - **Routes (Đường dẫn):** Lưu tại `core/be/src/modules/operating-frame/operating-frame.routes.js` (`GET /operating-frames`, `POST /operating-frames`, `PUT /operating-frames/:id`).
+>    - **Service (Nghiệp vụ):** Lưu tại `core/be/src/modules/operating-frame/operating-frame.service.js` (chứa logic load active frames, kiểm tra thời gian Việt Nam `vietnamClock`, và ràng buộc `assertWithinFrames`).
+>    - **Validation (Zod):** Lưu tại `core/be/src/modules/operating-frame/operating-frame.validation.js`."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Route của OperatingFrame:**
+   - 📂 `core/be/src/modules/operating-frame/operating-frame.routes.js`
+   - 👉 **Chỉ tay vào các endpoint `/operating-frames`**.
+2. **Mở file Service xử lý nghiệp vụ khung giờ:**
+   - 📂 `core/be/src/modules/operating-frame/operating-frame.service.js`
+   - 👉 **Chỉ tay vào các hàm `loadActiveFrames` và `assertWithinFrames`**.
+3. **Mở file Schema định nghĩa model OperatingFrame:**
+   - 📂 `core/be/prisma/schema.prisma`
+   - 👉 **Chỉ tay vào model `OperatingFrame`**.
+
+---
+
+## CÂU HỎI 33: Khi giải thích code Service, nhóm em hay nhắc đến "Prisma ORM" và "Transaction". Hai khái niệm này là gì và hoạt động ra sao trong dự án?
+
+### 💬 Câu trả lời (Dễ hiểu & Chuẩn kỹ thuật):
+> *"Dạ thưa thầy/cô, đây là hai khái niệm nền tảng trong tầng xử lý nghiệp vụ (`Service Layer`) của nhóm em:
+> 1. **Prisma ORM (Object-Relational Mapping):** Thay vì phải viết câu lệnh SQL thủ công dễ lỗi, Prisma cung cấp các hàm đối tượng JavaScript trực quan (ví dụ `prisma.gymClass.findMany()`). Prisma tự động dịch các lời gọi này thành câu lệnh SQL chạy trên MySQL, giúp code sạch, an toàn và dễ bảo trì.
+> 2. **Transaction (`prisma.$transaction`):** Là cơ chế giao dịch **'Tất cả hoặc không có gì' (All-or-Nothing)**. Khi một nghiệp vụ cần thực hiện nhiều thao tác ghi dữ liệu liên tiếp (như tạo lớp học đồng thời sinh ra hàng loạt buổi học `ClassSession` và ghi `AuditLog`), transaction đảm bảo nếu tất cả thành công thì commit vào CSDL, còn nếu có bất kỳ lỗi nào xảy ra ở giữa (ví dụ lỗi trùng lịch buổi cuối), toàn bộ quá trình sẽ tự động **Rollback (hoàn tác)**, giữ cho cơ sở dữ liệu không bao giờ bị lệch lạc hay dở dang."*
+
+### 🔍 Action (Mở code chỉ điểm):
+1. **Mở file Service sử dụng Transaction & Prisma ORM:**
+   - 📂 `core/be/src/modules/class/class.service.js` (hoặc `catalog.service.js`)
+   - 👉 **Chỉ tay vào hàm gọi `prisma.$transaction(...)` và các câu lệnh Prisma ORM**.
